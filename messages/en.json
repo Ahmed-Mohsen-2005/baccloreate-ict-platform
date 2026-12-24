@@ -78,14 +78,38 @@
     "intro": "The teacher runs the class, students practise, parents follow along. Anything the AI writes is reviewed by the teacher first.",
     "chipsLabel": "More features",
     "cards": {
-      "quiz": { "title": "Live quiz in class", "body": "A room code, students join from their phones, and results appear in front of you as they come in." },
-      "attendance": { "title": "Attendance in one tap or QR", "body": "A code that changes for online classes, a QR for in-person ones, and a manual override." },
-      "mastery": { "title": "Your knowledge map", "body": "Each lesson code fills with the unit's colour as you improve, so you see what to work on at a glance." },
-      "tutor": { "title": "AI lesson assistant", "body": "It asks guiding questions instead of handing over homework answers, and only draws on the teacher's notes and the textbook." },
-      "report": { "title": "Weekly parent report", "body": "A short summary on WhatsApp: a strength, one thing to improve and one step at home. The teacher reviews it before it's sent." },
-      "scan": { "title": "Scan paper answer sheets", "body": "Photograph the sheet with a phone and it's marked in a second; unclear sheets come back for you to check." },
-      "copilot": { "title": "Ask your data", "body": "Type a plain question and get the answer, no SQL needed. Read-only, always." },
-      "labs": { "title": "Simulations and a code lab", "body": "Try it by hand: encrypt a message, set up a firewall, run Python and watch variables in boxes." }
+      "quiz": {
+        "title": "Live quiz in class",
+        "body": "A room code, students join from their phones, and results appear in front of you as they come in."
+      },
+      "attendance": {
+        "title": "Attendance in one tap or QR",
+        "body": "A code that changes for online classes, a QR for in-person ones, and a manual override."
+      },
+      "mastery": {
+        "title": "Your knowledge map",
+        "body": "Each lesson code fills with the unit's colour as you improve, so you see what to work on at a glance."
+      },
+      "tutor": {
+        "title": "AI lesson assistant",
+        "body": "It asks guiding questions instead of handing over homework answers, and only draws on the teacher's notes and the textbook."
+      },
+      "report": {
+        "title": "Weekly parent report",
+        "body": "A short summary on WhatsApp: a strength, one thing to improve and one step at home. The teacher reviews it before it's sent."
+      },
+      "scan": {
+        "title": "Scan paper answer sheets",
+        "body": "Photograph the sheet with a phone and it's marked in a second; unclear sheets come back for you to check."
+      },
+      "copilot": {
+        "title": "Ask your data",
+        "body": "Type a plain question and get the answer, no SQL needed. Read-only, always."
+      },
+      "labs": {
+        "title": "Simulations and a code lab",
+        "body": "Try it by hand: encrypt a message, set up a firewall, run Python and watch variables in boxes."
+      }
     },
     "mock": {
       "room": "Room",
@@ -97,7 +121,11 @@
       "reportBody": "Attended 3 of 3 classes. Strongest area: Cybersecurity. Needs review in 2-2, so solve 5 questions together this week.",
       "reviewed": "Reviewed by the teacher before sending",
       "copilotAsk": "Who missed two classes and is under 50% in 2-1?",
-      "names": ["Sara", "Omar", "Malak"],
+      "names": [
+        "Sara",
+        "Omar",
+        "Malak"
+      ],
       "teacherOnly": "Teacher only",
       "shift": "Shift 3"
     },
@@ -117,13 +145,21 @@
       "Works offline as an app"
     ]
   },
-  "feed": { "title": "Announcements" },
+  "feed": {
+    "title": "Announcements"
+  },
   "materials": {
     "title": "Study materials",
     "back": "Back to the curriculum",
     "empty": "No materials for this lesson yet. They'll show here as soon as your teacher adds them.",
     "open": "Open",
-    "kind": { "pdf": "PDF", "image": "Image", "video_link": "Video", "link": "Link", "note": "Note" }
+    "kind": {
+      "pdf": "PDF",
+      "image": "Image",
+      "video_link": "Video",
+      "link": "Link",
+      "note": "Note"
+    }
   },
   "unitPage": {
     "back": "All units",
@@ -184,13 +220,34 @@
     "title": "Privacy policy",
     "updated": "Last updated: 26 November 2026",
     "sections": [
-      { "h": "Who uses the data", "p": "This platform is run by partner teachers, who are the only people who can see all students' data. A student sees only their own data; a parent sees only their own children's." },
-      { "h": "What we store", "p": "The student's name, grade, group, book edition, online or in-person attendance, gender (so Arabic messages address them correctly), and a mobile number and email if given. For parents: mobile number and email if given. Over time: attendance, marks and progress per lesson." },
-      { "h": "What we never store", "p": "No national ID, address, full birth date or payment details. The platform has no payments at all." },
-      { "h": "Codes", "p": "Sign-in codes are never stored as typed; we keep only an encrypted fingerprint. If a code is lost, the teacher issues a new one and the old one stops working." },
-      { "h": "Artificial intelligence", "p": "Some features use an AI service (Anthropic Claude), always through our own server. We leave out students' names whenever they aren't needed, and the data is never used to train any model. The teacher reviews anything the AI writes before it is used, except “Ask the teacher”, which is clearly labelled as AI." },
-      { "h": "Where the data is kept", "p": "Data is stored with Supabase in Europe (Frankfurt), the website runs on Vercel, and the AI service is in the United States. This means data is transferred outside Egypt, with the parent's consent." },
-      { "h": "Your rights", "p": "A parent can ask the teacher for a copy of their child's data, a correction, or deletion. After a deletion request the data is permanently erased within 30 days. You can withdraw consent at any time by contacting the teacher." }
+      {
+        "h": "Who uses the data",
+        "p": "This platform is run by partner teachers, who are the only people who can see all students' data. A student sees only their own data; a parent sees only their own children's."
+      },
+      {
+        "h": "What we store",
+        "p": "The student's name, grade, group, book edition, online or in-person attendance, gender (so Arabic messages address them correctly), and a mobile number and email if given. For parents: mobile number and email if given. Over time: attendance, marks and progress per lesson."
+      },
+      {
+        "h": "What we never store",
+        "p": "No national ID, address, full birth date or payment details. The platform has no payments at all."
+      },
+      {
+        "h": "Codes",
+        "p": "Sign-in codes are never stored as typed; we keep only an encrypted fingerprint. If a code is lost, the teacher issues a new one and the old one stops working."
+      },
+      {
+        "h": "Artificial intelligence",
+        "p": "Some features use an AI service (Anthropic Claude), always through our own server. We leave out students' names whenever they aren't needed, and the data is never used to train any model. The teacher reviews anything the AI writes before it is used, except “Ask the teacher”, which is clearly labelled as AI."
+      },
+      {
+        "h": "Where the data is kept",
+        "p": "Data is stored with Supabase in Europe (Frankfurt), the website runs on Vercel, and the AI service is in the United States. This means data is transferred outside Egypt, with the parent's consent."
+      },
+      {
+        "h": "Your rights",
+        "p": "A parent can ask the teacher for a copy of their child's data, a correction, or deletion. After a deletion request the data is permanently erased within 30 days. You can withdraw consent at any time by contacting the teacher."
+      }
     ]
   },
   "teacher": {
@@ -266,7 +323,15 @@
       "weekday": "Day",
       "start": "Time",
       "minutes": "Length (minutes)",
-      "weekdays": ["Sunday", "Monday", "Tuesday", "Wednesday", "Thursday", "Friday", "Saturday"],
+      "weekdays": [
+        "Sunday",
+        "Monday",
+        "Tuesday",
+        "Wednesday",
+        "Thursday",
+        "Friday",
+        "Saturday"
+      ],
       "studentsCount": "{count, plural, =0 {No students} one {# student} other {# students}}",
       "archive": "Archive group",
       "archived": "Archived",
@@ -294,7 +359,11 @@
         "parent_portal": "Parent confirmed in their account"
       },
       "status": "Status",
-      "statuses": { "active": "Active", "pending": "Pending", "archived": "Archived" },
+      "statuses": {
+        "active": "Active",
+        "pending": "Pending",
+        "archived": "Archived"
+      },
       "codes": "Sign-in code",
       "codeActive": "Has a code since {date}",
       "codeNone": "No code yet",
@@ -435,7 +504,12 @@
       "present": "Present",
       "late": "Late",
       "absent": "Absent",
-      "methods": { "tap": "By tap", "qr": "QR", "code": "By code", "override": "Edited" },
+      "methods": {
+        "tap": "By tap",
+        "qr": "QR",
+        "code": "By code",
+        "override": "Edited"
+      },
       "checkin": "Let students check in",
       "checkinHint": "Online students type the code on your screen; in-person students scan the QR. The code changes every minute.",
       "code": "Code",
@@ -518,5 +592,100 @@
     "schedule": "Schedule: {slots}",
     "contactTeacher": "Message the teacher on WhatsApp",
     "comingSoon": "{name}'s attendance, results and progress will appear here once classes start on the platform."
+  },
+  "v2": {
+    "preview": "Prototype with made-up data",
+    "reset": "Start over",
+    "nav": {
+      "label": "Navigation",
+      "today": "Today",
+      "map": "Map",
+      "lesson": "Lesson"
+    },
+    "today": {
+      "greeting": "Hi {name}",
+      "name": "Youssef",
+      "left": "{count, plural, =0 {Everything is done for today} one {1 thing left to complete your signal} other {# things left to complete your signal}}",
+      "week": "Your activity this week",
+      "classTitle": "Today's class on Meet",
+      "classIn": "Starts in",
+      "classDo": "I'll be there",
+      "challengeTitle": "Question of the day",
+      "cardsTitle": "3 terms to review",
+      "flip": "Tap to see the meaning",
+      "know": "I know it",
+      "again": "Show again",
+      "lessonTitle": "Continue your lesson",
+      "start": "Open the lesson",
+      "replay": "Replay the lesson",
+      "next": "Continue",
+      "done": "Done",
+      "finishTitle": "Signal complete",
+      "finishBody": "That's today finished. See you tomorrow."
+    },
+    "map": {
+      "title": "Curriculum map",
+      "progress": "{done} of {total} lessons",
+      "unit": "Unit {code}",
+      "done": "Completed",
+      "current": "You are here",
+      "upcoming": "Coming up",
+      "open": "Open the lesson",
+      "soon": "This lesson isn't in the prototype. Try 2-1.",
+      "close": "Close"
+    },
+    "lesson": {
+      "exit": "Leave the lesson",
+      "progress": "Lesson stages",
+      "s1": "Understand",
+      "s2": "Try",
+      "s3": "Attack",
+      "s4": "Test yourself",
+      "next": "Continue"
+    },
+    "cipher": {
+      "title": "Someone is reading your messages",
+      "body": "Type a message, turn the wheel, and watch what the person in the middle sees.",
+      "message": "Your message",
+      "wheel": "Cipher key",
+      "you": "You",
+      "spy": "Eavesdropper",
+      "friend": "Your friend",
+      "turn": "Turn the wheel first",
+      "crack": "Let the eavesdropper try to crack it",
+      "trying": "Trying key {n}",
+      "cracked": "{n, plural, one {Cracked on the first try} other {Cracked after # tries}}",
+      "insight": "The wheel has only 25 keys, so a computer tries them all in an instant. The internet needs something stronger: HTTPS."
+    },
+    "tls": {
+      "title": "You are the browser. Open a secure connection",
+      "browser": "Browser",
+      "server": "Server",
+      "stage": "Step {n} of 3",
+      "secure": "Connection secure",
+      "open": "Connection exposed"
+    },
+    "mfa": {
+      "title": "The password leaked. Will the account hold?",
+      "body": "Pick two ways to sign in, then start the attack.",
+      "knowledge": "Something you know",
+      "possession": "Something you have",
+      "biometric": "Something you are",
+      "attack": "Start the attack",
+      "same": "Broken. Both are the same type, so this isn't multi-factor. Change one and try again.",
+      "safe": "It held. Even if one factor leaks, the other is a different type and still with its owner."
+    },
+    "quiz": {
+      "left": "{n, plural, one {1 question left} other {# questions left}}",
+      "back": "This one will come back at the end.",
+      "next": "Continue"
+    },
+    "finish": {
+      "title": "Lesson unlocked",
+      "body": "You got {right} of {total} right the first time.",
+      "key": "You earned the lesson key",
+      "map": "See your place on the map",
+      "today": "Back to today"
+    }
   }
 }

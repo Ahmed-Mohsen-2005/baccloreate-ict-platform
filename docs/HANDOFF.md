@@ -84,6 +84,7 @@ A production web platform for the **Egyptian Baccalaureate ICT subject "Programm
 - Owner feedback (2026-11-27): the interior experience feels too traditional and should get a separate design pass with a professional, animated, glassmorphic and programming-based direction. Keep the current slice focused on topic management; scope the visual redesign independently.
 
 ---
+- V2 experience prototype (2026-12-24, branch `v2-experience`): `/demo`, `/demo/map` and `/demo/lesson`, public and `noindex`. Made-up student, progress in `localStorage`, titles from `content/demo-curriculum.ts` (no database). Code in `components/v2/`, styles in `styles/v2.css`. Awaiting the owners' verdict before the design is applied to the real screens; delete the demo routes afterwards.
 
 ## 3. Architecture and repository map
 

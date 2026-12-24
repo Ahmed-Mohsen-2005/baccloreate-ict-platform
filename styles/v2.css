@@ -1,0 +1,58 @@
+/* V2 student experience. One continuous signal runs through every screen. */
+@property --amb { syntax: "<color>"; inherits: true; initial-value: #5b3dbf; }
+
+.v2, .v2-sheet { --paper: #edf1f8; --surface: #ffffff; --ink: #0f1b2b; --pencil: #4a586b; --ruling: #cfd8e6; }
+.v2 {
+  --amb: var(--accent);
+  position: relative; isolation: isolate; min-height: 100dvh; background: var(--paper); color: var(--ink);
+  transition: --amb 0.9s ease;
+}
+[data-theme="dark"] :is(.v2, .v2-sheet) { --paper: #080f1a; --surface: #111c2c; --ink: #edf3fb; --pencil: #a6b5c9; --ruling: #24344a; }
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) :is(.v2, .v2-sheet) { --paper: #080f1a; --surface: #111c2c; --ink: #edf3fb; --pencil: #a6b5c9; --ruling: #24344a; }
+}
+.v2-ambient { position: fixed; inset: 0; z-index: -1; overflow: hidden; pointer-events: none; }
+.v2-ambient::before, .v2-ambient::after { content: ""; position: absolute; width: 90vmax; height: 90vmax; border-radius: 50%; background: radial-gradient(circle, color-mix(in srgb, var(--amb) 34%, transparent), transparent 62%); animation: v2-drift 24s ease-in-out infinite alternate; }
+.v2-ambient::before { top: -50vmax; inset-inline-end: -35vmax; }
+.v2-ambient::after { bottom: -60vmax; inset-inline-start: -40vmax; opacity: 0.6; animation-delay: -12s; }
+@keyframes v2-drift { to { transform: translate3d(5vmax, 6vmax, 0) scale(1.12); } }
+
+.v2-glass {
+  background: color-mix(in srgb, var(--surface) 72%, transparent);
+  -webkit-backdrop-filter: blur(20px) saturate(1.5); backdrop-filter: blur(20px) saturate(1.5);
+  border: 1px solid color-mix(in srgb, var(--ink) 10%, transparent);
+  box-shadow: inset 0 1px 0 color-mix(in srgb, #fff 22%, transparent), 0 18px 50px -28px color-mix(in srgb, var(--amb) 70%, #000);
+  border-radius: 24px;
+}
+.v2-cta {
+  display: inline-flex; align-items: center; justify-content: center; gap: 0.5rem; min-height: 3.5rem; padding-inline: 1.75rem;
+  border-radius: 18px; font-weight: 600; font-size: 1.125rem; color: var(--paper); background: var(--accent); text-decoration: none;
+  box-shadow: 0 14px 34px -14px var(--accent); transition: transform 0.18s cubic-bezier(0.2, 0.9, 0.3, 1.3), opacity 0.2s;
+}
+.v2-cta:active, .v2-opt:active { transform: scale(0.97); }
+.v2-cta:disabled { opacity: 0.45; box-shadow: none; }
+.v2-ghost { background: color-mix(in srgb, var(--ink) 8%, transparent); color: var(--ink); box-shadow: none; }
+.v2-opt {
+  width: 100%; min-height: 3.5rem; padding: 0.75rem 1.1rem; text-align: start; border-radius: 18px; font-weight: 600;
+  border: 1.5px solid color-mix(in srgb, var(--ink) 16%, transparent); background: color-mix(in srgb, var(--surface) 80%, transparent);
+  transition: transform 0.18s cubic-bezier(0.2, 0.9, 0.3, 1.3), border-color 0.2s, background 0.2s;
+}
+.v2-opt[data-state="right"], .v2-opt[aria-pressed="true"] { border-color: var(--accent); background: color-mix(in srgb, var(--accent) 18%, var(--surface)); }
+.v2-opt[data-state="wrong"] { border-color: var(--margin); background: color-mix(in srgb, var(--margin) 14%, var(--surface)); }
+
+/* The signal: a wire that carries a pulse */
+.v2-wire { stroke: color-mix(in srgb, var(--ink) 16%, transparent); fill: none; stroke-linecap: round; }
+.v2-live { stroke: var(--accent); fill: none; stroke-linecap: round; filter: drop-shadow(0 0 7px var(--accent)); }
+.v2-pulse { stroke: var(--ink); fill: none; stroke-linecap: round; stroke-dasharray: 2 98; animation: v2-run 3.4s linear infinite; }
+@keyframes v2-run { from { stroke-dashoffset: 100; } to { stroke-dashoffset: 0; } }
+.v2-ring { position: absolute; inset: -8px; border-radius: 50%; border: 2px solid var(--accent); animation: v2-ring 2.2s ease-out infinite; }
+@keyframes v2-ring { from { transform: scale(0.8); opacity: 0.9; } to { transform: scale(1.6); opacity: 0; } }
+
+/* Portalled outside .v2, so it carries its own surface. */
+.v2-sheet { position: fixed; z-index: 50; inset-inline: 0; bottom: 0; margin-inline: auto; width: min(32rem, 100%); padding: 1.5rem 1.5rem 2rem; background: var(--surface); color: var(--ink); border-radius: 28px 28px 0 0; animation: v2-sheet 0.35s cubic-bezier(0.2, 0.9, 0.3, 1); }
+@keyframes v2-sheet { from { transform: translateY(100%); } }
+
+@media (prefers-reduced-motion: reduce) {
+  .v2-ambient::before, .v2-ambient::after, .v2-ring, .v2-sheet { animation: none; }
+  .v2-ring { opacity: 0.6; }
+}

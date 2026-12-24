@@ -1,4 +1,5 @@
 import type { Edition, QuestionType } from "@/lib/db/types";
+import { toWesternDigits } from "@/lib/digits";
 
 /** Shapes shared by practice, quizzes and the question bank. The database functions in migration 10 produce them. */
 export type AnswerKey = { correct?: number[]; accept?: string[] };
@@ -35,7 +36,6 @@ export type QuestionDraft = { row: number; type: QuestionType; stem: string; opt
 export type FileIssue = { row: number; code: "noText" | "type" | "fewOptions" | "noAnswer" | "answerRange" | "oneAnswer" | "gap" | "tooLong" | "image" | "seconds"; value?: string; blocking: boolean };
 export type QuestionFile = { drafts: QuestionDraft[]; issues: FileIssue[]; missing: string[]; edition: Edition };
 
-const latinDigits = (s: string) => s.replace(/[٠-٩]/g, (d) => String("٠١٢٣٤٥٦٧٨٩".indexOf(d)));
 const key = (s: string) => s.toLowerCase().replace(/[^a-z0-9]/g, "");
 
 function readType(raw: string): QuestionType | null {
@@ -66,7 +66,7 @@ export function readQuestionFile(headers: string[], records: Record<string, unkn
 
       const last = cells.findLastIndex(Boolean) + 1;
       const options = type === "mcq" || type === "multi" ? cells.slice(0, last) : [];
-      const answerCell = latinDigits(cell("Correct Answer"));
+      const answerCell = toWesternDigits(cell("Correct Answer"));
       let answer: AnswerKey = {};
       if (type === "mcq" || type === "multi") {
         // An empty option in the middle would shift the numbers in "Correct Answer".
@@ -85,7 +85,7 @@ export function readQuestionFile(headers: string[], records: Record<string, unkn
         answer = { accept };
       }
 
-      const rawSeconds = Number(latinDigits(cell("Time in seconds")) || 60);
+      const rawSeconds = Number(toWesternDigits(cell("Time in seconds")) || 60);
       const seconds = Number.isFinite(rawSeconds) ? Math.min(1800, Math.max(5, Math.round(rawSeconds))) : 60;
       if (seconds !== rawSeconds) issues.push({ row, code: "seconds", value: String(seconds), blocking: false });
       if (cell("Image Link")) issues.push({ row, code: "image", blocking: false });

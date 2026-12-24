@@ -7,6 +7,10 @@ import { Link } from "@/i18n/navigation";
 import { serverEnv } from "@/lib/env";
 import { attentionReasons } from "@/lib/follow-up";
 import { loadFeedback, loadMarks, toFeedbackItem } from "@/lib/follow-up-data";
+import { ChildPractice } from "@/components/practice/child-practice";
+import { loadProgress, loadQuizzes, loadWeeks } from "@/lib/practice-data";
+import { getCurriculum } from "@/lib/curriculum";
+import { gradeOptions, lessonLabels } from "@/lib/lesson-options";
 import { createClient } from "@/lib/supabase/server";
 import { saveFeedback } from "../../feedback/actions";
 import { StudentForm } from "./student-form";
@@ -38,7 +42,12 @@ export default async function StudentProfile({ params }: { params: Promise<{ loc
     .in("id", (links ?? []).map((l) => l.parent_id));
 
   const now = new Date();
-  const [allMarks, notes] = await Promise.all([loadMarks(supabase, now, id), loadFeedback(supabase, [id])]);
+  const [allMarks, notes, quizzes, weeks, progress, curriculum] = await Promise.all([
+    loadMarks(supabase, now, id), loadFeedback(supabase, [id]), loadQuizzes(supabase, id), loadWeeks(supabase, [id], now), loadProgress(supabase, id), getCurriculum(),
+  ]);
+  const labels = lessonLabels(gradeOptions(curriculum, locale));
+  // Judged only on lessons with enough answers to mean something.
+  const weak = [...progress].filter(([, p]) => p.seen >= 3 && p.known / p.seen < 0.6).sort((a, b) => a[1].known / a[1].seen - b[1].known / b[1].seen).slice(0, 4);
   const marks = allMarks.get(id) ?? [];
   const lastSent = notes.find((n) => n.row.audience !== "private");
   const phones = (parents ?? []).map((p) => p.phone_e164);
@@ -59,6 +68,14 @@ export default async function StudentProfile({ params }: { params: Promise<{ loc
         feedback: notes.map((n) => toFeedbackItem(n, share)),
       }}
     >
+      <div className="grid items-start gap-6 lg:grid-cols-2">
+        <ChildPractice data={{ quizzes, week: weeks.get(id) ?? [] }} audience="teacher" />
+        <section aria-labelledby="weak-title">
+          <h2 id="weak-title" className="text-xl font-extrabold">{tf("weakTitle")}</h2>
+          {weak.length === 0 && <p className="mt-1 text-pencil">{tf("weakEmpty")}</p>}
+          <ul className="mt-2 divide-y divide-ruling">{weak.map(([lesson, p]) => <li key={lesson} className="py-3"><p className="font-semibold">{labels.get(lesson)}</p><p className="text-pencil">{tf("weakLine", { known: p.known, seen: p.seen })}</p></li>)}</ul>
+        </section>
+      </div>
       <details>
       <summary className="min-h-11 cursor-pointer py-2 text-xl font-extrabold">{tf("details")}</summary>
       <div className="mt-4 grid gap-6 lg:grid-cols-[2fr_1fr]">

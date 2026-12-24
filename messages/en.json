@@ -65,7 +65,7 @@
     "ctaLogin": "Sign in with your code",
     "soon": {
       "label": "Coming soon:",
-      "list": "quizzes with instant marking, interactive lessons for the whole curriculum, and a weekly report for parents."
+      "list": "interactive lessons for the whole curriculum, and a weekly WhatsApp report for parents."
     },
     "tour": {
       "title": "Inside the platform",
@@ -77,9 +77,9 @@
         "cta": "Try the sample encryption lesson",
         "points": [
           "The next class and its Google Meet link",
-          "Check in with a code or QR",
-          "Study guides in place on the curriculum map",
-          "Their own attendance and teacher's notes"
+          "Timed quizzes, with answers safe even if the connection drops",
+          "Every mistake comes back after 1, 3 and 7 days until it sticks",
+          "Each lesson's notes in their place on the curriculum map"
         ]
       },
       "teacher": {
@@ -88,9 +88,9 @@
         "cta": "Try the teacher's screen",
         "points": [
           "An alert when a student misses several classes in a row",
-          "Group attendance in a minute",
-          "Study guides and announcements per group",
-          "Feedback to parents, and who has read it"
+          "Upload an Excel quiz and it marks itself",
+          "See which questions to explain again",
+          "Feedback that reaches parents, and shows who read it"
         ]
       },
       "parent": {
@@ -98,10 +98,10 @@
         "title": "Reassured in half a minute",
         "cta": "Try the parent's screen",
         "points": [
-          "How many classes were attended or missed",
-          "The teacher's notes in plain words",
-          "One thing to do at home",
-          "Reply to the teacher on the same page"
+          "Classes attended and missed",
+          "Each quiz result as soon as it is released",
+          "How many days they practised this week",
+          "Reply to the teacher from the same page"
         ]
       }
     }
@@ -244,7 +244,10 @@
       "announcements": "Announcements",
       "materials": "Materials",
       "settings": "Settings",
-      "setup": "Setup"
+      "setup": "Setup",
+      "quizzes": "Quizzes",
+      "questions": "Question bank",
+      "grades": "Grades"
     },
     "dashboard": {
       "title": "Welcome back",
@@ -615,6 +618,202 @@
       "none": "Nobody by that name. Try part of the name.",
       "students": "Students",
       "groups": "Groups"
+    },
+    "questions": {
+      "title": "Question bank",
+      "intro": "Every question belongs to a lesson. Students practise with it, and you can build quizzes from it.",
+      "add": "Add a question",
+      "editTitle": "Edit the question",
+      "lesson": "Lesson",
+      "topic": "Topic",
+      "anyTopic": "The whole lesson",
+      "style": "Textbook style",
+      "noStyle": "None",
+      "type": "Answer type",
+      "types": {
+        "mcq": "One choice",
+        "multi": "Several choices",
+        "fill": "Typed answer",
+        "open": "Written answer"
+      },
+      "stem": "Question",
+      "options": "Choices",
+      "tickOne": "(tick the correct one)",
+      "tickAll": "(tick every correct one)",
+      "option": "Choice {n}",
+      "isCorrect": "Choice {n} is correct",
+      "accept": "Accepted answer",
+      "acceptHint": "If several spellings are right, separate them with |. Capitals, hamza forms and Arabic digits make no difference.",
+      "explanation": "Why is this the answer?",
+      "explanationHint": "Shown after the student answers. Say why each wrong choice is wrong, so they understand their mistake.",
+      "model": "Model answer",
+      "difficulty": "Difficulty",
+      "levels": {
+        "1": "Easy",
+        "2": "Medium",
+        "3": "Hard"
+      },
+      "seconds": "Time in seconds",
+      "inPractice": "Show in practice. Untick to keep it for exams only.",
+      "formError": "Not saved. Make sure there are at least two choices with a correct one ticked, or that the accepted answer is filled in.",
+      "allLessons": "All lessons",
+      "search": "Search questions",
+      "count": "{count, plural, one {# question} other {# questions}}",
+      "export": "Download as Excel",
+      "empty": "The bank is empty. Start with one of your quiz files.",
+      "noMatch": "No question matches.",
+      "examOnly": "Exams only",
+      "showAnswer": "Answer and explanation",
+      "right": "(correct answer)",
+      "remove": "Remove",
+      "removeTitle": "Remove this question from the bank?",
+      "removeBody": "It will no longer appear in practice or new quizzes. Old results stay as they are.",
+      "removed": "Question removed from the bank",
+      "more": "Showing the first {count}. Choose a lesson or search.",
+      "import": {
+        "open": "Upload a quiz file",
+        "file": "Quiz file",
+        "fileHint": "Excel or CSV with your usual columns: Question Text, Question Type and the rest.",
+        "check": "Read the file",
+        "missing": "The file is missing columns: {columns}",
+        "read": "{count, plural, one {# question} other {# questions}} ready. Nothing is saved yet.",
+        "row": "Row {n}:",
+        "issues": {
+          "noText": "The question is empty.",
+          "type": "Unknown type: {value}",
+          "fewOptions": "Needs at least two choices.",
+          "noAnswer": "No correct answer.",
+          "answerRange": "Answer number \"{value}\" is not one of the choices.",
+          "oneAnswer": "One-choice question with several answers ({value}). Set the type to Checkbox.",
+          "gap": "There is an empty choice in the middle.",
+          "tooLong": "The text is too long.",
+          "image": "The image won't be saved. If the question depends on it, remove it afterwards.",
+          "seconds": "Time set to {value} seconds."
+        },
+        "lesson": "Lesson",
+        "lessonHint": "If the file covers a whole unit, choose the main lesson and change the others in the list below.",
+        "chooseLesson": "Choose the lesson",
+        "perQuestion": "Change the lesson of single questions",
+        "lessonOf": "Lesson of the question in row {n}",
+        "sameLesson": "Same as above",
+        "asQuiz": "Make a quiz from it too.",
+        "asQuizHint": "Saved as a draft for you to check before publishing.",
+        "quizTitle": "Quiz name",
+        "save": "Save {count, plural, one {# question} other {# questions}}",
+        "done": "{added} added, {reused} were already there",
+        "quizFailed": "The questions are saved, but the quiz was not created. Create it from the Quizzes page."
+      },
+      "terms": {
+        "title": "Key terms",
+        "add": "Add key terms",
+        "paste": "Paste the key terms table",
+        "hint": "Straight from Word or Excel, or one term per line: Term | English definition | Arabic",
+        "bad": "Can't read line: {lines}",
+        "read": "{count, plural, one {# term} other {# terms}}. The first:",
+        "save": "Save {count}",
+        "empty": "No terms yet. Paste the lesson's Key Terms table.",
+        "deleteNamed": "Delete {term}",
+        "deleteBody": "The card disappears for students."
+      }
+    },
+    "quizzes": {
+      "title": "Quizzes and homework",
+      "intro": "Prepare, publish, mark the written answers, then release results to students and parents together.",
+      "create": "New quiz",
+      "createNext": "Continue to questions",
+      "name": "Name",
+      "kind": "Type",
+      "toBank": "Question bank",
+      "toGrades": "Grade book",
+      "empty": "No quizzes yet. The fastest way: upload a quiz file in the question bank and a quiz is made from it.",
+      "stage": {
+        "draft": "Draft",
+        "scheduled": "Opens on time",
+        "open": "Open",
+        "closed": "Closed",
+        "released": "Results released"
+      },
+      "closes": "Closes {date}",
+      "handed": "{done} of {total} handed in",
+      "waiting": "{count, plural, one {# answer} other {# answers}} to mark",
+      "back": "All quizzes",
+      "size": "{count, plural, =0 {no questions} one {# question} other {# questions}}, {points} marks",
+      "settings": "Times and settings",
+      "minutes": "Duration in minutes",
+      "minutesHint": "Leave empty for no time limit.",
+      "opensAt": "Opens",
+      "closesAt": "Closes",
+      "closesHint": "Cairo time. Leave empty to keep it open until you release results.",
+      "bothEditions": "Both editions",
+      "groups": "Groups",
+      "groupsHint": "Choose none to give it to the whole grade.",
+      "shuffle": "Shuffle questions and choices for each student",
+      "publish": "Publish",
+      "publishTitle": "Publish this quiz?",
+      "publishBody": "It goes to {students, plural, one {# student} other {# students}} with {questions, plural, one {# question} other {# questions}}. Save any changes first. Questions lock as soon as a student starts.",
+      "published": "Quiz published",
+      "liveNotice": "The quiz is published and nobody has started, so you can still change questions.",
+      "bankEmpty": "The bank has no questions for this grade.",
+      "delete": "Delete quiz",
+      "deleteTitle": "Delete this quiz?",
+      "deleteBody": "Its questions stay in the bank.",
+      "deleted": "Quiz deleted",
+      "release": "Release results",
+      "releaseTitle": "Release the results?",
+      "releaseBody": "Students see their scores and the answers, parents see the score only. The quiz closes. This can't be undone.",
+      "releaseBodyWorking": "{count, plural, one {# student is} other {# students are}} still working; their papers are collected as they are. Students see scores and answers, parents see the score only. This can't be undone.",
+      "released": "Results released",
+      "releasedOn": "Results released {date}.",
+      "exportOne": "Download results as Excel",
+      "toGrade": "Waiting for your marks ({count})",
+      "toGradeHint": "You can release the results after marking these.",
+      "graded": "Written answers already marked ({count})",
+      "model": "Model answer",
+      "mark": "Marks out of {max}",
+      "note": "Note to the student",
+      "saveMark": "Save marks",
+      "picker": {
+        "inQuiz": "In the quiz: {count, plural, one {# question} other {# questions}}, {points} marks",
+        "none": "Add questions from the bank.",
+        "points": "Marks for question {n}",
+        "removeNamed": "Remove question {n}",
+        "save": "Save questions",
+        "unsaved": "Unsaved changes",
+        "bank": "From the bank",
+        "random": "Add at random",
+        "randomCount": "How many random questions",
+        "available": "{count} available",
+        "used": "Asked before"
+      },
+      "results": {
+        "papers": "{done} of {total} handed in",
+        "average": "Group average {percent}%",
+        "notStarted": "Not started",
+        "working": "Working now",
+        "toReview": "{count} to mark",
+        "hard": "Explain these again",
+        "hardHint": "The questions most students got wrong.",
+        "hardEmpty": "No mistakes recorded so far.",
+        "wrongBy": "{wrong} of {total} got it wrong"
+      }
+    },
+    "grades": {
+      "title": "Grade book",
+      "intro": "Every quiz of the group side by side. Averages count only what a student handed in.",
+      "group": "Group",
+      "show": "Show",
+      "export": "Download as Excel",
+      "empty": "This group has had no quizzes yet.",
+      "noStudents": "No students in this group.",
+      "noGroups": "Create a group first, on the Groups page.",
+      "student": "Student",
+      "studentId": "Student ID",
+      "score": "Score",
+      "outOf": "Out of",
+      "average": "Average",
+      "notReleased": "Not released",
+      "waiting": "Waiting for marks",
+      "none": "Not handed in"
     }
   },
   "student": {
@@ -660,7 +859,9 @@
       "label": "Navigation",
       "today": "Today",
       "map": "Map",
-      "lesson": "Lesson"
+      "lesson": "Lesson",
+      "practice": "Practice",
+      "quiz": "Quiz"
     },
     "today": {
       "greeting": "Hi {name}",
@@ -693,7 +894,9 @@
       "open": "Open the lesson",
       "soon": "This lesson isn't in the prototype. Try 2-1.",
       "close": "Close",
-      "start": "Every lesson is a stop. Open any one."
+      "start": "Every lesson is a stop. Open any one.",
+      "fillHint": "A lesson's number fills as you answer its questions correctly.",
+      "known": "you know {percent}% of its questions"
     },
     "lesson": {
       "exit": "Leave the lesson",
@@ -747,7 +950,8 @@
       "key": "You earned the lesson key",
       "map": "See your place on the map",
       "today": "Back to today"
-    }
+    },
+    "sampleQuiz": "Encryption quiz (sample)"
   },
   "app": {
     "error": {
@@ -766,7 +970,9 @@
       "feedback": "Follow-up",
       "close": "Close",
       "search": "Quick search",
-      "class": "Class"
+      "class": "Class",
+      "practice": "Practice",
+      "quizzes": "Quizzes"
     },
     "demoRoles": {
       "label": "See the platform as",
@@ -873,7 +1079,10 @@
       "rate": "{percent}% of recent classes",
       "details": "Student details and codes",
       "call": "Message the parent",
-      "steady": "Doing fine"
+      "steady": "Doing fine",
+      "weakTitle": "Lessons to explain again",
+      "weakEmpty": "No lesson stands out as difficult yet. A lesson appears here after at least 3 answers.",
+      "weakLine": "Knows {known} of the {seen} questions answered"
     },
     "parent": {
       "hello": "Welcome",
@@ -908,6 +1117,17 @@
       "filterReplied": "With a reply",
       "empty": "Nothing here. Open any student's page and write the first note.",
       "choose": "Choose a student"
+    },
+    "practice": {
+      "results": "Quizzes and homework",
+      "noResults": "No results released yet.",
+      "todo": "Not done yet",
+      "todoBy": "Due {date}",
+      "missed": "Not done",
+      "home": "Practice at home",
+      "practice": "Practice",
+      "weekSummary": "Answered {count, plural, one {# question} other {# questions}} on {days, plural, one {# day} other {# days}} in the last week.",
+      "weekEmpty": "No practice recorded in the last week."
     }
   },
   "site": {
@@ -968,14 +1188,184 @@
       "students": "Students",
       "student": "Student profile",
       "import": "Import students",
-      "class": "Class mode"
+      "class": "Class mode",
+      "questions": "Question bank",
+      "quizzes": "Quizzes",
+      "quiz": "Quiz",
+      "grades": "Grade book"
     },
     "student": {
       "home": "My page",
       "checkin": "Check in",
       "lesson": "Lesson",
-      "map": "Curriculum map"
+      "map": "Curriculum map",
+      "practice": "Practice",
+      "mistakes": "My mistakes",
+      "terms": "Term cards",
+      "quizzes": "Quizzes",
+      "quiz": "Quiz"
     },
     "parent": "My children"
+  },
+  "practice": {
+    "title": "Practice",
+    "empty": "No practice questions yet. They appear here as soon as your teacher adds them.",
+    "mixIntro": "10 questions from different lessons. Mixing lessons helps you remember more than repeating one.",
+    "mix": "Start 10 mixed questions",
+    "known": "You know {known} of {total}",
+    "start": "Practise",
+    "startNamed": "Practise lesson {lesson}",
+    "onLesson": "Practise this lesson",
+    "terms": "Term cards ({count})",
+    "pickOne": "Choose one answer",
+    "pickAll": "Choose every correct answer",
+    "writeShort": "Type your answer",
+    "writeOpen": "Answer in your own words",
+    "yourRight": "Your choice, and correct",
+    "yourWrong": "Your choice",
+    "theRight": "Correct answer",
+    "yourAnswer": "Your answer",
+    "leftBlank": "Left blank",
+    "position": "Question {n} of {total}",
+    "leave": "Leave",
+    "check": "Check my answer",
+    "checking": "One moment…",
+    "checkFailed": "Your answer didn't arrive. Check your connection and try again.",
+    "right": "Correct",
+    "wrong": "Not this one yet",
+    "returns": "This question comes back on {day} so it sticks.",
+    "guessed": "I was guessing, bring it back",
+    "guessSaved": "OK, it comes back tomorrow.",
+    "nextQuestion": "Next question",
+    "seeResult": "See how I did",
+    "doneTitle": "{right} of {total} correct",
+    "doneWrong": "{count, plural, one {# question went} other {# questions went}} into your mistakes notebook. You will see them again tomorrow, while they are still fresh.",
+    "doneRight": "Not one mistake. Try another lesson or a mixed set.",
+    "again": "10 more questions",
+    "openNotebook": "Open my mistakes",
+    "finish": "Back to practice",
+    "noMore": "No more questions available.",
+    "nothingDue": "Nothing is due today",
+    "nothingDueBody": "Your notebook is up to date. Come back tomorrow, or practise a lesson.",
+    "nothingHere": "No questions here right now",
+    "nothingHereBody": "They may be reserved for a quiz whose results aren't out yet.",
+    "notebook": {
+      "title": "My mistakes",
+      "due": "{count, plural, one {# question is} other {# questions are}} due today.",
+      "later": "{count, plural, one {# question} other {# questions}} in the notebook, nothing due today.",
+      "empty": "The notebook is empty. Any question you get wrong is written here for you.",
+      "solve": "Solve them now",
+      "open": "Open notebook",
+      "how": "Each mistake comes back after 1 day, then 3, then 7. Answer it correctly all three times and it leaves the notebook.",
+      "solveCount": "Solve {count, plural, one {the question} other {the # questions}} due today",
+      "today": "Due today",
+      "on": "Comes back {date}",
+      "steps": "Passed {done} of {total} times",
+      "reveal": "Try to remember, then see the answer"
+    },
+    "week": {
+      "title": "Last 7 days",
+      "answered": "{count, plural, one {# question} other {# questions}}"
+    },
+    "cards": {
+      "short": "Cards",
+      "turn": "Turn the card",
+      "notYet": "Not yet",
+      "knew": "I knew it",
+      "progress": "{known} of {total}",
+      "back": "Back",
+      "done": "{count, plural, one {# card} other {# cards}} done",
+      "doneBody": "Cards you knew come back in a few days. The others come back tomorrow.",
+      "notSaved": "That card wasn't recorded. Check your connection.",
+      "emptyTitle": "No terms here yet",
+      "emptyBody": "When your teacher adds the lesson's key terms, they appear here as cards."
+    },
+    "task": {
+      "now": "Most important right now",
+      "mistakes": "{count, plural, one {# mistake is} other {# mistakes are}} due today",
+      "lesson": "{count, plural, one {# question} other {# questions}} left in the latest lesson",
+      "result": "Your result is out",
+      "closes": "Closes {date}",
+      "continue": "Continue",
+      "go": {
+        "quiz": "Open it",
+        "mistakes": "Solve them",
+        "lesson": "Practise",
+        "result": "See my result"
+      }
+    }
+  },
+  "quiz": {
+    "kind": {
+      "quiz": "Quiz",
+      "homework": "Homework",
+      "exam": "Exam"
+    },
+    "list": {
+      "title": "Quizzes and homework",
+      "empty": "No quizzes right now. When your teacher publishes one it appears here and on your home page.",
+      "questions": "{count, plural, one {# question} other {# questions}}",
+      "minutes": "{count, plural, one {# minute} other {# minutes}}",
+      "noLimit": "No time limit",
+      "closes": "Closes {date}",
+      "opens": "Opens {date}",
+      "open_": "Open",
+      "continue": "Continue",
+      "past": "Earlier",
+      "waiting": "Waiting for results",
+      "missed": "Not done",
+      "started": "Started",
+      "open": "Open",
+      "upcoming": "Not open yet",
+      "released": "Result"
+    },
+    "page": {
+      "handedIn": "Your answers are in",
+      "waitBody": "Your score and the answers appear here when your teacher releases them to everyone.",
+      "missed": "The time has passed and the quiz is closed. If something came up, talk to your teacher.",
+      "timeRule": "You have {count, plural, one {# minute} other {# minutes}} from the moment you start. The clock keeps running if you leave.",
+      "noTimeRule": "There is no time limit.",
+      "closeRule": "It closes {date}, even if you are still working.",
+      "saveRule": "Your answers are saved as you go. If the connection drops, keep going.",
+      "resultRule": "The result appears when your teacher releases it.",
+      "start": "Start now",
+      "started": "Started, good luck",
+      "back": "All quizzes"
+    },
+    "run": {
+      "saved": "Answers saved",
+      "saving": "Saving…",
+      "offline": "No connection. Keep going, your answers are safe on this phone.",
+      "timeLeft": "Time left",
+      "minutesLeft": "{count, plural, one {# minute} other {# minutes}} left",
+      "jump": "Go to a question",
+      "numberDone": "Question {n}, answered",
+      "numberBlank": "Question {n}, blank",
+      "question": "Question {n} of {total}, {points, plural, one {# mark} other {# marks}}",
+      "previous": "Previous",
+      "next": "Next",
+      "submit": "Hand in",
+      "submitting": "Handing in…",
+      "submitFailed": "Not handed in yet. Your answers are safe. Check your connection and press Hand in again.",
+      "confirmTitle": "Hand in your answers?",
+      "confirmBlank": "{count, plural, one {# question is} other {# questions are}} blank. You can't change anything after handing in.",
+      "confirmFull": "You answered every question. You can't change anything after handing in.",
+      "submitNow": "Hand in for good",
+      "goBlank": "Go to the blank one",
+      "keepWorking": "Check again"
+    },
+    "review": {
+      "score": "Your score",
+      "summary": "{right} of {total} with full marks",
+      "question": "Question {n}, {earned} of {points}",
+      "note": "Your teacher wrote:",
+      "model": "Model answer",
+      "why": "Why?",
+      "inNotebook": "What you got wrong is in your mistakes notebook, and comes back until it sticks.",
+      "openNotebook": "Open my mistakes",
+      "lost": "Look at these first ({count})",
+      "full": "What you got right ({count})",
+      "perfect": "Full marks. Excellent work."
+    }
   }
 }

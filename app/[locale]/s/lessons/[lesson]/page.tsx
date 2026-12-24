@@ -7,6 +7,7 @@ import { Link } from "@/i18n/navigation";
 import { requireRole } from "@/lib/auth/viewer";
 import { getCurriculum, localTitle } from "@/lib/curriculum";
 import { domainClass } from "@/lib/db/domain";
+import { loadProgress } from "@/lib/practice-data";
 import { createClient } from "@/lib/supabase/server";
 import { pageTitle } from "@/lib/page-title";
 
@@ -28,7 +29,13 @@ export default async function LessonPage({ params }: { params: Promise<{ locale:
   const lesson = unit?.lessons.find((l) => l.id === lessonId);
   if (!student || !grade || !unit || !lesson) notFound();
 
-  const { data: materials } = await supabase.from("materials").select("id, title, kind, body").eq("lesson_id", lesson.id).order("created_at");
+  const tp = await getTranslations("practice");
+  const [{ data: materials }, { count: terms }, progress] = await Promise.all([
+    supabase.from("materials").select("id, title, kind, body").eq("lesson_id", lesson.id).order("created_at"),
+    supabase.from("terms").select("id", { count: "exact", head: true }).eq("lesson_id", lesson.id),
+    loadProgress(supabase, viewer.subjectId ?? ""),
+  ]);
+  const mine = progress.get(lesson.id);
   const titleLocale = student.edition === "ar" ? "ar" : "en";
   const domain = lesson.domain ?? unit.domain;
   const page = student.edition === "ar" ? (lesson.page_ar ?? lesson.page_en) : lesson.page_en;
@@ -43,13 +50,24 @@ export default async function LessonPage({ params }: { params: Promise<{ locale:
           <UnitObject domain={domain} />
         </div>
         <div className="min-w-0">
-          <LessonCode code={lesson.code} size="xl" />
+          <LessonCode code={lesson.code} size="xl" mastery={mine ? mine.known / mine.total : 0} />
           <h1 className="mt-1 text-2xl font-extrabold">
             <LocalizedTitle {...localTitle(lesson, titleLocale)} />
           </h1>
           {page ? <p className="text-sm text-pencil">{tc("page", { page })}</p> : null}
         </div>
       </header>
+
+      {(mine || terms) ? (
+        <section aria-labelledby="practice-title" className="mt-8">
+          <h2 id="practice-title" className="text-xl font-extrabold">{tp("onLesson")}</h2>
+          {mine && <p className="mt-1 text-pencil">{tp("known", { known: mine.known, total: mine.total })}</p>}
+          <div className="mt-3 flex flex-wrap gap-3">
+            {mine && <Link href={`/s/practice/run?lesson=${lesson.id}`} className="v2-cta">{tp("start")}</Link>}
+            {terms ? <Link href={`/s/terms?lesson=${lesson.id}`} className="v2-cta v2-ghost">{tp("terms", { count: terms })}</Link> : null}
+          </div>
+        </section>
+      ) : null}
 
       <section aria-labelledby="materials-title" className="mt-8">
         <h2 id="materials-title" className="text-xl font-extrabold">

@@ -3,6 +3,7 @@ import type { AttendanceStatus } from "@/lib/db/types";
 import { SIGNAL_LENGTH } from "@/lib/follow-up";
 import { Acknowledge, type AcknowledgeFeedback } from "./acknowledge";
 import { FeedbackBody, type FeedbackItem } from "./feedback-card";
+import { ChildPractice, type ChildPracticeData } from "@/components/practice/child-practice";
 import { Signal } from "./signal";
 
 export type ChildData = {
@@ -13,6 +14,7 @@ export type ChildData = {
   next: { startsAt: string; timeZone: string } | null;
   feedback: FeedbackItem[];
   consent?: React.ReactNode;
+  practice?: ChildPracticeData;
 };
 
 /** Written for someone who has never used a web app: one child, one sentence, one thing to do. */
@@ -59,7 +61,7 @@ export function ParentHome({ kids, contactHref, acknowledge, children }: { kids:
               </div>
             </div>
 
-            <div className="min-w-0">
+            <div className="flex min-w-0 flex-col gap-5">
               <div className="v2-glass p-6">
                 <h3 className="text-xl font-extrabold">{t("latest")}</h3>
                 {!latest && <p className="mt-2 text-pencil">{t("none")}</p>}
@@ -71,8 +73,9 @@ export function ParentHome({ kids, contactHref, acknowledge, children }: { kids:
                   </>
                 )}
               </div>
+              {kid.practice && <ChildPractice data={kid.practice} />}
               {older.length > 0 && (
-                <details className="mt-4">
+                <details>
                   <summary className="min-h-11 cursor-pointer py-2 font-semibold underline underline-offset-4">{t("older")}</summary>
                   <ol className="mt-3 flex flex-col gap-4">
                     {older.map((f) => (

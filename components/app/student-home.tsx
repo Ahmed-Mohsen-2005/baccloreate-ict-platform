@@ -5,6 +5,7 @@ import { Link } from "@/i18n/navigation";
 import { domainClass, type Domain } from "@/lib/db/domain";
 import type { AttendanceStatus } from "@/lib/db/types";
 import { FeedbackBody, type FeedbackItem } from "./feedback-card";
+import { NextTask, type StudentTask } from "@/components/practice/next-task";
 import { Signal } from "./signal";
 
 export type StudentHomeData = {
@@ -15,6 +16,7 @@ export type StudentHomeData = {
   checkinOpen: boolean;
   lesson: { id: string; code: string; title: string; domain: Domain } | null;
   feedback: FeedbackItem | null;
+  task?: StudentTask | null;
 };
 
 /** What do I do now? The class first, then the latest lesson, then how I am doing. */
@@ -29,6 +31,8 @@ export function StudentHome({ data, children }: { data: StudentHomeData; childre
           <h1 className="text-3xl font-extrabold sm:text-4xl">{data.greeting}</h1>
           <p className="mt-1 text-lg text-pencil">{data.group}</p>
         </header>
+
+        {data.task && <NextTask task={data.task} />}
 
         <section className="v2-glass p-6" aria-labelledby="next-title">
           <h2 id="next-title" className="text-pencil">{t("next")}</h2>

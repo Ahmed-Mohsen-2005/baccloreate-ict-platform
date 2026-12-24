@@ -2,7 +2,7 @@ import type { ClassData } from "@/components/app/class/types";
 import type { ChildData } from "@/components/app/parent-home";
 import type { FeedbackItem } from "@/components/app/feedback-card";
 import type { DashboardData } from "@/components/app/teacher-dashboard";
-import type { AttendanceStatus } from "@/lib/db/types";
+import type { AttendanceStatus, StudentQuizRow } from "@/lib/db/types";
 import { attendanceRate, attentionReasons, urgency } from "@/lib/follow-up";
 
 /** Invented people for the prototype. Nothing here is a real student, and nothing is read from the database. */
@@ -96,6 +96,15 @@ export function getDemoPeople(locale: string) {
 
   const first = people[0]!;
   const profile = { id: first.id, name: first.name, subtitle: first.groupName, marks: first.marks, reasons: first.reasons, parentLinks: [], feedback };
-  const child: ChildData = { id: first.id, name: first.name, group: first.groupName, marks: first.marks, next: { startsAt: at(1, 14), timeZone: "Africa/Cairo" }, feedback };
+  const quiz = (id: string, title: string, more: Partial<StudentQuizRow>): StudentQuizRow => ({
+    id, title, kind: "quiz", opens_at: at(-3, 14), closes_at: null, duration_minutes: 20, questions: 10, state: "released", deadline_at: null, submitted_at: at(-2, 15), score: 8, max_score: 10, ...more,
+  });
+  const practice = {
+    quizzes: lang === "ar"
+      ? [quiz("q1", "كويز التشفير (وهمي)", {}), quiz("q2", "واجب كلمات السر (وهمي)", { kind: "homework", state: "open", closes_at: at(2, 18), score: null })]
+      : [quiz("q1", "Encryption quiz (sample)", {}), quiz("q2", "Passwords homework (sample)", { kind: "homework", state: "open", closes_at: at(2, 18), score: null })],
+    week: [6, 0, 10, 4, 0, 12, 7].map((answered, i) => ({ day: ago(6 - i).toISOString().slice(0, 10), answered })),
+  };
+  const child: ChildData = { practice, id: first.id, name: first.name, group: first.groupName, marks: first.marks, next: { startsAt: at(1, 14), timeZone: "Africa/Cairo" }, feedback };
   return { dashboard, profile, child };
 }

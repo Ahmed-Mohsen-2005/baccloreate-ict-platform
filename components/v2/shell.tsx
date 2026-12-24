@@ -36,10 +36,13 @@ export function Shell({ controls, children }: { controls: React.ReactNode; child
       { href: "/demo", label: t("nav.today"), icon: "home" },
       { href: "/demo/map", label: t("nav.map"), icon: "map" },
       { href: "/demo/lesson", label: t("nav.lesson"), icon: "lesson" },
+      { href: "/demo/practice", label: t("nav.practice"), icon: "practice" },
+      { href: "/demo/quiz", label: t("nav.quiz"), icon: "quiz" },
     ],
     teacher: [
       { href: "/demo/teacher", label: ta("nav.home"), icon: "home" },
       { href: "/demo/teacher/class", label: ta("nav.class"), icon: "attendance" },
+      { href: "/demo/teacher/quizzes", label: ta("nav.quizzes"), icon: "quiz" },
       { href: "/demo/teacher/student", label: ta("nav.feedback"), icon: "feedback" },
     ],
     parent: [{ href: "/demo/parent", label: ta("nav.home"), icon: "home" }],

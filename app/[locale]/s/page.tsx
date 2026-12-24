@@ -5,6 +5,8 @@ import { requireRole } from "@/lib/auth/viewer";
 import { getCurriculum, localTitle } from "@/lib/curriculum";
 import { parseSchedule } from "@/lib/db/domain";
 import { loadFeedback, loadMarks, toFeedbackItem } from "@/lib/follow-up-data";
+import { studentTask } from "@/components/practice/next-task";
+import { countDue, loadProgress, loadQuizzes } from "@/lib/practice-data";
 import { canJoinNow, nextSession } from "@/lib/schedule";
 import { createClient } from "@/lib/supabase/server";
 import { latestLessonId } from "./latest-lesson";
@@ -25,7 +27,7 @@ export default async function StudentPage({ params }: { params: Promise<{ locale
 
   // A class is "live" from 30 minutes before it starts to 30 minutes after it ends (matches check_in()).
   const half = 30 * 60_000;
-  const [{ data: group }, curriculum, marks, notes, { data: live }, lessonId] = await Promise.all([
+  const [{ data: group }, curriculum, marks, notes, { data: live }, lessonId, quizzes, due, progress] = await Promise.all([
     student.group_id ? supabase.from("groups").select("*").eq("id", student.group_id).maybeSingle() : Promise.resolve({ data: null }),
     getCurriculum(),
     loadMarks(supabase, now, student.id),
@@ -40,6 +42,9 @@ export default async function StudentPage({ params }: { params: Promise<{ locale
           .limit(1)
       : Promise.resolve({ data: [] as { id: string }[] }),
     latestLessonId(supabase, student.group_id, now),
+    loadQuizzes(supabase, student.id),
+    countDue(supabase, now),
+    loadProgress(supabase, student.id),
   ]);
   const next = group ? nextSession(parseSchedule(group.schedule), now, group.timezone) : null;
   const unit = curriculum.flatMap((g) => g.units).find((u) => u.lessons.some((l) => l.id === lessonId));
@@ -55,6 +60,7 @@ export default async function StudentPage({ params }: { params: Promise<{ locale
         next: next && group ? { startsAt: next.startsAt.toISOString(), timeZone: group.timezone, joinUrl: group.venue === "online" && canJoinNow(next) ? group.meet_url : null } : null,
         checkinOpen: (live ?? []).length > 0,
         lesson: unit && lesson ? { id: lesson.id, code: lesson.code, title: localTitle(lesson, titleLocale).text, domain: lesson.domain ?? unit.domain } : null,
+        task: studentTask({ quizzes, due, lesson: lesson && progress.has(lesson.id) ? { id: lesson.id, left: progress.get(lesson.id)!.total - progress.get(lesson.id)!.known } : null, now }),
         feedback: notes[0] ? toFeedbackItem(notes[0]) : null,
       }}
     >

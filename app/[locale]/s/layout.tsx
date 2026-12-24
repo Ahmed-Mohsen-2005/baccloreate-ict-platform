@@ -16,6 +16,8 @@ export default async function StudentLayout({ children, params }: { children: Re
       items={[
         { href: "/s", label: ta("home"), icon: "home" },
         { href: "/s/map", label: ta("map"), icon: "map" },
+        { href: "/s/practice", label: ta("practice"), icon: "practice" },
+        { href: "/s/quizzes", label: ta("quizzes"), icon: "quiz" },
         { href: "/s/checkin", label: ta("checkin"), icon: "checkin" },
       ]}
       controls={<AccountControls theme={viewer.theme} />}

@@ -20,7 +20,8 @@ export function ConfirmAction({ action, fields, label, ariaLabel, title, body, c
   done: string;
   /** Where to go afterwards, when the current page no longer makes sense. */
   href?: string;
-  variant?: "quiet" | "danger";
+  /** "primary" is for steps that publish something; the others take something away. */
+  variant?: "quiet" | "danger" | "primary";
 }) {
   const t = useTranslations("common");
   const toast = useToast();
@@ -51,7 +52,7 @@ export function ConfirmAction({ action, fields, label, ariaLabel, title, body, c
           <Dialog.Description className="mt-2 text-pencil">{body}</Dialog.Description>
           <div className="mt-6 grid grid-cols-2 gap-3">
             <Button ref={cancel} type="button" variant="secondary" disabled={pending} onClick={() => setOpen(false)}>{t("cancel")}</Button>
-            <Button type="button" variant="danger" disabled={pending} onClick={run}>{pending ? t("loading") : confirm}</Button>
+            <Button type="button" variant={variant === "primary" ? "primary" : "danger"} disabled={pending} onClick={run}>{pending ? t("loading") : confirm}</Button>
           </div>
         </Dialog.Content>
       </Dialog.Portal>

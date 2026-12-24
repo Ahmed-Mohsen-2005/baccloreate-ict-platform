@@ -39,6 +39,7 @@ export function Shell({ controls, children }: { controls: React.ReactNode; child
     ],
     teacher: [
       { href: "/demo/teacher", label: ta("nav.home"), icon: "home" },
+      { href: "/demo/teacher/class", label: ta("nav.class"), icon: "attendance" },
       { href: "/demo/teacher/student", label: ta("nav.feedback"), icon: "feedback" },
     ],
     parent: [{ href: "/demo/parent", label: ta("nav.home"), icon: "home" }],

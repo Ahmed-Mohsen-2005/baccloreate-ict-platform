@@ -1,5 +1,7 @@
 import { getFormatter, getTranslations, setRequestLocale } from "next-intl/server";
 import { Term } from "@/components/term";
+import { ActionForm } from "@/components/app/action-form";
+import { ConfirmAction } from "@/components/app/confirm-action";
 import { Button, PageTitle, Select } from "@/components/ui";
 import { getCurriculum } from "@/lib/curriculum";
 import { createClient } from "@/lib/supabase/server";
@@ -45,7 +47,7 @@ export default async function JoinRequestsPage({ params }: { params: Promise<{ l
                   {t("consentAt", { date: format.dateTime(new Date(r.consent_given_at), { dateStyle: "medium", timeStyle: "short" }) })}
                 </p>
                 <div className="mt-3 flex flex-wrap items-end gap-2">
-                  <form action={approveRequest} className="flex flex-wrap items-end gap-2">
+                  <ActionForm action={approveRequest} done={t("approvedDone", { name: r.student_name })} className="flex flex-wrap items-end gap-2">
                     <input type="hidden" name="id" value={r.id} />
                     <label className="flex flex-col text-xs">
                       {tc("group")}
@@ -59,13 +61,16 @@ export default async function JoinRequestsPage({ params }: { params: Promise<{ l
                       </Select>
                     </label>
                     <Button type="submit">{t("approve")}</Button>
-                  </form>
-                  <form action={rejectRequest}>
-                    <input type="hidden" name="id" value={r.id} />
-                    <Button type="submit" variant="quiet">
-                      {t("reject")}
-                    </Button>
-                  </form>
+                  </ActionForm>
+                  <ConfirmAction
+                    action={rejectRequest}
+                    fields={{ id: r.id }}
+                    label={t("reject")}
+                    title={t("rejectNamed", { name: r.student_name })}
+                    body={t("rejectBody")}
+                    confirm={t("reject")}
+                    done={t("rejected")}
+                  />
                 </div>
               </li>
             );

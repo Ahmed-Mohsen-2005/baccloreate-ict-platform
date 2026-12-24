@@ -3,6 +3,7 @@
 import { revalidatePath } from "next/cache";
 import { getLocale } from "next-intl/server";
 import { z } from "zod";
+import { result, type ActionResult } from "@/lib/action-result";
 import { requireRole } from "@/lib/auth/viewer";
 import { normalisePhone } from "@/lib/phone";
 import { createClient } from "@/lib/supabase/server";
@@ -53,18 +54,20 @@ export async function saveSiteSettings(_prev: SettingsState, formData: FormData)
   return { saved: true };
 }
 
-export async function addAllowlistEmail(formData: FormData) {
+export async function addAllowlistEmail(formData: FormData): Promise<ActionResult> {
   await requireRole("teacher", await getLocale());
   const email = z.email().safeParse(String(formData.get("email") ?? "").trim().toLowerCase());
-  if (!email.success) return;
+  if (!email.success) return { ok: false };
   const supabase = await createClient();
-  await supabase.from("teacher_allowlist").upsert({ email: email.data });
+  const { error } = await supabase.from("teacher_allowlist").upsert({ email: email.data });
   revalidatePath("/[locale]/t/settings", "page");
+  return result(error, "settings");
 }
 
-export async function removeAllowlistEmail(formData: FormData) {
+export async function removeAllowlistEmail(formData: FormData): Promise<ActionResult> {
   await requireRole("teacher", await getLocale());
   const supabase = await createClient();
-  await supabase.from("teacher_allowlist").delete().eq("email", String(formData.get("email") ?? ""));
+  const { error } = await supabase.from("teacher_allowlist").delete().eq("email", String(formData.get("email") ?? ""));
   revalidatePath("/[locale]/t/settings", "page");
+  return result(error, "settings");
 }

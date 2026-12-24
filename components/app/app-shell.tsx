@@ -3,12 +3,13 @@
 import * as Dialog from "@radix-ui/react-dialog";
 import { MotionConfig, motion } from "motion/react";
 import { useTranslations } from "next-intl";
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import { BrandMark } from "@/components/brand-mark";
 import { Link, usePathname } from "@/i18n/navigation";
 import { ICONS, type IconName } from "./icons";
+import { ToastProvider } from "./toast";
 
-export type ShellItem = { href: string; label: string; icon: IconName };
+export type ShellItem = { href: string; label: string; icon: IconName; /** Heading shown above the first item of a section. */ section?: string };
 
 function Icon({ name, className = "size-6" }: { name: IconName; className?: string }) {
   return (
@@ -25,16 +26,29 @@ function Icon({ name, className = "size-6" }: { name: IconName; className?: stri
  *   laptop : full sidebar
  * With fewer than two places (parents) there is nothing to navigate, so only the top bar shows.
  */
-export function AppShell({ brand, items, controls, banner, children }: { brand: string; items: ShellItem[]; controls: React.ReactNode; banner?: React.ReactNode; children: React.ReactNode }) {
+export function AppShell({ brand, items, controls, finder, banner, children }: { brand: string; items: ShellItem[]; controls: React.ReactNode; finder?: React.ReactNode; banner?: React.ReactNode; children: React.ReactNode }) {
   const t = useTranslations("app.nav");
   const path = usePathname();
-  const [sheet, setSheet] = useState<"more" | "account" | null>(null);
+  const [sheet, setSheet] = useState<"more" | "account" | "search" | null>(null);
   const root = items[0]?.href;
   const isActive = (href: string) => (href === root ? path === href : path === href || path.startsWith(`${href}/`));
   const hasNav = items.length > 1;
   const bottom = items.length > 5 ? items.slice(0, 4) : items;
   const overflow = items.length > 5;
   const close = () => setSheet(null);
+  const hasFinder = Boolean(finder);
+
+  useEffect(() => {
+    if (!hasFinder) return;
+    const onKey = (e: KeyboardEvent) => {
+      if ((e.ctrlKey || e.metaKey) && e.code === "KeyK") {
+        e.preventDefault();
+        setSheet("search");
+      }
+    };
+    window.addEventListener("keydown", onKey);
+    return () => window.removeEventListener("keydown", onKey);
+  }, [hasFinder]);
 
   const accountButton = (className: string) => (
     <button type="button" onClick={() => setSheet("account")} className={className}>
@@ -44,6 +58,7 @@ export function AppShell({ brand, items, controls, banner, children }: { brand: 
   );
 
   return (
+    <ToastProvider>
     <MotionConfig reducedMotion="user" transition={{ type: "spring", stiffness: 320, damping: 32 }}>
       <div className={`v2 domain-cipher ${hasNav ? "md:ps-24 lg:ps-68" : ""}`}>
         <div className="v2-ambient" aria-hidden />
@@ -54,10 +69,17 @@ export function AppShell({ brand, items, controls, banner, children }: { brand: 
               <BrandMark className="size-7 shrink-0" />
               <span className="hidden lg:inline">{brand}</span>
             </Link>
+            {finder && (
+              <button type="button" onClick={() => setSheet("search")} className="v2-side-link mt-2 w-full bg-ink/6">
+                <Icon name="search" />
+                <span>{t("search")}</span>
+              </button>
+            )}
             <nav aria-label={t("label")} className="mt-2 min-h-0 flex-1 overflow-y-auto">
               <ul className="flex flex-col gap-1">
-                {items.map((item) => (
+                {items.map((item, i) => (
                   <li key={item.href}>
+                    {item.section && item.section !== items[i - 1]?.section && <p className="mt-2 border-t border-ink/10 px-3.5 pt-3 pb-1 text-sm text-pencil max-lg:h-0 max-lg:overflow-hidden max-lg:p-0">{item.section}</p>}
                     <Link href={item.href} aria-current={isActive(item.href) ? "page" : undefined} className="v2-side-link">
                       {isActive(item.href) && <motion.span layoutId="side" className="absolute inset-0 -z-10 rounded-2xl bg-accent/20" />}
                       <Icon name={item.icon} />
@@ -76,9 +98,16 @@ export function AppShell({ brand, items, controls, banner, children }: { brand: 
             <BrandMark className="size-6 shrink-0" />
             {brand}
           </Link>
-          <button type="button" onClick={() => setSheet("account")} aria-label={t("account")} className="grid size-11 shrink-0 place-items-center rounded-full bg-ink/8">
-            <Icon name="account" />
-          </button>
+          <span className="flex shrink-0 gap-2">
+            {finder && (
+              <button type="button" onClick={() => setSheet("search")} aria-label={t("search")} className="grid size-11 place-items-center rounded-full bg-ink/8">
+                <Icon name="search" />
+              </button>
+            )}
+            <button type="button" onClick={() => setSheet("account")} aria-label={t("account")} className="grid size-11 place-items-center rounded-full bg-ink/8">
+              <Icon name="account" />
+            </button>
+          </span>
         </header>
 
         {banner}
@@ -110,9 +139,12 @@ export function AppShell({ brand, items, controls, banner, children }: { brand: 
         <Dialog.Root open={sheet !== null} onOpenChange={(o) => !o && close()}>
           <Dialog.Portal>
             <Dialog.Overlay className="fixed inset-0 z-40 bg-black/50" />
-            <Dialog.Content aria-describedby={undefined} className="v2-sheet domain-cipher">
-              <Dialog.Title className="text-xl font-extrabold">{t(sheet === "more" ? "more" : "account")}</Dialog.Title>
-              {sheet === "more" ? (
+            <Dialog.Content aria-describedby={undefined} className={`v2-sheet domain-cipher ${sheet === "search" ? "v2-sheet-top" : ""}`}>
+              <Dialog.Title className="text-xl font-extrabold">{t(sheet ?? "account")}</Dialog.Title>
+              {sheet === "search" ? (
+                // A chosen result closes the search on its way to the page.
+                <div onClick={(e) => (e.target as HTMLElement).closest("a") && close()}>{finder}</div>
+              ) : sheet === "more" ? (
                 <ul className="mt-4 grid grid-cols-3 gap-2">
                   {items.slice(4).map((item) => (
                     <li key={item.href}>
@@ -132,5 +164,6 @@ export function AppShell({ brand, items, controls, banner, children }: { brand: 
         </Dialog.Root>
       </div>
     </MotionConfig>
+    </ToastProvider>
   );
 }

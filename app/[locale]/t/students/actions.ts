@@ -4,7 +4,9 @@ import { revalidatePath } from "next/cache";
 import { getLocale } from "next-intl/server";
 import { z } from "zod";
 import { requireRole } from "@/lib/auth/viewer";
+import { readNewStudent, type NewStudentError } from "@/lib/new-student";
 import { normalisePhone } from "@/lib/phone";
+import { normaliseSearch } from "@/lib/search";
 import { createClient } from "@/lib/supabase/server";
 
 export type StudentFormState = {
@@ -14,6 +16,48 @@ export type StudentFormState = {
 };
 
 const EMAIL = /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/;
+
+export type AddStudentResult = { ok: true } | { ok: false; errors: NewStudentError[] };
+
+/** One student, with the same transaction, parent link and recorded consent as the file import. Never overwrites anyone. */
+export async function addStudent(formData: FormData): Promise<AddStudentResult> {
+  await requireRole("teacher", await getLocale());
+  const supabase = await createClient();
+  const [groups, grades] = await Promise.all([
+    supabase.from("groups").select("id, grade_level_id, edition").is("archived_at", null),
+    supabase.from("grade_levels").select("id, code"),
+  ]);
+  if (groups.error || grades.error) return { ok: false, errors: [] };
+  const codeOf = new Map(grades.data.map((g) => [g.id, g.code]));
+  const read = readNewStudent(
+    (k) => String(formData.get(k) ?? ""),
+    groups.data.map((g) => ({ id: g.id, edition: g.edition, grade_code: codeOf.get(g.grade_level_id) ?? "" })),
+  );
+  if (!read.ok) return read;
+  const { row } = read;
+
+  // The import updates a student whose ID it already knows. Here that would silently replace someone else.
+  if (row.external_id) {
+    const { data, error } = await supabase.from("students").select("id").eq("external_id", row.external_id).maybeSingle();
+    if (error) return { ok: false, errors: [] };
+    if (data) return { ok: false, errors: ["idTaken"] };
+  }
+  const { data: parent } = await supabase.from("parents").select("id").eq("phone_e164", row.parent_phone_e164).maybeSingle();
+  if (parent) {
+    const { data: links } = await supabase.from("guardianships").select("student_id").eq("parent_id", parent.id);
+    const { data: siblings } = await supabase.from("students").select("display_name").in("id", (links ?? []).map((l) => l.student_id)).is("deleted_at", null);
+    if (siblings?.some((s) => normaliseSearch(s.display_name) === normaliseSearch(row.display_name))) return { ok: false, errors: ["duplicate"] };
+  }
+
+  const { error } = await supabase.rpc("import_students", { p_rows: [row], p_attested: true });
+  if (error) {
+    if (error.code === "23505") return { ok: false, errors: [error.message.includes("parents_email") ? "parentEmailTaken" : error.message.includes("google_email") ? "emailTaken" : "idTaken"] };
+    console.error("[students] add failed:", error.message);
+    return { ok: false, errors: [] };
+  }
+  revalidatePath("/[locale]/t", "layout");
+  return { ok: true };
+}
 
 export async function updateStudent(_prev: StudentFormState, formData: FormData): Promise<StudentFormState> {
   await requireRole("teacher", await getLocale());

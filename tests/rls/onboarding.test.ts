@@ -73,6 +73,19 @@ describe("import_students", () => {
     expect(await count(db, "select * from public.students where display_name = 'Sibling One Renamed'")).toBe(1);
     expect(await count(db, "select * from public.consents")).toBe(3);
   });
+
+  it("adds one student without an ID, and never merges two of them", async () => {
+    const single = (name: string) => JSON.stringify([{ external_id: null, display_name: name, grade_code: "g11", edition: "en", venue: "offline", gender: null,
+      phone_e164: null, google_email: null, parent_phone_e164: "+201099999993", parent_email: null, group_id: null }]);
+    for (const name of ["Quick One", "Quick Two"]) {
+      const res = await as(db, teacher, () => db.query<{ r: { created: number; updated: number } }>("select public.import_students($1, true) as r", [single(name)]));
+      expect(res.rows[0]?.r).toMatchObject({ created: 1, updated: 0 });
+    }
+    expect(await count(db, "select * from public.students where display_name like 'Quick %' and external_id is null")).toBe(2);
+    expect(await count(db, "select * from public.parents where phone_e164 = '+201099999993'")).toBe(1);
+    // Leave the shared fixture as the next tests expect it.
+    await db.exec("delete from public.students where display_name like 'Quick %'; delete from public.parents where phone_e164 = '+201099999993';");
+  });
 });
 
 describe("issue_access_code", () => {

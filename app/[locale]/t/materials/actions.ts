@@ -4,6 +4,7 @@ import { randomUUID } from "node:crypto";
 import { revalidatePath } from "next/cache";
 import { getLocale } from "next-intl/server";
 import { z } from "zod";
+import { result, type ActionResult } from "@/lib/action-result";
 import { requireRole } from "@/lib/auth/viewer";
 import { zonedToUtc } from "@/lib/schedule";
 import { createAdminClient } from "@/lib/supabase/admin";
@@ -92,12 +93,14 @@ export async function createMaterial(raw: MaterialInput): Promise<{ ok: boolean 
   return { ok: true };
 }
 
-export async function deleteMaterial(formData: FormData) {
+export async function deleteMaterial(formData: FormData): Promise<ActionResult> {
   await requireRole("teacher", await getLocale());
   const id = z.uuid().parse(formData.get("id"));
   const supabase = await createClient();
   const { data: row } = await supabase.from("materials").select("storage_key").eq("id", id).maybeSingle();
-  await supabase.from("materials").delete().eq("id", id);
+  const { error } = await supabase.from("materials").delete().eq("id", id);
+  if (error) return result(error, "materials"); // the row still points at the file, so the file stays
   if (row?.storage_key) await createAdminClient().storage.from("materials").remove([row.storage_key]);
   revalidatePath("/[locale]", "layout");
+  return { ok: true };
 }

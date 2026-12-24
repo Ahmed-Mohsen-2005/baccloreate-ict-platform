@@ -1,5 +1,6 @@
 import { getTranslations, setRequestLocale } from "next-intl/server";
-import { PageTitle, Sheet } from "@/components/ui";
+import { Panel } from "@/components/app/panel";
+import { PageTitle } from "@/components/ui";
 import { Link } from "@/i18n/navigation";
 import { getCurriculum } from "@/lib/curriculum";
 import { parseSchedule } from "@/lib/db/domain";
@@ -30,6 +31,9 @@ export default async function GroupsPage({ params }: { params: Promise<{ locale:
   return (
     <>
       <PageTitle intro={t("intro")}>{t("title")}</PageTitle>
+      <Panel label={t("new")} title={t("new")} className="mb-6">
+        <GroupForm grades={grades} />
+      </Panel>
 
       {(groups ?? []).length === 0 ? (
         <p className="mb-6 text-pencil">{t("empty")}</p>
@@ -39,13 +43,13 @@ export default async function GroupsPage({ params }: { params: Promise<{ locale:
             <li key={g.id}>
               <Link href={`/t/groups/${g.id}`} className="flex flex-col gap-1 px-4 py-3 no-underline hover:bg-paper">
                 <span className="text-lg font-extrabold">{g.name}</span>
-                <span className="flex flex-wrap gap-x-4 text-xs text-pencil">
+                <span className="flex flex-wrap gap-x-4 text-sm text-pencil">
                   <span>{gradeLabel.get(g.grade_level_id)}</span>
                   <span>{tc(g.venue)}</span>
                   <span>{g.edition === "ar" ? tc("editionAr") : tc("editionEn")}</span>
                   <span>{t("studentsCount", { count: counts.get(g.id) ?? 0 })}</span>
                 </span>
-                <span className="text-xs">
+                <span className="text-sm">
                   {parseSchedule(g.schedule)
                     .map((s) => `${weekdays[s.weekday]} ${s.start}`)
                     .join(locale === "ar" ? "، " : ", ")}
@@ -55,11 +59,6 @@ export default async function GroupsPage({ params }: { params: Promise<{ locale:
           ))}
         </ul>
       )}
-
-      <Sheet>
-        <h2 className="mb-4 text-xl font-extrabold">{t("new")}</h2>
-        <GroupForm grades={grades} />
-      </Sheet>
     </>
   );
 }

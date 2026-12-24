@@ -43,7 +43,10 @@
     "moveDown": "Move down",
     "close": "Close",
     "skipToContent": "Skip to content",
-    "page": "p. {page}"
+    "page": "p. {page}",
+    "deleted": "Deleted",
+    "notSaved": "Not saved. Check your connection and the details, then try again.",
+    "demoNotSaved": "This is a prototype, so the note wasn't saved."
   },
   "landing": {
     "title": "Programming and Artificial Intelligence",
@@ -237,10 +240,11 @@
       "curriculum": "Curriculum",
       "joinRequests": "Join requests",
       "codes": "Send codes",
-      "attendance": "Attendance",
+      "attendance": "Classes",
       "announcements": "Announcements",
       "materials": "Materials",
-      "settings": "Settings"
+      "settings": "Settings",
+      "setup": "Setup"
     },
     "dashboard": {
       "title": "Welcome back",
@@ -284,9 +288,10 @@
       "addLesson": "Add lesson",
       "addUnit": "Add unit",
       "deleteLesson": "Delete lesson",
-      "deleteConfirm": "Are you sure? The lesson and everything attached to it will be deleted.",
       "lessons": "Lessons",
-      "dangerZone": "Delete"
+      "deleteLessonNamed": "Delete lesson {title}?",
+      "deleteBody": "The lesson and its topics are deleted. This can't be undone.",
+      "deleteTopicBody": "The topic is removed from the lesson. This can't be undone."
     },
     "groups": {
       "title": "Groups",
@@ -319,7 +324,11 @@
         "name": "Enter a group name.",
         "meetUrl": "The Meet link must start with https://meet.google.com/",
         "schedule": "A time is incomplete. Choose the day, time and length for each one."
-      }
+      },
+      "edit": "Edit group",
+      "archiveNamed": "Archive {name}?",
+      "archiveBody": "It disappears from lists and class times. Students and their attendance stay.",
+      "noMembers": "No students in this group yet. Set the group in each student's profile."
     },
     "students": {
       "title": "Students",
@@ -352,8 +361,26 @@
         "name": "Enter the student's name.",
         "phone": "That mobile isn't valid. Use 01012345678 or leave it empty.",
         "email": "That email isn't valid.",
-        "emailTaken": "That Gmail is already used by another student."
-      }
+        "emailTaken": "That Gmail is already used by another student.",
+        "grade": "Choose a grade.",
+        "group": "That group isn't for this grade. Choose another.",
+        "parentPhone": "Enter a valid parent mobile, like 01012345678.",
+        "consent": "The parent's agreement is needed before anything is saved.",
+        "duplicate": "This student is already registered with the same name and parent mobile.",
+        "idTaken": "That ID belongs to another student. Use a different one or leave it empty.",
+        "parentEmailTaken": "That email belongs to another parent."
+      },
+      "add": "Add student",
+      "addSubmit": "Add student",
+      "added": "{name} added",
+      "addAnother": "Add another student",
+      "sendCodesNow": "Send the code to the parent",
+      "moreFields": "Optional details",
+      "parentPhone": "Parent's mobile",
+      "parentPhoneHint": "The sign-in code goes here. If they have another child with you, both will be linked.",
+      "studentPhone": "Student's mobile",
+      "parentEmail": "Parent's email",
+      "consent": "I confirm the parent agreed to the student's data being stored on the platform for academic follow-up."
     },
     "import": {
       "title": "Upload student file",
@@ -449,7 +476,11 @@
         "size": "The file is larger than 50 MB. Make it smaller and try again.",
         "fields": "Something is missing. Add the title and fill in the rest.",
         "failed": "The upload failed. Check your connection and try again."
-      }
+      },
+      "add": "Add material",
+      "deleteNamed": "Delete “{title}”?",
+      "deleteFileBody": "The file is removed for students and from the platform. This can't be undone.",
+      "deleteBody": "It disappears for students. This can't be undone."
     },
     "announcements": {
       "title": "Announcements",
@@ -470,11 +501,14 @@
       "errors": {
         "fields": "Write a title and a message, and choose who it's for.",
         "failed": "Couldn't publish. Try again."
-      }
+      },
+      "add": "Write announcement",
+      "deleteNamed": "Delete “{title}”?",
+      "deleteBody": "It disappears for everyone who received it. This can't be undone."
     },
     "attendance": {
-      "title": "Attendance",
-      "intro": "Today's classes. Open one and mark attendance with a tap, or start the code and QR so students check in themselves.",
+      "title": "Classes",
+      "intro": "Open a class to mark attendance and write notes from one screen.",
       "noSessions": "No classes today. Make sure every group has a weekly schedule.",
       "roster": "Students",
       "counts": "Present {present}, late {late}, absent {absent}",
@@ -483,25 +517,52 @@
       "present": "Present",
       "late": "Late",
       "absent": "Absent",
-      "methods": {
-        "tap": "By tap",
-        "qr": "QR",
-        "code": "By code",
-        "override": "Edited"
-      },
       "checkin": "Let students check in",
       "checkinHint": "Online students type the code on your screen; in-person students scan the QR. The code changes every minute.",
       "code": "Code",
       "rotatesIn": "Changes in {seconds} seconds",
       "qrLabel": "Check-in QR code",
-      "newCode": "New code",
       "startCheckin": "Start check-in",
       "stopCheckin": "Stop check-in",
       "emptyGroup": "This group has no students yet.",
       "lesson": "Lesson covered",
       "lessonNone": "Not set yet",
       "lessonHint": "Students will see it as the latest lesson on their home page and map.",
-      "lessonSaved": "Saved."
+      "lessonSaved": "Saved.",
+      "here": "here",
+      "parts": "Class sections",
+      "tabs": {
+        "roster": "Students",
+        "checkin": "Code",
+        "lesson": "Lesson"
+      },
+      "timeRange": "{from} to {to}",
+      "openMeet": "Open Google Meet",
+      "left": "{count, plural, one {# student left} other {# students left}}",
+      "allMarked": "Everyone is marked",
+      "restPresent": "Mark the rest present",
+      "restMarked": "{count, plural, one {# student marked present} other {# students marked present}}",
+      "undo": "Undo",
+      "rosterHint": "Tap the same choice again to clear it.",
+      "addNote": "Write a note",
+      "noted": "Note written",
+      "selfMarked": "Checked in themselves",
+      "noteOn": "Note about {name}",
+      "noteKind": "Kind of note",
+      "noteText": "Pick a phrase or use your own words",
+      "noteSave": "Save note",
+      "noteSaved": "Note about {name} saved",
+      "showBig": "Show the code big",
+      "bigTitle": "Check in",
+      "closeBig": "Back to class",
+      "files": "Lesson materials",
+      "noFiles": "No materials for this lesson.",
+      "addFile": "Add material to this lesson",
+      "runningNow": "On now",
+      "past": "Past classes",
+      "pastHint": "The last two weeks, if you need to correct attendance.",
+      "markedCount": "{count, plural, one {# student marked} other {# students marked}}",
+      "notMarked": "Attendance not taken"
     },
     "joinRequests": {
       "title": "Join requests",
@@ -511,7 +572,10 @@
       "approve": "Approve and place in group",
       "reject": "Reject",
       "approved": "Approved",
-      "rejected": "Rejected"
+      "rejected": "Rejected",
+      "approvedDone": "{name}'s request approved",
+      "rejectNamed": "Reject {name}'s request?",
+      "rejectBody": "It leaves this list. If you change your mind, the parent can send a new request."
     },
     "settings": {
       "title": "Settings",
@@ -539,7 +603,18 @@
         "url": "Links must start with https://"
       },
       "teacherNameHint": "For more than one teacher, separate the names with a comma.",
-      "bioHint": "Two lines per teacher, in the same order as the names, with an empty line between them."
+      "bioHint": "Two lines per teacher, in the same order as the names, with an empty line between them.",
+      "removeNamed": "Remove {email}?",
+      "removeBody": "This email can no longer sign in as a teacher, unless it is in the server settings."
+    },
+    "finder": {
+      "label": "Student or group name",
+      "placeholder": "Name, ID or phone",
+      "loading": "Loading names…",
+      "failed": "The names didn't load. Close the search and open it again.",
+      "none": "Nobody by that name. Try part of the name.",
+      "students": "Students",
+      "groups": "Groups"
     }
   },
   "student": {
@@ -689,7 +764,9 @@
       "map": "Map",
       "checkin": "Check in",
       "feedback": "Follow-up",
-      "close": "Close"
+      "close": "Close",
+      "search": "Quick search",
+      "class": "Class"
     },
     "demoRoles": {
       "label": "See the platform as",
@@ -880,7 +957,7 @@
     "teacher": {
       "home": "Today",
       "announcements": "Announcements",
-      "attendance": "Attendance",
+      "attendance": "Classes",
       "codes": "Send codes",
       "curriculum": "Curriculum",
       "feedback": "Parent follow-up",
@@ -890,7 +967,8 @@
       "settings": "Settings",
       "students": "Students",
       "student": "Student profile",
-      "import": "Import students"
+      "import": "Import students",
+      "class": "Class mode"
     },
     "student": {
       "home": "My page",

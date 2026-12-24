@@ -3,6 +3,7 @@
 import { revalidatePath } from "next/cache";
 import { getLocale } from "next-intl/server";
 import { z } from "zod";
+import { result, type ActionResult } from "@/lib/action-result";
 import { requireRole } from "@/lib/auth/viewer";
 import { DOMAINS } from "@/lib/db/domain";
 import { createClient } from "@/lib/supabase/server";
@@ -51,80 +52,97 @@ function refresh() {
   revalidatePath("/[locale]", "page");
 }
 
-export async function updateLesson(formData: FormData) {
+export async function updateLesson(formData: FormData): Promise<ActionResult> {
   const supabase = await guard();
   const id = uuid.parse(formData.get("id"));
-  const data = lessonSchema.parse(fields(formData, ["code", "title_en", "title_ar", "page_en", "page_ar"]));
-  await supabase.from("lessons").update(data).eq("id", id);
+  const parsed = lessonSchema.safeParse(fields(formData, ["code", "title_en", "title_ar", "page_en", "page_ar"]));
+  if (!parsed.success) return { ok: false };
+  const data = parsed.data;
+  const { error } = await supabase.from("lessons").update(data).eq("id", id);
   refresh();
+  return result(error, "curriculum");
 }
 
-export async function addLesson(formData: FormData) {
+export async function addLesson(formData: FormData): Promise<ActionResult> {
   const supabase = await guard();
   const unitId = uuid.parse(formData.get("unit_id"));
-  const data = lessonSchema.parse(fields(formData, ["code", "title_en", "title_ar", "page_en", "page_ar"]));
+  const parsed = lessonSchema.safeParse(fields(formData, ["code", "title_en", "title_ar", "page_en", "page_ar"]));
+  if (!parsed.success) return { ok: false };
+  const data = parsed.data;
   const { count } = await supabase.from("lessons").select("id", { count: "exact", head: true }).eq("unit_id", unitId);
-  await supabase.from("lessons").insert({ ...data, unit_id: unitId, position: (count ?? 0) + 1 });
+  const { error } = await supabase.from("lessons").insert({ ...data, unit_id: unitId, position: (count ?? 0) + 1 });
   refresh();
+  return result(error, "curriculum");
 }
 
-export async function deleteLesson(formData: FormData) {
+export async function deleteLesson(formData: FormData): Promise<ActionResult> {
   const supabase = await guard();
-  await supabase.from("lessons").delete().eq("id", uuid.parse(formData.get("id")));
+  const { error } = await supabase.from("lessons").delete().eq("id", uuid.parse(formData.get("id")));
   refresh();
+  return result(error, "curriculum");
 }
 
-export async function updateTopic(formData: FormData) {
+export async function updateTopic(formData: FormData): Promise<ActionResult> {
   const supabase = await guard();
   const id = uuid.parse(formData.get("id"));
-  const data = topicSchema.parse(fields(formData, ["title_en", "title_ar"]));
+  const parsed = topicSchema.safeParse(fields(formData, ["title_en", "title_ar"]));
+  if (!parsed.success) return { ok: false };
+  const data = parsed.data;
   const { error } = await supabase.from("topics").update(data).eq("id", id);
-  if (error) throw new Error(`Could not update topic: ${error.message}`);
   refresh();
+  return result(error, "curriculum");
 }
 
-export async function addTopic(formData: FormData) {
+export async function addTopic(formData: FormData): Promise<ActionResult> {
   const supabase = await guard();
   const lessonId = uuid.parse(formData.get("lesson_id"));
-  const data = topicSchema.parse(fields(formData, ["title_en", "title_ar"]));
+  const parsed = topicSchema.safeParse(fields(formData, ["title_en", "title_ar"]));
+  if (!parsed.success) return { ok: false };
+  const data = parsed.data;
   const { count, error: countError } = await supabase.from("topics").select("id", { count: "exact", head: true }).eq("lesson_id", lessonId);
-  if (countError) throw new Error(`Could not count lesson topics: ${countError.message}`);
+  if (countError) return result(countError, "curriculum");
   const { error } = await supabase.from("topics").insert({ ...data, lesson_id: lessonId, position: (count ?? 0) + 1 });
-  if (error) throw new Error(`Could not add topic: ${error.message}`);
   refresh();
+  return result(error, "curriculum");
 }
 
-export async function deleteTopic(formData: FormData) {
+export async function deleteTopic(formData: FormData): Promise<ActionResult> {
   const supabase = await guard();
   const id = uuid.parse(formData.get("id"));
   const lessonId = uuid.parse(formData.get("lesson_id"));
   const { count, error: countError } = await supabase.from("topics").select("id", { count: "exact", head: true }).eq("lesson_id", lessonId);
-  if (countError) throw new Error(`Could not count lesson topics: ${countError.message}`);
-  if ((count ?? 0) <= 1) return;
+  if (countError) return result(countError, "curriculum");
+  if ((count ?? 0) <= 1) return { ok: false };
   const { error } = await supabase.from("topics").delete().eq("id", id).eq("lesson_id", lessonId);
-  if (error) throw new Error(`Could not delete topic: ${error.message}`);
   refresh();
+  return result(error, "curriculum");
 }
 
-export async function updateUnit(formData: FormData) {
+export async function updateUnit(formData: FormData): Promise<ActionResult> {
   const supabase = await guard();
   const id = uuid.parse(formData.get("id"));
-  const data = unitSchema.parse(fields(formData, ["code", "title_en", "title_ar", "term", "domain"]));
-  await supabase.from("units").update(data).eq("id", id);
+  const parsed = unitSchema.safeParse(fields(formData, ["code", "title_en", "title_ar", "term", "domain"]));
+  if (!parsed.success) return { ok: false };
+  const data = parsed.data;
+  const { error } = await supabase.from("units").update(data).eq("id", id);
   refresh();
+  return result(error, "curriculum");
 }
 
-export async function addUnit(formData: FormData) {
+export async function addUnit(formData: FormData): Promise<ActionResult> {
   const supabase = await guard();
   const gradeId = uuid.parse(formData.get("grade_level_id"));
-  const data = unitSchema.parse(fields(formData, ["code", "title_en", "title_ar", "term", "domain"]));
+  const parsed = unitSchema.safeParse(fields(formData, ["code", "title_en", "title_ar", "term", "domain"]));
+  if (!parsed.success) return { ok: false };
+  const data = parsed.data;
   const { count } = await supabase.from("units").select("id", { count: "exact", head: true }).eq("grade_level_id", gradeId);
-  await supabase.from("units").insert({ ...data, grade_level_id: gradeId, position: (count ?? 0) + 1 });
+  const { error } = await supabase.from("units").insert({ ...data, grade_level_id: gradeId, position: (count ?? 0) + 1 });
   refresh();
+  return result(error, "curriculum");
 }
 
 /** Moves a unit or lesson one step up/down among its siblings, then saves the whole order at once. */
-export async function move(formData: FormData) {
+export async function move(formData: FormData): Promise<ActionResult> {
   const supabase = await guard();
   const table = z.enum(["units", "lessons", "topics"]).parse(formData.get("table"));
   const id = uuid.parse(formData.get("id"));
@@ -152,8 +170,10 @@ export async function move(formData: FormData) {
   const ids = siblings.map((s) => s.id);
   const i = ids.indexOf(id);
   const j = i + dir;
-  if (i < 0 || j < 0 || j >= ids.length) return;
+  if (i < 0) return { ok: false };
+  if (j < 0 || j >= ids.length) return { ok: true }; // already first or last
   [ids[i], ids[j]] = [ids[j]!, ids[i]!];
-  await supabase.rpc("reorder", { p_table: table, p_ids: ids });
+  const { error } = await supabase.rpc("reorder", { p_table: table, p_ids: ids });
   refresh();
+  return result(error, "curriculum");
 }

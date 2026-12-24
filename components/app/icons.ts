@@ -15,6 +15,7 @@ export const ICONS = {
   checkin: "M4 4h6v6H4zM14 4h6v6h-6zM4 14h6v6H4zM14 14h2v2h-2zM18 18h2v2h-2zM18 14h2M14 20h2",
   lesson: "M8 11V8a4 4 0 0 1 8 0v3M6 11h12v9H6z",
   account: "M12 11.500a3.5 3.5 0 1 0 0-7 3.5 3.5 0 0 0 0 7zM5 20c.7-3.8 3.2-5.5 7-5.500s6.3 1.7 7 5.5",
+  search: "M10.500 17a6.500 6.500 0 1 0 0-13 6.500 6.500 0 0 0 0 13zM15.500 15.500L20 20",
   more: "M5 12h.01M12 12h.01M19 12h.01",
 } as const;
 export type IconName = keyof typeof ICONS;

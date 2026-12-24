@@ -3,6 +3,7 @@
 import { revalidatePath } from "next/cache";
 import { getLocale } from "next-intl/server";
 import { z } from "zod";
+import { result, type ActionResult } from "@/lib/action-result";
 import { requireRole } from "@/lib/auth/viewer";
 import { zonedToUtc } from "@/lib/schedule";
 import { createClient } from "@/lib/supabase/server";
@@ -43,9 +44,10 @@ export async function createAnnouncement(_prev: AnnouncementState, formData: For
   return { saved: true };
 }
 
-export async function deleteAnnouncement(formData: FormData) {
+export async function deleteAnnouncement(formData: FormData): Promise<ActionResult> {
   await requireRole("teacher", await getLocale());
   const supabase = await createClient();
-  await supabase.from("announcements").delete().eq("id", uuid.parse(formData.get("id")));
+  const { error } = await supabase.from("announcements").delete().eq("id", uuid.parse(formData.get("id")));
   revalidatePath("/[locale]", "layout");
+  return result(error, "announcements");
 }

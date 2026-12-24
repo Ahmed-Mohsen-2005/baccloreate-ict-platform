@@ -2,6 +2,8 @@
 
 import { useMemo, useState } from "react";
 import { useTranslations } from "next-intl";
+import { useClosePanel } from "@/components/app/panel";
+import { useToast } from "@/components/app/toast";
 import { Button, Field, Input, Notice, Select, Textarea } from "@/components/ui";
 import { createBrowserSupabase } from "@/lib/supabase/browser";
 import { createMaterial, prepareUpload, type MaterialInput } from "./actions";
@@ -11,13 +13,16 @@ export type FormGrade = { id: string; label: string; lessons: { id: string; labe
 
 const KINDS: Kind[] = ["pdf", "image", "link", "video_link", "note"];
 
-export function MaterialForm({ grades }: { grades: FormGrade[] }) {
+export function MaterialForm({ grades, lessonId }: { grades: FormGrade[]; lessonId?: string }) {
+  const toast = useToast();
+  const closePanel = useClosePanel();
+  const startGrade = grades.find((g) => g.lessons.some((l) => l.id === lessonId)) ?? grades[0];
   const t = useTranslations("teacher.materials");
   const tk = useTranslations("materials.kind");
   const tc = useTranslations("common");
   const [kind, setKind] = useState<Kind>("pdf");
-  const [gradeId, setGradeId] = useState(grades[0]?.id ?? "");
-  const [status, setStatus] = useState<"idle" | "uploading" | "saved" | "error">("idle");
+  const [gradeId, setGradeId] = useState(startGrade?.id ?? "");
+  const [status, setStatus] = useState<"idle" | "uploading" | "error">("idle");
   const [error, setError] = useState<"file" | "type" | "size" | "fields" | "failed" | null>(null);
   const grade = useMemo(() => grades.find((g) => g.id === gradeId), [grades, gradeId]);
 
@@ -33,7 +38,7 @@ export function MaterialForm({ grades }: { grades: FormGrade[] }) {
     if (kind === "pdf" || kind === "image") {
       const file = fd.get("file");
       if (!(file instanceof File) || file.size === 0) return fail("file");
-      const prep = await prepareUpload({ type: file.type, size: file.size });
+      const prep = await prepareUpload({ type: file.type, size: file.size }).catch(() => ({ ok: false as const, error: "failed" as const }));
       if (!prep.ok) return fail(prep.error);
       const { error: uploadError } = await createBrowserSupabase().storage.from("materials").uploadToSignedUrl(prep.path, prep.token, file, { contentType: file.type });
       if (uploadError) return fail("failed");
@@ -52,10 +57,13 @@ export function MaterialForm({ grades }: { grades: FormGrade[] }) {
       url: get("url") || null,
       body: get("body") || null,
       storageKey,
-    });
+    }).catch(() => null);
+    if (!res) return fail("failed");
     if (!res.ok) return fail("fields");
     form.reset();
-    setStatus("saved");
+    setStatus("idle");
+    toast({ text: t("saved") });
+    closePanel();
 
     function fail(code: "file" | "type" | "size" | "fields" | "failed") {
       setError(code);
@@ -65,7 +73,6 @@ export function MaterialForm({ grades }: { grades: FormGrade[] }) {
 
   return (
     <form onSubmit={onSubmit} className="flex flex-col gap-4">
-      {status === "saved" && <Notice tone="success">{t("saved")}</Notice>}
       {error && <Notice tone="error">{t(`errors.${error}`)}</Notice>}
 
       <Field id="m-title" label={t("titleLabel")}>
@@ -113,7 +120,7 @@ export function MaterialForm({ grades }: { grades: FormGrade[] }) {
         </Select>
       </Field>
       <Field id="m-lesson" label={t("lesson")}>
-        <Select id="m-lesson" name="lessonId" key={gradeId} defaultValue="">
+        <Select id="m-lesson" name="lessonId" key={gradeId} defaultValue={gradeId === startGrade?.id ? (lessonId ?? "") : ""}>
           <option value="">{t("noLesson")}</option>
           {grade?.lessons.map((l) => (
             <option key={l.id} value={l.id}>

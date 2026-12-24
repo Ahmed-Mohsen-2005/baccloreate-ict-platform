@@ -1,5 +1,7 @@
 import { getTranslations, setRequestLocale } from "next-intl/server";
 import { Term } from "@/components/term";
+import { ActionForm } from "@/components/app/action-form";
+import { ConfirmAction } from "@/components/app/confirm-action";
 import { Button, Input, PageTitle, Sheet } from "@/components/ui";
 import { getSiteSettings } from "@/lib/curriculum";
 import { createClient } from "@/lib/supabase/server";
@@ -35,21 +37,24 @@ export default async function SettingsPage({ params }: { params: Promise<{ local
             {(allowlist ?? []).map((row) => (
               <li key={row.email} className="flex items-center justify-between gap-2">
                 <Term>{row.email}</Term>
-                <form action={removeAllowlistEmail}>
-                  <input type="hidden" name="email" value={row.email} />
-                  <Button type="submit" variant="quiet">
-                    {tc("delete")}
-                  </Button>
-                </form>
+                <ConfirmAction
+                  action={removeAllowlistEmail}
+                  fields={{ email: row.email }}
+                  label={tc("delete")}
+                  title={t("removeNamed", { email: row.email })}
+                  body={t("removeBody")}
+                  confirm={tc("delete")}
+                  done={tc("deleted")}
+                />
               </li>
             ))}
           </ul>
-          <form action={addAllowlistEmail} className="mt-3 flex gap-2">
+          <ActionForm action={addAllowlistEmail} resetOnDone className="mt-3 flex gap-2">
             <Input name="email" type="email" dir="ltr" required aria-label={t("allowlistAdd")} className="min-w-0 flex-1" />
             <Button type="submit" variant="secondary">
               {tc("add")}
             </Button>
-          </form>
+          </ActionForm>
         </Sheet>
       </div>
     </>

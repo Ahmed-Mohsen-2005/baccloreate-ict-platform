@@ -1,7 +1,10 @@
 "use client";
 
-import { useActionState, useState } from "react";
+import { useActionState, useEffect, useState } from "react";
 import { useTranslations } from "next-intl";
+import { keepValues } from "@/components/app/action-form";
+import { useClosePanel } from "@/components/app/panel";
+import { useToast } from "@/components/app/toast";
 import { Button, Field, Input, Notice, Select } from "@/components/ui";
 import type { ScheduleSlot } from "@/lib/db/domain";
 import { createGroup, updateGroup, type GroupFormState } from "./actions";
@@ -27,11 +30,19 @@ export function GroupForm({ grades, group }: { grades: GradeOption[]; group?: Gr
   const weekdays = t.raw("weekdays") as string[];
   const grade = grades.find((g) => g.id === gradeId);
   const err = state.errors ?? {};
+  const toast = useToast();
+  const closePanel = useClosePanel();
+  useEffect(() => {
+    if (!state.saved) return;
+    toast({ text: tc("saved") });
+    closePanel();
+    // eslint-disable-next-line react-hooks/exhaustive-deps -- once per saved result, not when the panel re-renders
+  }, [state]);
 
   const setSlot = (i: number, patch: Partial<ScheduleSlot>) => setSlots((s) => s.map((slot, j) => (j === i ? { ...slot, ...patch } : slot)));
 
   return (
-    <form action={action} className="flex flex-col gap-4">
+    <form {...keepValues(action)} className="flex flex-col gap-4">
       {group && <input type="hidden" name="id" value={group.id} />}
       <input type="hidden" name="schedule" value={JSON.stringify(slots)} />
       {state.failed && <Notice tone="error">{tc("errorGeneric")}</Notice>}

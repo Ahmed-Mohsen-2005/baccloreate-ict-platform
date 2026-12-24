@@ -1,8 +1,10 @@
 "use client";
 
-import { useActionState } from "react";
+import { useActionState, useEffect } from "react";
 import { useTranslations } from "next-intl";
-import { Button, Field, Input, Notice, Textarea } from "@/components/ui";
+import { keepValues } from "@/components/app/action-form";
+import { useToast } from "@/components/app/toast";
+import { Button, Field, Input, Textarea } from "@/components/ui";
 import type { SiteSettingsRow } from "@/lib/db/types";
 import { saveSiteSettings, type SettingsState } from "./actions";
 
@@ -11,12 +13,15 @@ export function SettingsForm({ settings }: { settings: SiteSettingsRow | null })
   const tc = useTranslations("common");
   const [state, action, pending] = useActionState<SettingsState, FormData>(saveSiteSettings, {});
   const err = state.errors ?? {};
+  const toast = useToast();
+  useEffect(() => {
+    if (state.saved) toast({ text: tc("saved") });
+    else if (state.failed || state.errors) toast({ text: tc("notSaved"), tone: "error" });
+  }, [state, toast, tc]);
   const socials = (settings?.socials ?? {}) as Record<string, string>;
 
   return (
-    <form action={action} className="flex flex-col gap-4">
-      {state.saved && <Notice tone="success">{tc("saved")}</Notice>}
-      {state.failed && <Notice tone="error">{tc("errorGeneric")}</Notice>}
+    <form {...keepValues(action)} className="flex flex-col gap-4">
       <Field id="platform_name_ar" label={t("platformNameAr")} hint={t("platformNameHint")}>
         <Input id="platform_name_ar" name="platform_name_ar" dir="rtl" maxLength={80} defaultValue={settings?.platform_name_ar ?? ""} />
       </Field>

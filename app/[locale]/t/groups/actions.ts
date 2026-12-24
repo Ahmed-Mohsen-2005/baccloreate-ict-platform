@@ -3,12 +3,12 @@
 import { revalidatePath } from "next/cache";
 import { getLocale } from "next-intl/server";
 import { z } from "zod";
-import { redirect } from "@/i18n/navigation";
+import { result, type ActionResult } from "@/lib/action-result";
 import { requireRole } from "@/lib/auth/viewer";
 import { isScheduleSlot, type ScheduleSlot } from "@/lib/db/domain";
 import { createClient } from "@/lib/supabase/server";
 
-export type GroupFormState = { errors?: Partial<Record<"name" | "meetUrl" | "schedule", true>>; failed?: boolean };
+export type GroupFormState = { saved?: boolean; errors?: Partial<Record<"name" | "meetUrl" | "schedule", true>>; failed?: boolean };
 
 const MEET = /^https:\/\/meet\.google\.com\/[a-z0-9-]+$/i;
 
@@ -41,8 +41,7 @@ function parseGroup(formData: FormData) {
 }
 
 export async function createGroup(_prev: GroupFormState, formData: FormData): Promise<GroupFormState> {
-  const locale = await getLocale();
-  await requireRole("teacher", locale);
+  await requireRole("teacher", await getLocale());
   const { errors, data } = parseGroup(formData);
   if (Object.keys(errors).length) return { errors };
 
@@ -54,14 +53,12 @@ export async function createGroup(_prev: GroupFormState, formData: FormData): Pr
 
   const { error } = await supabase.from("groups").insert({ ...data, grade_level_id: gradeId, edition });
   if (error) return { failed: true };
-  revalidatePath("/[locale]/t/groups", "page");
-  redirect({ href: "/t/groups", locale });
-  return {};
+  revalidatePath("/[locale]/t", "layout");
+  return { saved: true };
 }
 
 export async function updateGroup(_prev: GroupFormState, formData: FormData): Promise<GroupFormState> {
-  const locale = await getLocale();
-  await requireRole("teacher", locale);
+  await requireRole("teacher", await getLocale());
   const id = z.uuid().parse(formData.get("id"));
   const { errors, data } = parseGroup(formData);
   if (Object.keys(errors).length) return { errors };
@@ -74,16 +71,14 @@ export async function updateGroup(_prev: GroupFormState, formData: FormData): Pr
 
   const { error } = await supabase.from("groups").update({ ...data, edition }).eq("id", id);
   if (error) return { failed: true };
-  revalidatePath("/[locale]/t/groups", "page");
-  redirect({ href: "/t/groups", locale });
-  return {};
+  revalidatePath("/[locale]/t", "layout");
+  return { saved: true };
 }
 
-export async function archiveGroup(formData: FormData) {
-  const locale = await getLocale();
-  await requireRole("teacher", locale);
+export async function archiveGroup(formData: FormData): Promise<ActionResult> {
+  await requireRole("teacher", await getLocale());
   const supabase = await createClient();
-  await supabase.from("groups").update({ archived_at: new Date().toISOString() }).eq("id", z.uuid().parse(formData.get("id")));
-  revalidatePath("/[locale]/t/groups", "page");
-  redirect({ href: "/t/groups", locale });
+  const { error } = await supabase.from("groups").update({ archived_at: new Date().toISOString() }).eq("id", z.uuid().parse(formData.get("id")));
+  revalidatePath("/[locale]/t", "layout");
+  return result(error, "groups");
 }

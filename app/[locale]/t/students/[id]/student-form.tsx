@@ -1,7 +1,9 @@
 "use client";
 
-import { useActionState } from "react";
+import { useActionState, useEffect } from "react";
 import { useTranslations } from "next-intl";
+import { keepValues } from "@/components/app/action-form";
+import { useToast } from "@/components/app/toast";
 import { Button, Field, Input, Notice, Select } from "@/components/ui";
 import type { StudentRow } from "@/lib/db/types";
 import { updateStudent, type StudentFormState } from "../actions";
@@ -19,11 +21,14 @@ export function StudentForm({
   const tc = useTranslations("common");
   const [state, action, pending] = useActionState<StudentFormState, FormData>(updateStudent, {});
   const err = state.errors ?? {};
+  const toast = useToast();
+  useEffect(() => {
+    if (state.saved) toast({ text: tc("saved") });
+  }, [state, toast, tc]);
 
   return (
-    <form action={action} className="flex flex-col gap-4">
+    <form {...keepValues(action)} className="flex flex-col gap-4">
       <input type="hidden" name="id" value={student.id} />
-      {state.saved && <Notice tone="success">{tc("saved")}</Notice>}
       {state.failed && <Notice tone="error">{tc("errorGeneric")}</Notice>}
 
       <Field id="display_name" label={tc("name")} error={err.name && t("errors.name")}>

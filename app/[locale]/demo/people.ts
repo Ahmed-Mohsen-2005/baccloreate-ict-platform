@@ -1,3 +1,4 @@
+import type { ClassData } from "@/components/app/class/types";
 import type { ChildData } from "@/components/app/parent-home";
 import type { FeedbackItem } from "@/components/app/feedback-card";
 import type { DashboardData } from "@/components/app/teacher-dashboard";
@@ -27,6 +28,35 @@ const NOTES = {
   ],
 };
 const REPLY = { ar: "شكراً يا بشمهندس، هنذاكرها النهارده.", en: "Thank you, we'll go over it today." };
+
+const CLASSMATES = {
+  ar: ["يوسف", "عمر", "مريم", "كريم", "نور", "حبيبة", "زياد", "جنى", "مازن", "سيف", "ليلى", "آدم", "فريدة", "حمزة", "تاليا"],
+  en: ["Youssef", "Omar", "Mariam", "Karim", "Nour", "Habiba", "Ziad", "Jana", "Mazen", "Seif", "Laila", "Adam", "Farida", "Hamza", "Talia"],
+};
+
+/** Fifteen invented students and one lesson, for the class-mode prototype. */
+export function getDemoClass(locale: string): ClassData {
+  const lang = locale === "ar" ? "ar" : "en";
+  const starts = new Date();
+  starts.setUTCHours(14, 0, 0, 0);
+  const tr = (ar: string, en: string) => (lang === "ar" ? ar : en);
+  return {
+    id: "demo",
+    group: GROUPS[lang][0]!,
+    startsAt: starts.toISOString(),
+    endsAt: new Date(starts.getTime() + 2 * 3600_000).toISOString(),
+    timeZone: "Africa/Cairo",
+    meetUrl: null,
+    checkinUrl: "https://example.com/demo",
+    lessonId: "a",
+    units: [{ id: "u", title: tr("وحدة تجريبية", "Sample unit"), lessons: [{ id: "a", title: tr("درس تجريبي أول", "First sample lesson") }, { id: "b", title: tr("درس تجريبي تاني", "Second sample lesson") }] }],
+    materials: [
+      { id: "m1", title: tr("ملخص الدرس (وهمي)", "Lesson summary (sample)"), kind: "note", lessonId: "a", body: tr("نص تجريبي بيظهر من غير ما تسيب الحصة.", "Sample text that opens without leaving the class.") },
+      { id: "m2", title: tr("كلمات الدرس (وهمي)", "Key terms (sample)"), kind: "note", lessonId: "a", body: tr("نص تجريبي.", "Sample text.") },
+    ],
+    students: CLASSMATES[lang].map((name, i) => ({ id: String(i), name: `${name} ${tr("(وهمي)", "(sample)")}`, status: null, method: null, noted: false })),
+  };
+}
 
 export function getDemoPeople(locale: string) {
   const lang = locale === "ar" ? "ar" : "en";

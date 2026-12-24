@@ -5,7 +5,7 @@ import { sessionsOn } from "@/lib/schedule";
 import type { createClient } from "@/lib/supabase/server";
 
 type Supabase = Awaited<ReturnType<typeof createClient>>;
-export type TodaySession = { id: string; group: string; venue: Venue | null; timeZone: string; startsAt: string; present: number; total: number };
+export type TodaySession = { id: string; group: string; venue: Venue | null; timeZone: string; startsAt: string; endsAt: string; present: number; total: number };
 
 /** Classes around now (14 hours either side), creating today's from each group's weekly schedule (idempotent). Teacher only. */
 export async function loadTodaySessions(supabase: Supabase, now: Date): Promise<TodaySession[]> {
@@ -18,7 +18,7 @@ export async function loadTodaySessions(supabase: Supabase, now: Date): Promise<
   const hours14 = 14 * 3600_000;
   const { data: sessions } = await supabase
     .from("class_sessions")
-    .select("id, group_id, starts_at")
+    .select("id, group_id, starts_at, ends_at")
     .gte("starts_at", new Date(now.getTime() - hours14).toISOString())
     .lte("starts_at", new Date(now.getTime() + hours14).toISOString())
     .order("starts_at");
@@ -35,8 +35,36 @@ export async function loadTodaySessions(supabase: Supabase, now: Date): Promise<
       venue: g?.venue ?? null,
       timeZone: g?.timezone ?? "Africa/Cairo",
       startsAt: s.starts_at,
+      endsAt: s.ends_at,
       present: (marks ?? []).filter((m) => m.session_id === s.id && m.status !== "absent").length,
       total: (students ?? []).filter((x) => x.group_id === s.group_id).length,
     };
   });
+}
+
+export type PastSession = { id: string; group: string; timeZone: string; startsAt: string; marked: number };
+
+/** Classes of the last two weeks that are no longer on today's list, newest first, so a mark can still be corrected. */
+export async function loadPastSessions(supabase: Supabase, now: Date): Promise<PastSession[]> {
+  const hour = 3600_000;
+  const { data: sessions, error } = await supabase
+    .from("class_sessions")
+    .select("id, group_id, starts_at")
+    .gte("starts_at", new Date(now.getTime() - 14 * 24 * hour).toISOString())
+    .lt("starts_at", new Date(now.getTime() - 14 * hour).toISOString())
+    .order("starts_at", { ascending: false })
+    .limit(30);
+  if (error || sessions.length === 0) return [];
+  const [{ data: groups }, { data: marks }] = await Promise.all([
+    supabase.from("groups").select("id, name, timezone"),
+    supabase.from("attendance").select("session_id").in("session_id", sessions.map((s) => s.id)),
+  ]);
+  const group = new Map((groups ?? []).map((g) => [g.id, g]));
+  return sessions.map((s) => ({
+    id: s.id,
+    group: group.get(s.group_id)?.name ?? "",
+    timeZone: group.get(s.group_id)?.timezone ?? "Africa/Cairo",
+    startsAt: s.starts_at,
+    marked: (marks ?? []).filter((m) => m.session_id === s.id).length,
+  }));
 }

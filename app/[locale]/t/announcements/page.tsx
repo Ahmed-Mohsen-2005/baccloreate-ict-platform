@@ -1,5 +1,7 @@
 import { getFormatter, getTranslations, setRequestLocale } from "next-intl/server";
-import { Button, PageTitle, Sheet } from "@/components/ui";
+import { ConfirmAction } from "@/components/app/confirm-action";
+import { Panel } from "@/components/app/panel";
+import { PageTitle } from "@/components/ui";
 import { getCurriculum } from "@/lib/curriculum";
 import { createClient } from "@/lib/supabase/server";
 import { deleteAnnouncement } from "./actions";
@@ -35,38 +37,39 @@ export default async function AnnouncementsPage({ params }: { params: Promise<{ 
   return (
     <>
       <PageTitle intro={t("intro")}>{t("title")}</PageTitle>
-      <div className="grid gap-6 lg:grid-cols-[1fr_1.2fr]">
-        <Sheet>
-          <AnnouncementForm groups={groups ?? []} grades={grades} />
-        </Sheet>
-        <div>
+      <Panel label={t("add")} title={t("add")} className="mb-6">
+        <AnnouncementForm groups={groups ?? []} grades={grades} />
+      </Panel>
           {(items ?? []).length === 0 ? (
             <p className="text-pencil">{t("empty")}</p>
           ) : (
-            <ul className="flex flex-col gap-3">
+            <ul className="grid items-start gap-3 md:grid-cols-2">
               {(items ?? []).map((a) => (
                 <li key={a.id} className="rounded-[var(--radius-sheet)] border border-ruling bg-surface p-4">
-                  <p className="text-xs text-pencil">
-                    {audienceText(a)}
-                    {" — "}
-                    {new Date(a.publish_at) > now
+                  <p className="flex flex-wrap justify-between gap-x-3 text-sm text-pencil">
+                    <span>{audienceText(a)}</span>
+                    <span>{new Date(a.publish_at) > now
                       ? t("scheduled", { date: format.dateTime(new Date(a.publish_at), { dateStyle: "medium", timeStyle: "short", timeZone: "Africa/Cairo" }) })
-                      : format.dateTime(new Date(a.publish_at), { dateStyle: "medium", timeZone: "Africa/Cairo" })}
+                      : format.dateTime(new Date(a.publish_at), { dateStyle: "medium", timeZone: "Africa/Cairo" })}</span>
                   </p>
                   <p className="mt-1 text-lg font-extrabold">{a.title}</p>
                   <p className="mt-1 whitespace-pre-line">{a.body}</p>
-                  <form action={deleteAnnouncement} className="mt-2">
-                    <input type="hidden" name="id" value={a.id} />
-                    <Button type="submit" variant="quiet">
-                      {tc("delete")}
-                    </Button>
-                  </form>
+                  <div className="mt-2">
+                    <ConfirmAction
+                      action={deleteAnnouncement}
+                      fields={{ id: a.id }}
+                      label={tc("delete")}
+                      ariaLabel={t("deleteNamed", { title: a.title })}
+                      title={t("deleteNamed", { title: a.title })}
+                      body={t("deleteBody")}
+                      confirm={tc("delete")}
+                      done={tc("deleted")}
+                    />
+                  </div>
                 </li>
               ))}
             </ul>
           )}
-        </div>
-      </div>
     </>
   );
 }

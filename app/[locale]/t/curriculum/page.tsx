@@ -1,10 +1,13 @@
 import { getTranslations, setRequestLocale } from "next-intl/server";
 import { LessonCode } from "@/components/lesson-code";
 import { LocalizedTitle } from "@/components/localized-title";
+import { ActionForm } from "@/components/app/action-form";
+import { ConfirmAction } from "@/components/app/confirm-action";
 import { Button, Input, PageTitle, Select } from "@/components/ui";
 import { Link } from "@/i18n/navigation";
 import { getCurriculum, getTopics, localTitle, type CurriculumUnit } from "@/lib/curriculum";
 import { DOMAINS, domainClass } from "@/lib/db/domain";
+import { ltrCode } from "@/lib/digits";
 import type { TopicRow } from "@/lib/db/types";
 import { addLesson, addTopic, addUnit, deleteLesson, deleteTopic, move, updateLesson, updateTopic, updateUnit } from "./actions";
 import { pageTitle } from "@/lib/page-title";
@@ -15,16 +18,16 @@ type Props = { params: Promise<{ locale: string }>; searchParams: Promise<{ grad
 
 function MoveButtons({ table, id, labels }: { table: "units" | "lessons" | "topics"; id: string; labels: { up: string; down: string } }) {
   return (
-    <form action={move} className="flex gap-1">
+    <ActionForm action={move} className="flex gap-1">
       <input type="hidden" name="table" value={table} />
       <input type="hidden" name="id" value={id} />
-      <button name="dir" value="up" aria-label={labels.up} title={labels.up} className="size-10 rounded-[var(--radius-control)] border border-ruling">
+      <button name="dir" value="up" aria-label={labels.up} title={labels.up} className="size-11 rounded-[var(--radius-control)] border border-ruling">
         ↑
       </button>
-      <button name="dir" value="down" aria-label={labels.down} title={labels.down} className="size-10 rounded-[var(--radius-control)] border border-ruling">
+      <button name="dir" value="down" aria-label={labels.down} title={labels.down} className="size-11 rounded-[var(--radius-control)] border border-ruling">
         ↓
       </button>
-    </form>
+    </ActionForm>
   );
 }
 
@@ -146,13 +149,13 @@ export default async function CurriculumEditor({ params, searchParams }: Props) 
                     <span className="text-accent">{t("unit", { code: unit.code })}</span>{" "}
                     <LocalizedTitle {...localTitle(unit, locale)} />
                   </summary>
-                  <form action={updateUnit} className="mt-3 flex flex-col gap-3">
+                  <ActionForm action={updateUnit} className="mt-3 flex flex-col gap-3">
                     <input type="hidden" name="id" value={unit.id} />
                     {unitFields(unit)}
                     <Button type="submit" variant="secondary" className="self-start">
                       {tc("save")}
                     </Button>
-                  </form>
+                  </ActionForm>
                 </details>
                 <MoveButtons table="units" id={unit.id} labels={moveLabels} />
               </div>
@@ -166,57 +169,61 @@ export default async function CurriculumEditor({ params, searchParams }: Props) 
                         <LessonCode code={lesson.code} size="md" />
                         <LocalizedTitle {...localTitle(lesson, locale)} />
                       </summary>
-                      <form action={updateLesson} className="mt-3 flex flex-col gap-3">
+                      <ActionForm action={updateLesson} className="mt-3 flex flex-col gap-3">
                         <input type="hidden" name="id" value={lesson.id} />
                         {lessonFields(lesson)}
                         <Button type="submit" variant="secondary" className="self-start">
                           {tc("save")}
                         </Button>
-                      </form>
-                      <details className="mt-3">
-                        <summary className="cursor-pointer text-xs text-margin">{t("dangerZone")}</summary>
-                        <form action={deleteLesson} className="mt-2 flex flex-col gap-2">
-                          <input type="hidden" name="id" value={lesson.id} />
-                          <p className="text-xs">{t("deleteConfirm")}</p>
-                          <Button type="submit" variant="danger" className="self-start">
-                            {t("deleteLesson")}
-                          </Button>
-                        </form>
-                      </details>
+                      </ActionForm>
+                      <div className="mt-3">
+                        <ConfirmAction
+                          action={deleteLesson}
+                          fields={{ id: lesson.id }}
+                          label={t("deleteLesson")}
+                          title={t("deleteLessonNamed", { title: `${ltrCode(lesson.code)} ${localTitle(lesson, locale).text}` })}
+                          body={t("deleteBody")}
+                          confirm={t("deleteLesson")}
+                          done={tc("deleted")}
+                        />
+                      </div>
                       <section aria-label={t("topicsForLesson", { code: lesson.code })} className="mt-4 rounded-[var(--radius-control)] border border-ruling bg-paper p-3">
                         <h4 className="text-sm font-bold">{t("topics")}</h4>
                         <ol className="mt-2 divide-y divide-ruling">
                           {lessonTopics(lesson.id).map((topic) => (
                             <li key={topic.id} className="flex items-start gap-2 py-2">
-                              <form action={updateTopic} className="flex min-w-0 flex-1 flex-col gap-2">
+                              <ActionForm action={updateTopic} className="flex min-w-0 flex-1 flex-col gap-2">
                                 <input type="hidden" name="id" value={topic.id} />
                                 {topicFields(topic)}
                                 <Button type="submit" variant="secondary" className="self-start">
                                   {tc("save")}
                                 </Button>
-                              </form>
+                              </ActionForm>
                               <MoveButtons table="topics" id={topic.id} labels={moveLabels} />
                               {lessonTopics(lesson.id).length > 1 && (
-                                <form action={deleteTopic}>
-                                  <input type="hidden" name="id" value={topic.id} />
-                                  <input type="hidden" name="lesson_id" value={lesson.id} />
-                                  <Button type="submit" variant="danger" aria-label={t("deleteTopicNamed", { title: locale === "ar" && topic.title_ar ? topic.title_ar : topic.title_en })}>
-                                    {t("deleteTopic")}
-                                  </Button>
-                                </form>
+                                <ConfirmAction
+                                  action={deleteTopic}
+                                  fields={{ id: topic.id, lesson_id: lesson.id }}
+                                  label={t("deleteTopic")}
+                                  ariaLabel={t("deleteTopicNamed", { title: localTitle(topic, locale).text })}
+                                  title={t("deleteTopicNamed", { title: localTitle(topic, locale).text })}
+                                  body={t("deleteTopicBody")}
+                                  confirm={t("deleteTopic")}
+                                  done={tc("deleted")}
+                                />
                               )}
                             </li>
                           ))}
                         </ol>
                         <details className="mt-3">
                           <summary className="cursor-pointer text-sm font-semibold">{t("addTopic")}</summary>
-                          <form action={addTopic} className="mt-3 flex flex-col gap-2">
+                          <ActionForm resetOnDone action={addTopic} className="mt-3 flex flex-col gap-2">
                             <input type="hidden" name="lesson_id" value={lesson.id} />
                             {topicFields()}
                             <Button type="submit" variant="secondary" className="self-start">
                               {t("addTopic")}
                             </Button>
-                          </form>
+                          </ActionForm>
                         </details>
                       </section>
                     </details>
@@ -227,13 +234,13 @@ export default async function CurriculumEditor({ params, searchParams }: Props) 
 
               <details className="mt-3">
                 <summary className="cursor-pointer font-semibold">{t("addLesson")}</summary>
-                <form action={addLesson} className="mt-3 flex flex-col gap-3">
+                <ActionForm resetOnDone action={addLesson} className="mt-3 flex flex-col gap-3">
                   <input type="hidden" name="unit_id" value={unit.id} />
                   {lessonFields()}
                   <Button type="submit" variant="secondary" className="self-start">
                     {t("addLesson")}
                   </Button>
-                </form>
+                </ActionForm>
               </details>
             </li>
           ))}
@@ -243,13 +250,13 @@ export default async function CurriculumEditor({ params, searchParams }: Props) 
       {grade && (
         <details className="mt-6 rounded-[var(--radius-sheet)] border border-dashed border-ruling p-4">
           <summary className="cursor-pointer font-semibold">{t("addUnit")}</summary>
-          <form action={addUnit} className="mt-3 flex flex-col gap-3">
+          <ActionForm resetOnDone action={addUnit} className="mt-3 flex flex-col gap-3">
             <input type="hidden" name="grade_level_id" value={grade.id} />
             {unitFields()}
             <Button type="submit" variant="secondary" className="self-start">
               {t("addUnit")}
             </Button>
-          </form>
+          </ActionForm>
         </details>
       )}
     </>

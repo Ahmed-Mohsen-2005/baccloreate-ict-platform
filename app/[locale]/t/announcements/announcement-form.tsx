@@ -1,17 +1,27 @@
 "use client";
 
-import { useActionState } from "react";
+import { useActionState, useEffect } from "react";
 import { useTranslations } from "next-intl";
+import { keepValues } from "@/components/app/action-form";
+import { useClosePanel } from "@/components/app/panel";
+import { useToast } from "@/components/app/toast";
 import { Button, Field, Input, Notice, Select, Textarea } from "@/components/ui";
 import { createAnnouncement, type AnnouncementState } from "./actions";
 
 export function AnnouncementForm({ groups, grades }: { groups: { id: string; name: string }[]; grades: { id: string; label: string }[] }) {
   const t = useTranslations("teacher.announcements");
   const [state, action, pending] = useActionState<AnnouncementState, FormData>(createAnnouncement, {});
+  const toast = useToast();
+  const closePanel = useClosePanel();
+  useEffect(() => {
+    if (!state.saved) return;
+    toast({ text: t("published") });
+    closePanel();
+    // eslint-disable-next-line react-hooks/exhaustive-deps -- once per saved result, not when the panel re-renders
+  }, [state]);
 
   return (
-    <form action={action} className="flex flex-col gap-4" key={state.saved ? "saved" : "form"}>
-      {state.saved && <Notice tone="success">{t("published")}</Notice>}
+    <form {...keepValues(action)} className="flex flex-col gap-4">
       {state.error === "fields" && <Notice tone="error">{t("errors.fields")}</Notice>}
       {state.error === "failed" && <Notice tone="error">{t("errors.failed")}</Notice>}
 

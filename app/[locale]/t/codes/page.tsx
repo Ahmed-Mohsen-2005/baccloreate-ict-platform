@@ -56,14 +56,14 @@ export default async function CodesPage({ params, searchParams }: Props) {
         <Link
           href={{ pathname: "/t/codes" }}
           aria-current={!showAll ? "page" : undefined}
-          className="rounded-[var(--radius-chip)] px-3 py-1 aria-[current=page]:bg-ink aria-[current=page]:text-paper"
+          className="inline-flex min-h-11 items-center rounded-full bg-ink/6 px-4 font-semibold no-underline aria-[current=page]:bg-accent aria-[current=page]:text-paper"
         >
           {t("filterUnsent")}
         </Link>
         <Link
           href={{ pathname: "/t/codes", query: { show: "all" } }}
           aria-current={showAll ? "page" : undefined}
-          className="rounded-[var(--radius-chip)] px-3 py-1 aria-[current=page]:bg-ink aria-[current=page]:text-paper"
+          className="inline-flex min-h-11 items-center rounded-full bg-ink/6 px-4 font-semibold no-underline aria-[current=page]:bg-accent aria-[current=page]:text-paper"
         >
           {t("filterAll")}
         </Link>

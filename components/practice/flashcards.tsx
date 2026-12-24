@@ -39,7 +39,7 @@ export function Flashcards({ cards, rate, backHref }: { cards: TermCard[]; rate:
   };
 
   return (
-    <div className="mx-auto max-w-xl">
+    <div data-solving className="mx-auto max-w-xl">
       <div className="mb-5 flex items-center justify-between gap-4">
         <Link href={backHref} className="inline-flex min-h-11 items-center underline underline-offset-4">{t("back")}</Link>
         <p className="text-pencil">{t("progress", { known, total: cards.length })}</p>

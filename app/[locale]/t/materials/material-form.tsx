@@ -139,7 +139,7 @@ export function MaterialForm({ grades, lessonId }: { grades: FormGrade[]; lesson
         </Field>
       )}
       <Field id="m-release" label={t("releaseAt")} hint={t("releaseHint")}>
-        <Input id="m-release" name="releaseAt" type="datetime-local" dir="ltr" className="w-64" />
+        <Input id="m-release" name="releaseAt" type="datetime-local" dir="ltr" className="w-64!" />
       </Field>
 
       {grade && grade.groups.length > 0 && (

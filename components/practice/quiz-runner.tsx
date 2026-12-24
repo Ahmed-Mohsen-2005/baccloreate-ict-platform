@@ -105,7 +105,7 @@ export function QuizRunner({ quizId, owner, title, questions, now, deadlineAt, s
     return () => clearInterval(timer);
   }, [deadlineAt, now, submit]);
 
-  const go = (i: number) => { setIndex(i); requestAnimationFrame(() => { heading.current?.focus(); window.scrollTo({ top: 0 }); }); };
+  const go = (i: number) => { setIndex(i); requestAnimationFrame(() => { heading.current?.focus({ preventScroll: true }); window.scrollTo({ top: 0 }); document.querySelector(`[data-n="${i}"]`)?.scrollIntoView({ block: "nearest", inline: "center" }); }); };
   const answer = (id: string, r: QuestionResponse | null) => {
     setAnswers((a) => ({ ...a, [id]: r }));
     pending.current = { ...pending.current, [id]: r };
@@ -118,7 +118,7 @@ export function QuizRunner({ quizId, owner, title, questions, now, deadlineAt, s
   const minute = left === null ? null : left <= 60 ? 1 : left <= 300 ? 5 : null;
 
   return (
-    <div className="mx-auto max-w-2xl">
+    <div data-solving className="mx-auto max-w-2xl">
       <h1 className="text-lg font-extrabold"><bdi>{title}</bdi></h1>
       <div className="sticky top-0 z-10 -mx-5 mb-6 flex min-h-14 items-center justify-between gap-4 border-b border-ink/10 bg-paper px-5 py-2 md:mx-0 md:px-0">
         <p className={saving === "offline" ? "font-semibold text-margin" : "text-pencil"} role="status">{t(saving)}</p>
@@ -126,12 +126,12 @@ export function QuizRunner({ quizId, owner, title, questions, now, deadlineAt, s
         <span className="sr-only" aria-live="assertive">{minute ? t("minutesLeft", { count: minute }) : ""}</span>
       </div>
 
-      <nav aria-label={t("jump")} className="mb-8 flex flex-wrap gap-2">
+      <nav aria-label={t("jump")} className="-mx-5 mb-6 flex gap-2 overflow-x-auto px-5 py-2 [scrollbar-width:none] md:mx-0 md:flex-wrap md:px-1">
         {questions.map((q, i) => {
           const full = !isBlank(answers[q.id]);
           return (
             <button key={q.id} type="button" onClick={() => go(i)} aria-current={i === index ? "step" : undefined} aria-label={t(full ? "numberDone" : "numberBlank", { n: i + 1 })}
-              className={`grid size-11 place-items-center rounded-xl border-2 font-semibold tabular-nums ${full ? "border-accent bg-accent/20" : "border-ink/20"} ${i === index ? "outline-3 outline-offset-2 outline-ink" : ""}`}>{i + 1}</button>
+              data-n={i} className={`grid size-11 shrink-0 place-items-center rounded-xl border-2 font-semibold tabular-nums ${full ? "border-accent bg-accent/20" : "border-ink/20"} ${i === index ? "outline-3 outline-offset-2 outline-ink" : ""}`}>{i + 1}</button>
           );
         })}
       </nav>

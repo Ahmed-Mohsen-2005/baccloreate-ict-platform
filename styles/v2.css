@@ -32,7 +32,10 @@
   border: 1.5px solid color-mix(in srgb, var(--ink) 16%, transparent); background: color-mix(in srgb, var(--surface) 80%, transparent);
   transition: transform 0.18s cubic-bezier(0.2, 0.9, 0.3, 1.3), border-color 0.2s, background 0.2s;
 }
-.v2-opt[data-state="right"], .v2-opt[aria-pressed="true"] { border-color: var(--accent); background: color-mix(in srgb, var(--accent) 18%, var(--surface)); }
+.v2-opt[data-state="right"], .v2-opt[data-state="picked"], .v2-opt[aria-pressed="true"] { border-color: var(--accent); background: color-mix(in srgb, var(--accent) 18%, var(--surface)); }
+/* While a question is being answered the bottom bar is out of the way: nothing covers the choices or invites a slip. */
+.v2:has([data-solving]) .v2-bottom { display: none; }
+fieldset:disabled .v2-opt:active, p.v2-opt:active { transform: none; }
 .v2-opt[data-state="wrong"] { border-color: var(--margin); background: color-mix(in srgb, var(--margin) 14%, var(--surface)); }
 
 /* The signal: a wire that carries a pulse */

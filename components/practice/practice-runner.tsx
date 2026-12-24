@@ -61,7 +61,7 @@ export function PracticeRunner({ questions, title, check, guess, backHref, noteb
   const next = () => { setIndex((i) => i + 1); setValue(null); setChecked(null); setGuessed(false); };
 
   return (
-    <div className="mx-auto max-w-2xl">
+    <div data-solving className="mx-auto max-w-2xl">
       <div className="mb-6 flex items-center justify-between gap-4">
         <Link href={backHref} className="inline-flex min-h-11 items-center underline underline-offset-4">{t("leave")}</Link>
         <p className="text-pencil"><span className="sr-only">{title}: </span>{t("position", { n: index + 1, total: questions.length })}</p>

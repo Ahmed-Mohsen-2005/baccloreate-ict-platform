@@ -25,7 +25,7 @@ export function ChildPractice({ data, audience = "parent" }: { data: ChildPracti
           <li key={q.id} className="flex items-center justify-between gap-4 py-3">{name(q)}<bdi dir="ltr" className="shrink-0 font-display text-2xl font-extrabold tabular-nums">{tidy(q.score)} / {tidy(q.max_score)}</bdi></li>
         ))}
         {todo.map((q) => (
-          <li key={q.id} className="flex items-center justify-between gap-4 py-3">{name(q)}<span className="shrink-0 text-end font-semibold text-accent">{q.closes_at ? t("todoBy", { date: format.dateTime(new Date(q.closes_at), { weekday: "long", hour: "numeric", timeZone: "Africa/Cairo" }) }) : t("todo")}</span></li>
+          <li key={q.id} className="flex flex-wrap items-center justify-between gap-x-4 py-3">{name(q)}<span className="font-semibold text-accent">{q.closes_at ? t("todoBy", { date: format.dateTime(new Date(q.closes_at), { weekday: "long", hour: "numeric", timeZone: "Africa/Cairo" }) }) : t("todo")}</span></li>
         ))}
         {missed.map((q) => <li key={q.id} className="flex items-center justify-between gap-4 py-3">{name(q)}<span className="shrink-0 font-semibold text-margin">{t("missed")}</span></li>)}
       </ul>

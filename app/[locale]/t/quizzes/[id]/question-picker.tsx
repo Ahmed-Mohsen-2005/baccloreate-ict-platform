@@ -55,7 +55,7 @@ export function QuestionPicker({ quizId, grades, questions, initial }: { quizId:
               <span className="w-6 shrink-0 pt-2 font-semibold text-pencil">{n + 1}</span>
               <p dir="auto" className="line-clamp-3 min-w-0 flex-1 pt-2 text-start">{byId.get(item.id)?.stem}</p>
               <label className="shrink-0"><span className="sr-only">{t("points", { n: n + 1 })}</span>
-                <Input type="number" inputMode="decimal" min={0.25} max={100} step={0.25} value={item.points} onChange={(e) => setItems((all) => all.map((x) => (x.id === item.id ? { ...x, points: Number(e.target.value) } : x)))} className="w-20 text-center" />
+                <Input type="number" inputMode="decimal" min={0.25} max={100} step={0.25} value={item.points} onChange={(e) => setItems((all) => all.map((x) => (x.id === item.id ? { ...x, points: Number(e.target.value) } : x)))} className="w-20! shrink-0 text-center" />
               </label>
               <button type="button" onClick={() => setItems((all) => all.filter((x) => x.id !== item.id))} aria-label={t("removeNamed", { n: n + 1 })} className="grid size-11 shrink-0 place-items-center text-margin">
                 <svg viewBox="0 0 24 24" className="size-5" fill="none" stroke="currentColor" strokeWidth={2.2} strokeLinecap="round" aria-hidden><path d="M6 6l12 12M18 6L6 18" /></svg>
@@ -77,10 +77,10 @@ export function QuestionPicker({ quizId, grades, questions, initial }: { quizId:
         </div>
         <div className="mt-3 flex flex-wrap items-center gap-2">
           <Button type="button" variant="secondary" disabled={bank.length === 0} onClick={pickRandom}>{t("random")}</Button>
-          <Input type="number" inputMode="numeric" min={1} max={50} value={random} onChange={(e) => setRandom(Math.min(50, Math.max(1, Number(e.target.value) || 1)))} aria-label={t("randomCount")} className="w-20 text-center" />
+          <Input type="number" inputMode="numeric" min={1} max={50} value={random} onChange={(e) => setRandom(Math.min(50, Math.max(1, Number(e.target.value) || 1)))} aria-label={t("randomCount")} className="w-20! shrink-0 text-center" />
           <span className="text-pencil">{t("available", { count: bank.length })}</span>
         </div>
-        <ul className="mt-3 max-h-[32rem] divide-y divide-ruling overflow-y-auto">
+        <ul className="mt-3 max-h-[32rem] divide-y divide-ruling overflow-y-auto pe-4">
           {bank.slice(0, 100).map((q) => (
             <li key={q.id}>
               <button type="button" onClick={() => add([q.id])} className="flex w-full items-start gap-3 py-3 text-start hover:text-accent">

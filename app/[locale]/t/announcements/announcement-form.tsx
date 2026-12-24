@@ -48,7 +48,7 @@ export function AnnouncementForm({ groups, grades }: { groups: { id: string; nam
         <Textarea id="body" name="body" maxLength={2000} required />
       </Field>
       <Field id="publish_at" label={t("publishAt")} hint={t("publishAtHint")}>
-        <Input id="publish_at" name="publish_at" type="datetime-local" dir="ltr" className="w-64" />
+        <Input id="publish_at" name="publish_at" type="datetime-local" dir="ltr" className="w-64!" />
       </Field>
       <Button type="submit" disabled={pending} className="self-start">
         {t("publish")}

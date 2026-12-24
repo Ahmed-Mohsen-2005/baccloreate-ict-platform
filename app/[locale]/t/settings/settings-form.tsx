@@ -41,7 +41,7 @@ export function SettingsForm({ settings }: { settings: SiteSettingsRow | null })
         <Textarea id="bio_en" name="bio_en" dir="ltr" defaultValue={settings?.bio_en ?? ""} />
       </Field>
       <Field id="years" label={t("years")} error={err.years && t("errors.years")}>
-        <Input id="years" name="years" inputMode="numeric" dir="ltr" className="w-24" defaultValue={settings?.years_experience ?? ""} />
+        <Input id="years" name="years" inputMode="numeric" dir="ltr" className="w-24!" defaultValue={settings?.years_experience ?? ""} />
       </Field>
       <Field id="whatsapp" label={t("whatsapp")} error={err.whatsapp && t("errors.whatsapp")}>
         <Input id="whatsapp" name="whatsapp" type="tel" dir="ltr" defaultValue={settings?.whatsapp_e164 ?? ""} />

@@ -3,6 +3,9 @@ import { PageTitle } from "@/components/ui";
 import { getCurriculum } from "@/lib/curriculum";
 import { createClient } from "@/lib/supabase/server";
 import { ImportWizard } from "./import-wizard";
+import { pageTitle } from "@/lib/page-title";
+
+export const generateMetadata = pageTitle("teacher.import");
 
 export default async function ImportPage({ params }: { params: Promise<{ locale: string }> }) {
   const { locale } = await params;

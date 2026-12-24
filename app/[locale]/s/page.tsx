@@ -8,6 +8,9 @@ import { loadFeedback, loadMarks, toFeedbackItem } from "@/lib/follow-up-data";
 import { canJoinNow, nextSession } from "@/lib/schedule";
 import { createClient } from "@/lib/supabase/server";
 import { latestLessonId } from "./latest-lesson";
+import { pageTitle } from "@/lib/page-title";
+
+export const generateMetadata = pageTitle("student.home");
 
 export default async function StudentPage({ params }: { params: Promise<{ locale: string }> }) {
   const { locale } = await params;

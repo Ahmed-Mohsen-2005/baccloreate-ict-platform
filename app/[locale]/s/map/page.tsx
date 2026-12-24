@@ -4,6 +4,9 @@ import { requireRole } from "@/lib/auth/viewer";
 import { getCurriculum, localTitle } from "@/lib/curriculum";
 import { createClient } from "@/lib/supabase/server";
 import { latestLessonId } from "../latest-lesson";
+import { pageTitle } from "@/lib/page-title";
+
+export const generateMetadata = pageTitle("student.map");
 
 export default async function MapPage({ params }: { params: Promise<{ locale: string }> }) {
   const { locale } = await params;

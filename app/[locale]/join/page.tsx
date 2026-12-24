@@ -1,10 +1,12 @@
 import { getTranslations, setRequestLocale } from "next-intl/server";
-import { platformName } from "@/lib/brand";
-import { SiteHeader } from "@/components/site-header";
+import { PublicShell } from "@/components/site/public-shell";
 import { PageTitle } from "@/components/ui";
 import { getViewer } from "@/lib/auth/viewer";
 import { getCurriculum, getSiteSettings } from "@/lib/curriculum";
+import { pageTitle } from "@/lib/page-title";
 import { JoinForm } from "./join-form";
+
+export const generateMetadata = pageTitle("join");
 
 export default async function JoinPage({ params }: { params: Promise<{ locale: string }> }) {
   const { locale } = await params;
@@ -14,12 +16,11 @@ export default async function JoinPage({ params }: { params: Promise<{ locale: s
   const grades = curriculum.map((g) => ({ id: g.id, label: locale === "ar" ? g.title_ar : g.title_en }));
 
   return (
-    <>
-      <SiteHeader brand={platformName(settings, locale, t("title"))} signedIn={Boolean(viewer)} theme={viewer?.theme ?? "system"} />
-      <main id="main" className="mx-auto max-w-md px-4 py-8">
+    <PublicShell settings={settings} viewer={viewer} locale={locale}>
+      <main id="main" className="mx-auto w-full max-w-md px-5 pt-8 sm:pt-14">
         <PageTitle intro={t("intro")}>{t("title")}</PageTitle>
         <JoinForm grades={grades} />
       </main>
-    </>
+    </PublicShell>
   );
 }

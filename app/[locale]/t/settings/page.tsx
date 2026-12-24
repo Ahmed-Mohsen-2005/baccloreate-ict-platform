@@ -5,6 +5,9 @@ import { getSiteSettings } from "@/lib/curriculum";
 import { createClient } from "@/lib/supabase/server";
 import { addAllowlistEmail, removeAllowlistEmail } from "./actions";
 import { SettingsForm } from "./settings-form";
+import { pageTitle } from "@/lib/page-title";
+
+export const generateMetadata = pageTitle("teacher.settings");
 
 export default async function SettingsPage({ params }: { params: Promise<{ locale: string }> }) {
   const { locale } = await params;

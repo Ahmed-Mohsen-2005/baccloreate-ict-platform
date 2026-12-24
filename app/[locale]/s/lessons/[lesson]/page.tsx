@@ -8,6 +8,9 @@ import { requireRole } from "@/lib/auth/viewer";
 import { getCurriculum, localTitle } from "@/lib/curriculum";
 import { domainClass } from "@/lib/db/domain";
 import { createClient } from "@/lib/supabase/server";
+import { pageTitle } from "@/lib/page-title";
+
+export const generateMetadata = pageTitle("student.lesson");
 
 /** A lesson: its materials (RLS shows only what is released and meant for this student). */
 export default async function LessonPage({ params }: { params: Promise<{ locale: string; lesson: string }> }) {

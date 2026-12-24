@@ -9,8 +9,8 @@ const buttonBase =
   "transition-colors disabled:cursor-not-allowed disabled:opacity-60";
 
 const buttonVariants: Record<ButtonVariant, string> = {
-  primary: "ui-primary bg-ink text-paper hover:opacity-90",
-  secondary: "border border-ink bg-surface text-ink hover:bg-paper",
+  primary: "ui-primary bg-accent text-paper hover:opacity-90",
+  secondary: "border border-ink/25 bg-surface text-ink hover:border-accent",
   quiet: "text-ink underline underline-offset-4 decoration-ruling hover:decoration-ink px-2",
   danger: "border border-margin text-margin bg-surface hover:bg-paper",
 };

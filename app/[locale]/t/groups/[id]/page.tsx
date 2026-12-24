@@ -6,6 +6,9 @@ import { parseSchedule } from "@/lib/db/domain";
 import { createClient } from "@/lib/supabase/server";
 import { archiveGroup } from "../actions";
 import { GroupForm } from "../group-form";
+import { pageTitle } from "@/lib/page-title";
+
+export const generateMetadata = pageTitle("teacher.groups");
 
 export default async function GroupEditPage({ params }: { params: Promise<{ locale: string; id: string }> }) {
   const { locale, id } = await params;

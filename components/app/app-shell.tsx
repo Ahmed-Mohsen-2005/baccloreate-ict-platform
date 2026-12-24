@@ -1,6 +1,5 @@
 "use client";
 
-import "@/styles/v2.css";
 import * as Dialog from "@radix-ui/react-dialog";
 import { MotionConfig, motion } from "motion/react";
 import { useTranslations } from "next-intl";

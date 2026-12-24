@@ -4,6 +4,9 @@ import { getCurriculum } from "@/lib/curriculum";
 import { createClient } from "@/lib/supabase/server";
 import { deleteMaterial } from "./actions";
 import { MaterialForm, type FormGrade } from "./material-form";
+import { pageTitle } from "@/lib/page-title";
+
+export const generateMetadata = pageTitle("teacher.materials");
 
 export default async function MaterialsPage({ params }: { params: Promise<{ locale: string }> }) {
   const { locale } = await params;

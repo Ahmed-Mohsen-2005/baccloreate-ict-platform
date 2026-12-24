@@ -1,7 +1,7 @@
 {
   "meta": {
     "title": "Programming and Artificial Intelligence",
-    "description": "The Egyptian Baccalaureate Programming and AI curriculum, lesson by lesson: study guides, simulations, quizzes and parent follow-up."
+    "description": "The Egyptian Baccalaureate Programming and AI curriculum for Grades 10 and 11: study guides for every lesson, attendance and parent follow-up."
   },
   "common": {
     "save": "Save",
@@ -15,9 +15,9 @@
     "signOut": "Sign out",
     "language": "العربية",
     "theme": "Theme",
-    "themeSystem": "Match my phone",
-    "themeLight": "Paper",
-    "themeDark": "Blackboard",
+    "themeSystem": "Auto",
+    "themeLight": "Light",
+    "themeDark": "Dark",
     "search": "Search",
     "loading": "One moment…",
     "optional": "(optional)",
@@ -47,104 +47,61 @@
   },
   "landing": {
     "title": "Programming and Artificial Intelligence",
-    "subtitle": "The Baccalaureate curriculum, lesson by lesson",
-    "heroTitle": "Learn programming and AI by doing",
-    "heroLead": "Lessons, interactive simulations, live quizzes and parent follow-up, all in one place. Tap any unit in the orbit and see what's inside.",
-    "orbitLabel": "Grade 11 units",
-    "benchLabel": "Curriculum units",
-    "marqueeLabel": "Every lesson in the curriculum",
-    "ctaBandTitle": "Ready to start?",
-    "ctaBandBody": "Sign in with the code you got on WhatsApp, or send a join request and your teacher will reply.",
-    "contents": "Contents",
     "term": "Term {n}",
-    "wholeYear": "One book for the whole year",
-    "englishOnly": "English edition only",
     "lessonsCount": "{count, plural, one {# lesson} other {# lessons}}",
-    "whatYouGetTitle": "What you get",
-    "whatYouGet": {
-      "materials": "Study guides and summaries for every lesson, in Arabic and English",
-      "simulations": "Simulations where you try each idea yourself",
-      "quizzes": "A weekly quiz with marking and results",
-      "mastery": "See how well you know each part of the curriculum",
-      "parents": "Parents follow attendance and results from their phone"
-    },
-    "aboutTitle": "About the teacher",
-    "years": "{count, plural, one {# year of experience} other {# years of experience}}",
-    "ctaLogin": "Sign in with your code",
     "ctaJoin": "Request to join",
-    "offline": "You can browse the curriculum, but signing in and joining are paused for now. Try again shortly."
-  },
-  "showcase": {
-    "title": "Everything a class needs, in one place",
-    "intro": "The teacher runs the class, students practise, parents follow along. Anything the AI writes is reviewed by the teacher first.",
-    "chipsLabel": "More features",
-    "cards": {
-      "quiz": {
-        "title": "Live quiz in class",
-        "body": "A room code, students join from their phones, and results appear in front of you as they come in."
+    "offline": "You can browse the curriculum, but signing in and joining are paused for now. Try again shortly.",
+    "heroTitle": "Programming and AI, starting from one word you type",
+    "heroLead": "The platform for the Baccalaureate subject in Grades 10 and 11. Type a word and see what each unit of the curriculum does to it.",
+    "gradeNav": "Choose a grade",
+    "unitsTitle": "The whole curriculum",
+    "englishOnly": "This grade's book is in English only.",
+    "aboutTitle": "{count, plural, one {Your teacher} other {Your teachers}}",
+    "startTitle": "Have a code? Go straight in",
+    "startBody": "Your code arrives on WhatsApp. If you haven't joined yet, send a request and a teacher will review it.",
+    "ctaLogin": "Sign in with your code",
+    "soon": {
+      "label": "Coming soon:",
+      "list": "quizzes with instant marking, interactive lessons for the whole curriculum, and a weekly report for parents."
+    },
+    "tour": {
+      "title": "Inside the platform",
+      "note": "The platform's own screens, with invented names and data.",
+      "student": {
+        "tab": "Student",
+        "title": "Opens it and knows what to do",
+        "greeting": "Hi Youssef (sample)",
+        "cta": "Try the sample encryption lesson",
+        "points": [
+          "The next class and its Google Meet link",
+          "Check in with a code or QR",
+          "Study guides in place on the curriculum map",
+          "Their own attendance and teacher's notes"
+        ]
       },
-      "attendance": {
-        "title": "Attendance in one tap or QR",
-        "body": "A code that changes for online classes, a QR for in-person ones, and a manual override."
+      "teacher": {
+        "tab": "Teacher",
+        "title": "Knows who needs help today",
+        "cta": "Try the teacher's screen",
+        "points": [
+          "An alert when a student misses several classes in a row",
+          "Group attendance in a minute",
+          "Study guides and announcements per group",
+          "Feedback to parents, and who has read it"
+        ]
       },
-      "mastery": {
-        "title": "Your knowledge map",
-        "body": "Each lesson code fills with the unit's colour as you improve, so you see what to work on at a glance."
-      },
-      "tutor": {
-        "title": "AI lesson assistant",
-        "body": "It asks guiding questions instead of handing over homework answers, and only draws on the teacher's notes and the textbook."
-      },
-      "report": {
-        "title": "Weekly parent report",
-        "body": "A short summary on WhatsApp: a strength, one thing to improve and one step at home. The teacher reviews it before it's sent."
-      },
-      "scan": {
-        "title": "Scan paper answer sheets",
-        "body": "Photograph the sheet with a phone and it's marked in a second; unclear sheets come back for you to check."
-      },
-      "copilot": {
-        "title": "Ask your data",
-        "body": "Type a plain question and get the answer, no SQL needed. Read-only, always."
-      },
-      "labs": {
-        "title": "Simulations and a code lab",
-        "body": "Try it by hand: encrypt a message, set up a firewall, run Python and watch variables in boxes."
+      "parent": {
+        "tab": "Parent",
+        "title": "Reassured in half a minute",
+        "cta": "Try the parent's screen",
+        "points": [
+          "How many classes were attended or missed",
+          "The teacher's notes in plain words",
+          "One thing to do at home",
+          "Reply to the teacher on the same page"
+        ]
       }
-    },
-    "mock": {
-      "room": "Room",
-      "question": "Question 3 of 10",
-      "code": "Check-in code",
-      "studentAsk": "What is the avalanche effect?",
-      "tutorReply": "Try changing one letter in the message and look at the hash. What do you notice?",
-      "reportTitle": "This week: Sara",
-      "reportBody": "Attended 3 of 3 classes. Strongest area: Cybersecurity. Needs review in 2-2, so solve 5 questions together this week.",
-      "reviewed": "Reviewed by the teacher before sending",
-      "copilotAsk": "Who missed two classes and is under 50% in 2-1?",
-      "names": [
-        "Sara",
-        "Omar",
-        "Malak"
-      ],
-      "teacherOnly": "Teacher only",
-      "shift": "Shift 3"
-    },
-    "chips": [
-      "Sign in with a code or Google",
-      "Import students from Excel",
-      "Send codes on WhatsApp",
-      "PDF notes watermarked with the student's name",
-      "Question bank",
-      "Exams with several variants",
-      "Smart homework per student",
-      "Short-answer grading",
-      "Copy detection for code",
-      "Group announcements",
-      "Early alerts for students who need follow-up",
-      "AI cost dashboard",
-      "Works offline as an app"
-    ]
+    }
   },
   "feed": {
     "title": "Announcements"
@@ -165,8 +122,15 @@
   "unitPage": {
     "back": "All units",
     "lessonsTitle": "Lessons",
-    "decryptHint": "Tap to decrypt the lesson name",
-    "openLogin": "Sign in with your code and continue where you left off"
+    "openLogin": "Sign in with your code",
+    "demo": "Try the interactive lesson",
+    "game": {
+      "title": "Game: find the key",
+      "body": "This is an encrypted lesson title from this unit. Move the key until you can read it.",
+      "key": "Key",
+      "solved": "The key was {key}. There are only {total} to try, which is why this cipher is easy to break.",
+      "again": "Another lesson"
+    }
   },
   "login": {
     "title": "Sign in",
@@ -191,11 +155,16 @@
       "google_failed": "Google sign-in didn't finish. Try again.",
       "not_teacher": "This account isn't allowed to sign in as the teacher.",
       "generic": "Sign-in failed. Try again in a moment."
-    }
+    },
+    "who": "Who are you?",
+    "teacherTitle": "Teacher sign-in",
+    "teacherLink": "Teacher sign-in",
+    "notTeacher": "I'm a student or parent",
+    "noCode": "No code? Request to join"
   },
   "join": {
     "title": "Request to join",
-    "intro": "Fill in these details. The teacher will review them and send your codes on WhatsApp.",
+    "intro": "Three short steps. A teacher will review the request and send your codes on WhatsApp.",
     "studentName": "Student's full name",
     "studentPhone": "Student's mobile",
     "studentEmail": "Student's Gmail",
@@ -215,7 +184,16 @@
       "email": "The email isn't valid. Use name@gmail.com or leave it empty.",
       "consent": "A parent must agree to storing the data before we can continue.",
       "rateLimited": "Too many requests from this device. Wait a while and try again."
-    }
+    },
+    "steps": [
+      "The student",
+      "The parent",
+      "Parent's consent"
+    ],
+    "stepOf": "Step {n} of {total}",
+    "next": "Continue",
+    "sending": "Sending…",
+    "parentPhoneHint": "The codes will be sent to this number on WhatsApp."
   },
   "privacy": {
     "title": "Privacy policy",
@@ -559,7 +537,9 @@
         "whatsapp": "That WhatsApp number isn't valid.",
         "years": "Years of experience must be a number from 0 to 60.",
         "url": "Links must start with https://"
-      }
+      },
+      "teacherNameHint": "For more than one teacher, separate the names with a comma.",
+      "bioHint": "Two lines per teacher, in the same order as the names, with an empty line between them."
     }
   },
   "student": {
@@ -696,8 +676,8 @@
   },
   "app": {
     "error": {
-      "title": "This page can't load its data",
-      "body": "The database is probably unavailable right now. Your data is safe. Wait a minute and try again.",
+      "title": "This page didn't load",
+      "body": "Something went wrong on our side while preparing the page. Try again; if it keeps happening, send your teacher the error reference.",
       "retry": "Try again",
       "code": "Error reference: {code}"
     },
@@ -716,7 +696,13 @@
       "student": "Student",
       "teacher": "Teacher",
       "parent": "Parent"
-    }
+    },
+    "notFound": {
+      "title": "This page doesn't exist",
+      "body": "The link may be old or missing a character.",
+      "home": "Go to the home page"
+    },
+    "loading": "Loading the page"
   },
   "follow": {
     "signal": {
@@ -846,5 +832,72 @@
       "empty": "Nothing here. Open any student's page and write the first note.",
       "choose": "Choose a student"
     }
+  },
+  "site": {
+    "login": "Sign in",
+    "open": "My platform",
+    "menu": "Language and appearance"
+  },
+  "journey": {
+    "defaultWord": "Future",
+    "inputLabel": "Type your name or any word",
+    "placeholder": "e.g. Nour",
+    "send": "Send it",
+    "privacy": "The word stays on your device and is never sent anywhere.",
+    "invalid": "Type letters or numbers to send.",
+    "stops": "Curriculum units",
+    "stop": "Unit {code}: {title}",
+    "play": "Continue",
+    "pause": "Pause",
+    "replay": "Watch again",
+    "labels": {
+      "word": "Word",
+      "letters": "Letters",
+      "first": "First",
+      "language": "Language",
+      "distinct": "Different letters",
+      "browser": "Browser",
+      "server": "Server",
+      "ar": "Arabic",
+      "en": "English"
+    },
+    "scene": {
+      "society": "Your word travels from person to person. That is how information spreads through society.",
+      "cipher": "Every letter was swapped for the one 3 places later. Only someone with the key can turn it back.",
+      "protocol": "The browser sent a request carrying your word, and the server answered that all is well.",
+      "swatch": "The same word with a colour, a size and a typeface. Design changes how it feels to read.",
+      "data": "Your word became a table row: {letters, plural, one {# letter} other {# letters}}, starting with “{first}”.",
+      "signal": "Every word became a point. Yours sits by its number of letters and how many of them differ.",
+      "neuron": "The network guessed that the word is {guess}. This is a simple illustration that counts letters, not a real model.",
+      "programming": "A variable is like a named box, and your word is now inside it."
+    }
+  },
+  "titles": {
+    "login": "Sign in",
+    "join": "Request to join",
+    "privacy": "Privacy policy",
+    "demo": "Demo",
+    "teacher": {
+      "home": "Today",
+      "announcements": "Announcements",
+      "attendance": "Attendance",
+      "codes": "Send codes",
+      "curriculum": "Curriculum",
+      "feedback": "Parent follow-up",
+      "groups": "Groups",
+      "joinRequests": "Join requests",
+      "materials": "Materials",
+      "settings": "Settings",
+      "students": "Students",
+      "student": "Student profile",
+      "import": "Import students"
+    },
+    "student": {
+      "home": "My page",
+      "checkin": "Check in",
+      "lesson": "Lesson",
+      "map": "Curriculum map"
+    },
+    "parent": "My children"
   }
 }

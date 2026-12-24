@@ -4,6 +4,9 @@ import { Button, PageTitle, Select } from "@/components/ui";
 import { getCurriculum } from "@/lib/curriculum";
 import { createClient } from "@/lib/supabase/server";
 import { approveRequest, rejectRequest } from "./actions";
+import { pageTitle } from "@/lib/page-title";
+
+export const generateMetadata = pageTitle("teacher.joinRequests");
 
 export default async function JoinRequestsPage({ params }: { params: Promise<{ locale: string }> }) {
   const { locale } = await params;

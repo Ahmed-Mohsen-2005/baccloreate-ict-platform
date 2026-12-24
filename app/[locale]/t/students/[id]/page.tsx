@@ -10,6 +10,9 @@ import { loadFeedback, loadMarks, toFeedbackItem } from "@/lib/follow-up-data";
 import { createClient } from "@/lib/supabase/server";
 import { saveFeedback } from "../../feedback/actions";
 import { StudentForm } from "./student-form";
+import { pageTitle } from "@/lib/page-title";
+
+export const generateMetadata = pageTitle("teacher.student");
 
 export default async function StudentProfile({ params }: { params: Promise<{ locale: string; id: string }> }) {
   const { locale, id } = await params;

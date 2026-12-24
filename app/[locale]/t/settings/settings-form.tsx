@@ -26,13 +26,13 @@ export function SettingsForm({ settings }: { settings: SiteSettingsRow | null })
       <Field id="teacher_title" label={t("teacherTitle")} hint={t("teacherTitleHint")}>
         <Input id="teacher_title" name="teacher_title" defaultValue={settings?.teacher_title ?? ""} />
       </Field>
-      <Field id="teacher_name" label={t("teacherName")}>
+      <Field id="teacher_name" label={t("teacherName")} hint={t("teacherNameHint")}>
         <Input id="teacher_name" name="teacher_name" defaultValue={settings?.teacher_name ?? ""} />
       </Field>
-      <Field id="bio_ar" label={t("bioAr")}>
+      <Field id="bio_ar" label={t("bioAr")} hint={t("bioHint")}>
         <Textarea id="bio_ar" name="bio_ar" dir="rtl" defaultValue={settings?.bio_ar ?? ""} />
       </Field>
-      <Field id="bio_en" label={t("bioEn")}>
+      <Field id="bio_en" label={t("bioEn")} hint={t("bioHint")}>
         <Textarea id="bio_en" name="bio_en" dir="ltr" defaultValue={settings?.bio_en ?? ""} />
       </Field>
       <Field id="years" label={t("years")} error={err.years && t("errors.years")}>

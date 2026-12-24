@@ -1,0 +1,58 @@
+/* Public pages: the word's journey (components/site/journey.tsx) and the frame around every public page.
+ * Every animation ends on its natural state, so reduced motion simply shows the result. */
+
+/* ── Scene motion ── */
+.jn-draw { stroke-dasharray: 1; animation: jn-draw 0.45s ease-out both; }
+@keyframes jn-draw { from { stroke-dashoffset: 1; } to { stroke-dashoffset: 0; } }
+
+.jn-hop { transform: translate(308px, 222px); animation: jn-hop 1.7s cubic-bezier(0.5, 0, 0.3, 1) both; }
+@keyframes jn-hop {
+  0% { transform: translate(78px, 232px); }
+  25% { transform: translate(118px, 92px); }
+  50% { transform: translate(208px, 206px); }
+  75% { transform: translate(272px, 74px); }
+  100% { transform: translate(308px, 222px); }
+}
+
+.jn-turn { transform: rotate(var(--turn)); animation: jn-turn 1.2s cubic-bezier(0.3, 1.2, 0.4, 1) both 0.2s; }
+@keyframes jn-turn { from { transform: rotate(0); } }
+
+.jn-pop { transform-box: fill-box; transform-origin: center; animation: jn-pop 0.5s cubic-bezier(0.2, 1.4, 0.4, 1) both; }
+@keyframes jn-pop { from { opacity: 0; transform: scale(0.4); } }
+.jn-fade { animation: jn-fade 0.5s ease both; }
+@keyframes jn-fade { from { opacity: 0; } }
+.jn-go { animation: jn-go 0.9s cubic-bezier(0.3, 0, 0.2, 1) both; }
+@keyframes jn-go { from { opacity: 0; transform: translateX(-90px) scale(0.7); } }
+.jn-back { animation: jn-back 0.9s cubic-bezier(0.3, 0, 0.2, 1) both; }
+@keyframes jn-back { from { opacity: 0; transform: translateX(90px) scale(0.7); } }
+.jn-grow { transform-box: fill-box; transform-origin: center; animation: jn-grow 1s cubic-bezier(0.2, 0.9, 0.2, 1) both; }
+@keyframes jn-grow { from { transform: scale(0.28); fill: var(--ink); } }
+.jn-row { animation: jn-row 0.8s cubic-bezier(0.2, 0.9, 0.2, 1) both 0.2s; }
+@keyframes jn-row { from { opacity: 0; transform: translateY(46px); } }
+.jn-drop { animation: jn-drop 0.9s cubic-bezier(0.3, 1.3, 0.5, 1) both 0.15s; }
+@keyframes jn-drop { from { opacity: 0; transform: translateY(-120px); } }
+.jn-late { animation-delay: 0.9s; }
+
+/* ── Seven stops on one wire ── */
+.jn-rail { position: relative; display: flex; justify-content: space-between; margin: 0; padding: 0; list-style: none; }
+.jn-rail::before, .jn-rail::after { content: ""; position: absolute; z-index: -1; top: 50%; inset-inline: 1.375rem; height: 3px; margin-top: -1.5px; border-radius: 3px; background: color-mix(in srgb, var(--ink) 16%, transparent); }
+.jn-rail::after { inset-inline-end: auto; width: calc((100% - 2.75rem) * var(--at)); background: var(--accent); transition: width 0.6s cubic-bezier(0.3, 0, 0.2, 1), background-color 0.6s; }
+.jn-stop { display: grid; place-items: center; width: 2.75rem; height: 2.75rem; border-radius: 50%; border: 2px solid var(--accent); background: var(--paper); color: var(--ink); font-family: var(--font-display); font-weight: 800; transition: transform 0.25s cubic-bezier(0.2, 1.3, 0.4, 1), background-color 0.25s; }
+.jn-stop[data-passed="true"] { background: color-mix(in srgb, var(--accent) 24%, var(--paper)); }
+.jn-stop[aria-current="step"] { background: var(--accent); color: var(--paper); transform: scale(1.14); }
+
+/* ── Public frame ── */
+.site-menu { position: fixed; inset: auto; top: 4.25rem; inset-inline-end: max(1.25rem, calc((100vw - 72rem) / 2 + 1.25rem)); margin: 0; width: min(21rem, calc(100vw - 2.5rem)); padding: 1.25rem; border: 1px solid var(--ruling); border-radius: 22px; background: var(--surface); color: var(--ink); box-shadow: 0 24px 60px -24px rgb(0 0 0 / 0.45); }
+
+/* Real screens, shown smaller. The screens inside are the ones the app renders. */
+.role-frame { position: relative; height: 25rem; overflow: hidden; border-radius: 26px; border: 1px solid var(--ruling); background: var(--paper); padding: 1.25rem 1.25rem 0; }
+.role-frame > div { zoom: 0.72; }
+.role-frame::after { content: ""; position: absolute; inset-inline: 0; bottom: 0; height: 5rem; background: linear-gradient(transparent, var(--paper)); }
+@media (min-width: 64rem) { .role-frame { height: 31rem; padding: 2rem 2rem 0; } .role-frame > div { zoom: 0.62; } }
+
+/* Join form: one step at a time once the script runs; every step shows without it (see join-form.tsx). */
+.join-step[data-active="false"] { display: none; }
+
+/* Page placeholders: nothing for the first moment, so quick pages never flash. */
+.loading-block { animation: jn-fade 0.4s ease both 0.25s, loading-breathe 1.8s ease-in-out infinite 0.65s; }
+@keyframes loading-breathe { 50% { opacity: 0.55; } }

@@ -7,6 +7,9 @@ import { createClient } from "@/lib/supabase/server";
 import { CheckinPanel } from "../checkin-panel";
 import { LessonPicker } from "../lesson-picker";
 import { Roster, type RosterStudent } from "../roster";
+import { pageTitle } from "@/lib/page-title";
+
+export const generateMetadata = pageTitle("teacher.attendance");
 
 export default async function SessionAttendance({ params }: { params: Promise<{ locale: string; id: string }> }) {
   const { locale, id } = await params;

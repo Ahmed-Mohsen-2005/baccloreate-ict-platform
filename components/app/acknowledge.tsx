@@ -1,6 +1,5 @@
 "use client";
 
-import { motion } from "motion/react";
 import { useTranslations } from "next-intl";
 import { useState, useTransition } from "react";
 
@@ -16,15 +15,15 @@ export function Acknowledge({ feedbackId, seen, reply, acknowledge }: { feedback
 
   if (state.seen) {
     return (
-      <motion.div initial={false} className="mt-6 border-t border-ink/10 pt-5" aria-live="polite">
+      <div className="mt-6 border-t border-ink/10 pt-5" aria-live="polite">
         <p className="flex items-center gap-3 font-semibold text-accent">
-          <motion.svg viewBox="0 0 24 24" className="size-8 shrink-0" fill="none" stroke="currentColor" strokeWidth={2.6} strokeLinecap="round" strokeLinejoin="round" aria-hidden initial={seen ? false : { scale: 0, rotate: -40 }} animate={{ scale: 1, rotate: 0 }}>
+          <svg viewBox="0 0 24 24" className={`size-8 shrink-0 ${seen ? "" : "jn-pop"}`} fill="none" stroke="currentColor" strokeWidth={2.6} strokeLinecap="round" strokeLinejoin="round" aria-hidden>
             <path d="M5 13l4.5 4.5L19 7" />
-          </motion.svg>
+          </svg>
           {t("readDone")}
         </p>
         {state.reply && <p className="mt-3 whitespace-pre-line rounded-2xl bg-ink/6 p-4 text-base"><span className="block text-sm font-semibold text-pencil">{t("yourReply")}</span>{state.reply}</p>}
-      </motion.div>
+      </div>
     );
   }
 

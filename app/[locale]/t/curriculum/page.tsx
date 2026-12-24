@@ -7,6 +7,9 @@ import { getCurriculum, getTopics, localTitle, type CurriculumUnit } from "@/lib
 import { DOMAINS, domainClass } from "@/lib/db/domain";
 import type { TopicRow } from "@/lib/db/types";
 import { addLesson, addTopic, addUnit, deleteLesson, deleteTopic, move, updateLesson, updateTopic, updateUnit } from "./actions";
+import { pageTitle } from "@/lib/page-title";
+
+export const generateMetadata = pageTitle("teacher.curriculum");
 
 type Props = { params: Promise<{ locale: string }>; searchParams: Promise<{ grade?: string }> };
 

@@ -1,6 +1,6 @@
 /*
  * Design tokens — docs/M0-PLAN.md §5.
- * Light = the notebook page. Dark = the classroom blackboard (designed, not inverted).
+ * One palette for the whole site, public pages and app alike (docs/V3-REVIEW-PLAN.md §4).
  * Domain accents: one per unit world; colour means "which unit", fill means "how well you know it".
  * All text colours measured ≥ 4.5:1 (WCAG AA) on their surfaces.
  */
@@ -8,13 +8,14 @@
 :root,
 [data-theme="light"] {
   color-scheme: light;
-  --paper: #f3f5f6;        /* Chalk paper */
-  --surface: #ffffff;      /* Sheet */
-  --ink: #15212b;          /* Board ink (14.9:1) */
-  --pencil: #52606b;       /* Pencil (5.9:1) */
-  --ruling: #d3dae0;       /* Ruling */
-  --margin: #b92828;       /* Margin red: exam trap, errors */
+  --paper: #edf1f8;
+  --surface: #ffffff;
+  --ink: #0f1b2b;
+  --pencil: #4a586b;
+  --ruling: #cfd8e6;
+  --margin: #b92828;       /* errors, absence */
   --focus: #1c5ab2;
+  --accent: var(--d-cipher); /* the platform colour; a .domain-* class overrides it */
 
   --d-society: #0d6e6a;
   --d-cipher: #5b3dbf;
@@ -23,18 +24,18 @@
   --d-data: #4d6b0e;
   --d-signal: #8a5300;
   --d-neuron: #8a2b86;
-  --d-programming: #15212b;
+  --d-programming: #0f1b2b;
 }
 
 @media (prefers-color-scheme: dark) {
   :root:not([data-theme="light"]) {
     color-scheme: dark;
-    --paper: #15231f;      /* Board */
-    --surface: #1c2d28;    /* Board raised */
-    --ink: #e9efeb;        /* Chalk (13.9:1) */
-    --pencil: #a9b8b1;     /* Chalk dust (7.9:1) */
-    --ruling: #2f443d;     /* Chalk line */
-    --margin: #f48a86;     /* Red chalk */
+    --paper: #080f1a;
+    --surface: #111c2c;
+    --ink: #edf3fb;
+    --pencil: #a6b5c9;
+    --ruling: #24344a;
+    --margin: #f48a86;
     --focus: #8fb6f6;
 
     --d-society: #6cd0c6;
@@ -44,17 +45,17 @@
     --d-data: #b5d57a;
     --d-signal: #edbf5e;
     --d-neuron: #e59ddf;
-    --d-programming: #e9efeb;
+    --d-programming: #edf3fb;
   }
 }
 
 [data-theme="dark"] {
   color-scheme: dark;
-  --paper: #15231f;
-  --surface: #1c2d28;
-  --ink: #e9efeb;
-  --pencil: #a9b8b1;
-  --ruling: #2f443d;
+  --paper: #080f1a;
+  --surface: #111c2c;
+  --ink: #edf3fb;
+  --pencil: #a6b5c9;
+  --ruling: #24344a;
   --margin: #f48a86;
   --focus: #8fb6f6;
 
@@ -65,7 +66,7 @@
   --d-data: #b5d57a;
   --d-signal: #edbf5e;
   --d-neuron: #e59ddf;
-  --d-programming: #e9efeb;
+  --d-programming: #edf3fb;
 }
 
 /* Setting a domain class scopes --accent to that unit world. */

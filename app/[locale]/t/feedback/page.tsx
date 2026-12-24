@@ -4,6 +4,9 @@ import { PageTitle } from "@/components/ui";
 import { Link } from "@/i18n/navigation";
 import { loadFeedback, toFeedbackItem } from "@/lib/follow-up-data";
 import { createClient } from "@/lib/supabase/server";
+import { pageTitle } from "@/lib/page-title";
+
+export const generateMetadata = pageTitle("teacher.feedback");
 
 type Props = { params: Promise<{ locale: string }>; searchParams: Promise<{ show?: string }> };
 const FILTERS = [

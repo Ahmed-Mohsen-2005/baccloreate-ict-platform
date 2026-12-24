@@ -9,7 +9,7 @@ export function LanguageSwitch() {
   const t = useTranslations("common");
   const other = locale === "ar" ? "en" : "ar";
   return (
-    <Link href={pathname} locale={other} lang={other} className="font-semibold underline underline-offset-4">
+    <Link href={pathname} locale={other} lang={other} className="inline-flex min-h-11 items-center font-semibold underline underline-offset-4">
       {t("language")}
     </Link>
   );

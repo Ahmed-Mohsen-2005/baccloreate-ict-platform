@@ -1,12 +1,11 @@
 import { notFound } from "next/navigation";
+import type { Metadata } from "next";
 import { getTranslations, setRequestLocale } from "next-intl/server";
-import { DecryptTitle } from "@/components/decrypt-title";
 import { LessonCode } from "@/components/lesson-code";
 import { LocalizedTitle } from "@/components/localized-title";
-import { platformName } from "@/lib/brand";
-import { SiteHeader } from "@/components/site-header";
+import { KeyGame } from "@/components/site/key-game";
+import { PublicShell } from "@/components/site/public-shell";
 import { UnitObject } from "@/components/unit-object";
-import { buttonClass } from "@/components/ui";
 import { Link } from "@/i18n/navigation";
 import { getViewer, homeFor } from "@/lib/auth/viewer";
 import { getPublicCurriculum, getSiteSettings, localTitle } from "@/lib/curriculum";
@@ -14,7 +13,14 @@ import { domainClass } from "@/lib/db/domain";
 
 type Props = { params: Promise<{ locale: string; grade: string; code: string }> };
 
-/** Public unit page: the unit's object, its lessons, and (Cybersecurity) the decrypt moment. */
+export async function generateMetadata({ params }: Props): Promise<Metadata> {
+  const { locale, grade: gradeCode, code } = await params;
+  const { grades } = await getPublicCurriculum();
+  const unit = grades.find((g) => g.code === gradeCode)?.units.find((u) => u.code === decodeURIComponent(code));
+  return unit ? { title: localTitle(unit, locale).text } : {};
+}
+
+/** Public unit page: every lesson by name, and on Cybersecurity units an optional find-the-key game. */
 export default async function UnitPage({ params }: Props) {
   const { locale, grade: gradeCode, code } = await params;
   setRequestLocale(locale);
@@ -28,61 +34,51 @@ export default async function UnitPage({ params }: Props) {
   if (!grade || !unit) notFound();
 
   const title = localTitle(unit, locale);
-  const home = viewer ? homeFor(viewer.role) : "/login";
+  const lessons = unit.lessons.map((l) => ({ ...l, title: localTitle(l, locale) }));
+  // The prototype lesson covers this unit (Grade 11, Cybersecurity).
+  const hasDemo = grade.code === "g11" && unit.domain === "cipher";
 
   return (
-    <>
-      <SiteHeader brand={platformName(settings, locale, t("title"))} signedIn={Boolean(viewer)} theme={viewer?.theme ?? "system"} />
-      <main id="main" className={`${domainClass(unit.domain)} mx-auto max-w-6xl px-4 pb-20 pt-6`}>
-        <Link href={{ pathname: "/", query: { grade: grade.code } }} className="inline-block py-2 text-sm text-pencil underline underline-offset-4">
+    <PublicShell settings={settings} viewer={viewer} locale={locale}>
+      <main id="main" className={`${domainClass(unit.domain)} mx-auto w-full max-w-6xl px-5 pt-3`}>
+        <Link href={{ pathname: "/", query: { grade: grade.code } }} className="inline-flex min-h-11 items-center text-pencil underline underline-offset-4">
           {tu("back")}
         </Link>
 
-        <header className="mt-3 grid items-center gap-6 md:grid-cols-[minmax(0,24rem)_1fr]">
-          <div className="tile object-panel rounded-[var(--radius-sheet)] p-6">
-            <div className="mx-auto max-w-80">
-              <UnitObject domain={unit.domain} />
-            </div>
-          </div>
-          <div>
-            <p className="font-display text-4xl font-extrabold leading-none text-accent">{unit.code}</p>
-            <h1 className="mt-2 text-3xl font-extrabold sm:text-4xl">
-              <LocalizedTitle {...title} />
+        <div className="mt-2 grid items-start gap-x-14 gap-y-8 lg:grid-cols-[minmax(0,22rem)_minmax(0,1fr)]">
+          <header className="lg:sticky lg:top-8">
+            <div className="tile max-w-44 border-0! text-accent lg:max-w-none"><UnitObject domain={unit.domain} /></div>
+            <h1 className="mt-4 text-3xl font-extrabold sm:text-4xl">
+              <span className="text-accent">{unit.code}</span> <LocalizedTitle {...title} />
             </h1>
-            <p className="mt-3 flex flex-wrap gap-x-4 text-pencil">
-              <span>{t("lessonsCount", { count: unit.lessons.length })}</span>
+            <p className="mt-2 flex flex-wrap gap-x-4 text-pencil">
+              <span>{t("lessonsCount", { count: lessons.length })}</span>
               {unit.term ? <span>{t("term", { n: unit.term })}</span> : null}
             </p>
-            <Link href={home} className={buttonClass("primary", "mt-5")}>
-              {tu("openLogin")}
-            </Link>
-          </div>
-        </header>
+            <div className="mt-5 flex flex-wrap gap-3">
+              <Link href={viewer?.role ? homeFor(viewer.role) : "/login"} className="v2-cta">{tu("openLogin")}</Link>
+              {hasDemo && <Link href="/demo/lesson" className="v2-cta v2-ghost">{tu("demo")}</Link>}
+            </div>
+          </header>
 
-        <section aria-labelledby="lessons-title" className="mt-12">
-          <h2 id="lessons-title" className="text-xl font-extrabold">
-            {tu("lessonsTitle")}
-          </h2>
-          <ol className="mt-4 divide-y divide-ruling border-y border-ruling">
-            {unit.lessons.map((lesson) => {
-              const lt = localTitle(lesson, locale);
-              const domain = lesson.domain ?? unit.domain;
-              const page = locale === "ar" ? (lesson.page_ar ?? lesson.page_en) : lesson.page_en;
-              return (
-                <li key={lesson.id} className={`${domainClass(domain)} flex items-center gap-4 py-4`}>
-                  <span className="w-20 shrink-0">
-                    <LessonCode code={lesson.code} size="lg" />
-                  </span>
-                  <span className="min-w-0 flex-1 text-lg font-semibold">
-                    {domain === "cipher" ? <DecryptTitle text={lt.text} lang={lt.lang} hint={tu("decryptHint")} /> : <LocalizedTitle {...lt} />}
-                  </span>
-                  {page ? <span className="shrink-0 text-xs text-pencil">{tc("page", { page })}</span> : null}
-                </li>
-              );
-            })}
-          </ol>
-        </section>
+          <section aria-labelledby="lessons-title" className="min-w-0">
+            <h2 id="lessons-title" className="text-xl font-extrabold">{tu("lessonsTitle")}</h2>
+            <ol className="mt-3 divide-y divide-ink/12 border-y border-ink/12">
+              {lessons.map((lesson) => {
+                const page = locale === "ar" ? (lesson.page_ar ?? lesson.page_en) : lesson.page_en;
+                return (
+                  <li key={lesson.id} className={`${domainClass(lesson.domain ?? unit.domain)} flex items-center gap-4 py-4`}>
+                    <span className="w-20 shrink-0"><LessonCode code={lesson.code} size="lg" /></span>
+                    <span className="min-w-0 flex-1 text-lg font-semibold"><LocalizedTitle {...lesson.title} /></span>
+                    {page ? <span className="shrink-0 text-xs text-pencil">{tc("page", { page })}</span> : null}
+                  </li>
+                );
+              })}
+            </ol>
+            {unit.domain === "cipher" && lessons.length > 0 && <KeyGame titles={lessons.map((l) => l.title.text)} lang={title.lang} />}
+          </section>
+        </div>
       </main>
-    </>
+    </PublicShell>
   );
 }

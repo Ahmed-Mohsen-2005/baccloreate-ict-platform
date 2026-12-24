@@ -8,6 +8,9 @@ import { attendanceRate, attentionReasons, urgency } from "@/lib/follow-up";
 import { loadMarks } from "@/lib/follow-up-data";
 import { createClient } from "@/lib/supabase/server";
 import { loadTodaySessions } from "@/lib/today-sessions";
+import { pageTitle } from "@/lib/page-title";
+
+export const generateMetadata = pageTitle("teacher.home");
 
 export default async function DashboardPage({ params }: { params: Promise<{ locale: string }> }) {
   const { locale } = await params;

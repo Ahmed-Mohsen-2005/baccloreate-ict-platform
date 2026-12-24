@@ -3,6 +3,9 @@ import { PageTitle } from "@/components/ui";
 import { Link } from "@/i18n/navigation";
 import { createClient } from "@/lib/supabase/server";
 import { loadTodaySessions } from "@/lib/today-sessions";
+import { pageTitle } from "@/lib/page-title";
+
+export const generateMetadata = pageTitle("teacher.attendance");
 
 /** Today's sessions with live attendance counts. */
 export default async function AttendancePage({ params }: { params: Promise<{ locale: string }> }) {

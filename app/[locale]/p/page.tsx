@@ -9,6 +9,9 @@ import { loadFeedback, loadMarks, toFeedbackItem } from "@/lib/follow-up-data";
 import { nextSession } from "@/lib/schedule";
 import { createClient } from "@/lib/supabase/server";
 import { acknowledgeFeedback, confirmConsent } from "./actions";
+import { pageTitle } from "@/lib/page-title";
+
+export const generateMetadata = pageTitle("parent");
 
 export default async function ParentPage({ params }: { params: Promise<{ locale: string }> }) {
   const { locale } = await params;

@@ -1,6 +1,5 @@
 "use client";
 
-import "@/styles/v2.css";
 import { MotionConfig, motion } from "motion/react";
 import { useTranslations } from "next-intl";
 import { AppShell, type ShellItem } from "@/components/app/app-shell";

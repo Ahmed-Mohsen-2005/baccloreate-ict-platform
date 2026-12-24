@@ -1,8 +1,10 @@
 import { getTranslations, setRequestLocale } from "next-intl/server";
-import { platformName } from "@/lib/brand";
-import { SiteHeader } from "@/components/site-header";
+import { PublicShell } from "@/components/site/public-shell";
 import { getViewer } from "@/lib/auth/viewer";
 import { getSiteSettings } from "@/lib/curriculum";
+import { pageTitle } from "@/lib/page-title";
+
+export const generateMetadata = pageTitle("privacy");
 
 export default async function PrivacyPage({ params }: { params: Promise<{ locale: string }> }) {
   const { locale } = await params;
@@ -12,10 +14,9 @@ export default async function PrivacyPage({ params }: { params: Promise<{ locale
   const [settings, viewer] = await Promise.all([getSiteSettings(), getViewer()]);
 
   return (
-    <>
-      <SiteHeader brand={platformName(settings, locale, t("title"))} signedIn={Boolean(viewer)} theme={viewer?.theme ?? "system"} />
-      <main id="main" className="mx-auto max-w-prose px-4 py-8">
-        <h1 className="text-2xl font-extrabold">{t("title")}</h1>
+    <PublicShell settings={settings} viewer={viewer} locale={locale}>
+      <main id="main" className="mx-auto w-full max-w-prose px-5 pt-8">
+        <h1 className="text-3xl font-extrabold">{t("title")}</h1>
         <p className="text-xs text-pencil">{t("updated")}</p>
         {sections.map((s) => (
           <section key={s.h} className="mt-6">
@@ -24,6 +25,6 @@ export default async function PrivacyPage({ params }: { params: Promise<{ locale
           </section>
         ))}
       </main>
-    </>
+    </PublicShell>
   );
 }

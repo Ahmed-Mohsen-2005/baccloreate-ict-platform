@@ -5,6 +5,9 @@ import { hasPlatformName } from "@/lib/brand";
 import { getSiteSettings } from "@/lib/curriculum";
 import { createClient } from "@/lib/supabase/server";
 import { CodesBoard, type Family } from "./codes-board";
+import { pageTitle } from "@/lib/page-title";
+
+export const generateMetadata = pageTitle("teacher.codes");
 
 type Props = { params: Promise<{ locale: string }>; searchParams: Promise<{ show?: string }> };
 

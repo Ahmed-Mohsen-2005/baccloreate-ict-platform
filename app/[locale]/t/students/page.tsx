@@ -6,6 +6,9 @@ import { Link } from "@/i18n/navigation";
 import { getCurriculum } from "@/lib/curriculum";
 import { loadMarks } from "@/lib/follow-up-data";
 import { createClient } from "@/lib/supabase/server";
+import { pageTitle } from "@/lib/page-title";
+
+export const generateMetadata = pageTitle("teacher.students");
 
 type Props = { params: Promise<{ locale: string }>; searchParams: Promise<{ q?: string; filter?: string }> };
 

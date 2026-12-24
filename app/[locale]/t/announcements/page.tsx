@@ -4,6 +4,9 @@ import { getCurriculum } from "@/lib/curriculum";
 import { createClient } from "@/lib/supabase/server";
 import { deleteAnnouncement } from "./actions";
 import { AnnouncementForm } from "./announcement-form";
+import { pageTitle } from "@/lib/page-title";
+
+export const generateMetadata = pageTitle("teacher.announcements");
 
 export default async function AnnouncementsPage({ params }: { params: Promise<{ locale: string }> }) {
   const { locale } = await params;

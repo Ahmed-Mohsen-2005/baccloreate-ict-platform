@@ -1,10 +1,10 @@
 import { getTranslations, setRequestLocale } from "next-intl/server";
-import { platformName } from "@/lib/brand";
-import { SiteHeader } from "@/components/site-header";
+import { PublicShell } from "@/components/site/public-shell";
 import { Button, Notice } from "@/components/ui";
 import { Link, redirect } from "@/i18n/navigation";
 import { getViewer, homeFor } from "@/lib/auth/viewer";
 import { getSiteSettings } from "@/lib/curriculum";
+import { pageTitle } from "@/lib/page-title";
 import { startGoogleSignIn } from "./actions";
 import { CodeForm } from "./code-form";
 
@@ -12,6 +12,9 @@ type Props = { params: Promise<{ locale: string }>; searchParams: Promise<{ as?:
 
 const GOOGLE_ERRORS = ["google_unknown", "google_failed", "not_teacher", "generic"] as const;
 
+export const generateMetadata = pageTitle("login");
+
+/** Students and parents choose who they are; the teachers' door is a quiet link below. */
 export default async function LoginPage({ params, searchParams }: Props) {
   const { locale } = await params;
   setRequestLocale(locale);
@@ -22,62 +25,55 @@ export default async function LoginPage({ params, searchParams }: Props) {
   const [viewer, settings] = await Promise.all([getViewer(), getSiteSettings()]);
   if (viewer?.role) redirect({ href: homeFor(viewer.role), locale });
 
-  const tab = as === "parent" || as === "teacher" ? as : "student";
+  const who = as === "parent" || as === "teacher" ? as : "student";
   const googleError = GOOGLE_ERRORS.find((e) => e === error);
-  const tabs = [
-    { key: "student", label: t("asStudent") },
-    { key: "parent", label: t("asParent") },
-    { key: "teacher", label: t("asTeacher") },
-  ] as const;
+  const google = (
+    <form action={startGoogleSignIn} className="flex flex-col gap-2">
+      <input type="hidden" name="as" value={who === "teacher" ? "teacher" : "member"} />
+      <Button type="submit" variant={who === "teacher" ? "primary" : "secondary"} className="min-h-14">{t("google")}</Button>
+      <p className="text-center text-sm text-pencil">{t(who === "teacher" ? "teacherHint" : "googleHint")}</p>
+    </form>
+  );
 
   return (
-    <>
-      <SiteHeader brand={platformName(settings, locale, t("title"))} theme={viewer?.theme ?? "system"} />
-      <main id="main" className="mx-auto max-w-md px-4 py-8">
-        <h1 className="text-2xl font-extrabold">{t("title")}</h1>
+    <PublicShell settings={settings} viewer={viewer} locale={locale} showLogin={false}>
+      <main id="main" className="mx-auto w-full max-w-md px-5 pt-8 sm:pt-14">
+        <h1 className="text-3xl font-extrabold">{t(who === "teacher" ? "teacherTitle" : "title")}</h1>
 
-        <nav className="mt-4 flex border-b border-ruling" aria-label={t("title")}>
-          {tabs.map((item) => (
-            <Link
-              key={item.key}
-              href={{ pathname: "/login", query: { as: item.key } }}
-              aria-current={tab === item.key ? "page" : undefined}
-              className="-mb-px flex-1 border-b-4 border-transparent py-3 text-center font-semibold text-pencil aria-[current=page]:border-ink aria-[current=page]:text-ink"
-            >
-              {item.label}
-            </Link>
-          ))}
-        </nav>
+        {who !== "teacher" && (
+          <nav aria-label={t("who")} className="mt-5 grid grid-cols-2 gap-1 rounded-[18px] bg-ink/7 p-1">
+            {(["student", "parent"] as const).map((key) => (
+              <Link key={key} href={{ pathname: "/login", query: { as: key } }} replace aria-current={who === key ? "page" : undefined}
+                className="inline-flex min-h-12 items-center justify-center rounded-[14px] font-semibold no-underline aria-[current=page]:bg-accent aria-[current=page]:text-paper">
+                {t(key === "student" ? "asStudent" : "asParent")}
+              </Link>
+            ))}
+          </nav>
+        )}
 
-        <div className="mt-6 flex flex-col gap-6">
+        <div className="mt-6 flex flex-col gap-5">
           {googleError && (
             <Notice tone="error">
               {t(`errors.${googleError}`)}
-              {reason && (
-                <span className="mt-1 block font-mono text-xs text-pencil" dir="ltr">
-                  code: {reason}
-                </span>
-              )}
+              {reason && <span className="mt-1 block text-xs text-pencil" dir="ltr">code: {reason}</span>}
             </Notice>
           )}
-
-          {tab !== "teacher" && <CodeForm key={tab} kind={tab} />}
-
-          {tab !== "teacher" && (
-            <p className="text-center text-xs text-pencil" aria-hidden>
-              {t("or")}
-            </p>
+          {who === "teacher" ? google : (
+            <>
+              <CodeForm key={who} kind={who} />
+              <p className="flex items-center gap-4 text-sm text-pencil before:h-px before:flex-1 before:bg-ink/15 after:h-px after:flex-1 after:bg-ink/15">{t("or")}</p>
+              {google}
+            </>
           )}
-
-          <form action={startGoogleSignIn} className="flex flex-col gap-2">
-            <input type="hidden" name="as" value={tab === "teacher" ? "teacher" : "member"} />
-            <Button type="submit" variant={tab === "teacher" ? "primary" : "secondary"}>
-              {t("google")}
-            </Button>
-            <p className="text-xs text-pencil">{tab === "teacher" ? t("teacherHint") : t("googleHint")}</p>
-          </form>
         </div>
+
+        <p className="mt-8 flex flex-wrap justify-between gap-x-6 border-t border-ink/12 pt-3 text-sm">
+          {who !== "teacher" && <Link href="/join" className="inline-flex min-h-11 items-center underline underline-offset-4">{t("noCode")}</Link>}
+          <Link href={{ pathname: "/login", query: { as: who === "teacher" ? "student" : "teacher" } }} replace className="inline-flex min-h-11 items-center text-pencil underline underline-offset-4">
+            {t(who === "teacher" ? "notTeacher" : "teacherLink")}
+          </Link>
+        </p>
       </main>
-    </>
+    </PublicShell>
   );
 }

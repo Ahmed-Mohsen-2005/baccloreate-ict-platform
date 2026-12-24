@@ -8,22 +8,23 @@ import { routing } from "@/i18n/routing";
 import "../globals.css";
 
 // Self-hosted at build time by next/font: no runtime requests to Google.
+// Only the display face is preloaded: preloading every file delayed the CSS, and so the first paint, on slow phones.
 const alexandria = Alexandria({ subsets: ["arabic", "latin"], weight: ["600", "800"], variable: "--font-alexandria", display: "swap" });
-const plexArabic = IBM_Plex_Sans_Arabic({ subsets: ["arabic", "latin"], weight: ["400", "600"], variable: "--font-plex-arabic", display: "swap" });
+const plexArabic = IBM_Plex_Sans_Arabic({ subsets: ["arabic", "latin"], weight: ["400", "600"], variable: "--font-plex-arabic", display: "swap", preload: false });
 const plexMono = IBM_Plex_Mono({ subsets: ["latin"], weight: ["400"], variable: "--font-plex-mono", display: "swap", preload: false });
 
 export async function generateMetadata({ params }: { params: Promise<{ locale: string }> }): Promise<Metadata> {
   const { locale } = await params;
   const t = await getTranslations({ locale, namespace: "meta" });
-  return { title: { default: t("title"), template: `%s | ${t("title")}` }, description: t("description") };
+  return { title: { default: t("title"), template: `%s | ${t("title")}` }, description: t("description"), openGraph: { title: t("title"), description: t("description"), type: "website", locale: locale === "ar" ? "ar_EG" : "en_US" } };
 }
 
 export const viewport: Viewport = {
   width: "device-width",
   initialScale: 1,
   themeColor: [
-    { media: "(prefers-color-scheme: light)", color: "#f3f5f6" },
-    { media: "(prefers-color-scheme: dark)", color: "#15231f" },
+    { media: "(prefers-color-scheme: light)", color: "#edf1f8" },
+    { media: "(prefers-color-scheme: dark)", color: "#080f1a" },
   ],
 };
 

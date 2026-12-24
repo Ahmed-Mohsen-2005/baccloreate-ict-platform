@@ -5,6 +5,9 @@ import { getCurriculum } from "@/lib/curriculum";
 import { parseSchedule } from "@/lib/db/domain";
 import { createClient } from "@/lib/supabase/server";
 import { GroupForm } from "./group-form";
+import { pageTitle } from "@/lib/page-title";
+
+export const generateMetadata = pageTitle("teacher.groups");
 
 export default async function GroupsPage({ params }: { params: Promise<{ locale: string }> }) {
   const { locale } = await params;

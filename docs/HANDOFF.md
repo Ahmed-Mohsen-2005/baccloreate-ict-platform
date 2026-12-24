@@ -75,12 +75,12 @@ A production web platform for the **Egyptian Baccalaureate ICT subject "Programm
 - Settings: platform name (Arabic/English, shared by both teachers), teachers' names, bio, years, WhatsApp number, social links (stored, **not yet rendered on the public page**), teacher allow-list.
 
 **Design system**
-- Tokens in `styles/tokens.css`; light theme = "notebook paper", dark theme = "blackboard" (designed, not inverted). Domain colours (light / dark): society `#0d6e6a`/`#6cd0c6`, cipher `#5b3dbf`/`#b6a6f8`, protocol `#1c5ab2`/`#8fb6f6`, swatch `#a8224e`/`#f593b0`, data `#4d6b0e`/`#b5d57a`, signal `#8a5300`/`#edbf5e`, neuron `#8a2b86`/`#e59ddf`, programming = ink. Base: paper `#f3f5f6`/`#15231f`, surface `#fff`/`#1c2d28`, ink `#15212b`/`#e9efeb`, pencil `#52606b`/`#a9b8b1`, ruling `#d3dae0`/`#2f443d`, margin(red) `#b92828`/`#f48a86`. All text colours measured ≥ 4.5:1.
+- Tokens in `styles/tokens.css`; one palette for the whole site (bluish light, navy dark, violet as the platform colour). Domain colours (light / dark): society `#0d6e6a`/`#6cd0c6`, cipher `#5b3dbf`/`#b6a6f8`, protocol `#1c5ab2`/`#8fb6f6`, swatch `#a8224e`/`#f593b0`, data `#4d6b0e`/`#b5d57a`, signal `#8a5300`/`#edbf5e`, neuron `#8a2b86`/`#e59ddf`, programming = ink. Base: paper `#f3f5f6`/`#15231f`, surface `#fff`/`#1c2d28`, ink `#15212b`/`#e9efeb`, pencil `#52606b`/`#a9b8b1`, ruling `#d3dae0`/`#2f443d`, margin(red) `#b92828`/`#f48a86`. All text colours measured ≥ 4.5:1.
 - Fonts (self-hosted by `next/font`): Alexandria (display, lesson codes), IBM Plex Sans Arabic (text), IBM Plex Mono (code only).
 - Signature element: `LessonCode` (`components/lesson-code.tsx`), a lesson code whose glyphs fill with the unit colour in proportion to mastery (`--fill`). **Mastery is not recorded yet, so codes are outlines.**
 - Unit objects (`components/unit-object.tsx`): one SVG per domain (node graph, cipher wheel, request/response packets, swatches, data table, scatter + regression line, neural layers, variable boxes), animated on hover/focus/press via `.tile`.
-- Landing (`app/[locale]/page.tsx`): hero stage (gradient-shine headline, pointer-reactive particle network `components/particle-field.tsx`, CSS-only orbit of the seven unit worlds `components/hero-orbit.tsx`), lesson-code marquee, unit bench (bento), feature showcase (`components/feature-showcase.tsx`, designed previews of every planned feature), call to action. Scroll reveals use CSS scroll-driven animations as progressive enhancement.
-- Cybersecurity unit signature: lesson titles show as cipher text and decrypt on tap (`components/decrypt-title.tsx`).
+- Landing (`app/[locale]/page.tsx`): the visitor's word passes through the seven units (`components/site/journey.tsx`, `scenes.tsx`, `lib/journey.ts`; the word never leaves the browser), then the app's real screens with sample data (`role-tour.tsx`), the curriculum, the teachers, sign-in. SVG and CSS only. Show a feature here only once it works; the rest goes in the "coming soon" line.
+- Cybersecurity units: lesson names are always readable; decrypting is an optional find-the-key game (`components/site/key-game.tsx`).
 - Owner feedback (2026-11-27): the interior experience feels too traditional and should get a separate design pass with a professional, animated, glassmorphic and programming-based direction. Keep the current slice focused on topic management; scope the visual redesign independently.
 
 ---
@@ -101,7 +101,7 @@ app/
     p/                         PARENT area (home)
   auth/callback/route.ts       Google OAuth return
   api/materials/[id]/route.ts  access-checked file open
-components/                    ui.tsx (Button/Input/Field/Sheet/Notice), site-header, unit-object, lesson-code, hero-orbit, …
+components/                    ui.tsx (Button/Input/Field/Sheet/Notice), site/ (public pages), app/ (signed-in pages), unit-object, lesson-code, …
 i18n/                          routing.ts, request.ts, navigation.ts
 lib/
   auth/ (viewer, code-login, google)  supabase/ (server, admin, browser)  import/  db/ (types, domain)

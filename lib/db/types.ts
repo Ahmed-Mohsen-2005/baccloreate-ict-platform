@@ -27,6 +27,35 @@ type Table<Row, Optional extends keyof Row> = {
   Relationships: [];
 };
 
+export type QuestionType = "mcq" | "multi" | "fill" | "open";
+export type QuizKind = "quiz" | "homework" | "exam";
+export type QuizState = "upcoming" | "open" | "started" | "waiting" | "released" | "missed";
+
+export type QuestionRow = Stamps & {
+  id: string; lesson_id: string; topic_id: string | null; style_id: string | null; type: QuestionType; edition: Edition; stem: string;
+  options: Json; answer: Json; explanation: string | null; difficulty: number; seconds: number; practice: boolean; archived_at: string | null; created_by: string | null;
+};
+export type TermRow = Stamps & { id: string; lesson_id: string; term_en: string; term_ar: string | null; definition_en: string | null; definition_ar: string | null };
+export type QuizRow = Stamps & {
+  id: string; kind: QuizKind; title: string; grade_level_id: string; edition: Edition | null; opens_at: string; closes_at: string | null; duration_minutes: number | null;
+  shuffle: boolean; published_at: string | null; results_released_at: string | null; created_by: string | null;
+};
+export type QuizQuestionRow = { quiz_id: string; question_id: string; position: number; points: number };
+export type AttemptRow = Stamps & {
+  id: string; quiz_id: string; student_id: string; started_at: string; deadline_at: string | null; submitted_at: string | null; score: number | null; max_score: number | null; to_review: number;
+};
+export type AttemptAnswerRow = Stamps & {
+  id: string; attempt_id: string; question_id: string; response: Json | null; max_points: number; points: number | null; correct: boolean | null; by_teacher: boolean; note: string | null;
+};
+export type PracticeCardRow = { student_id: string; question_id: string; box: number; due_on: string | null; last_correct: boolean; seen: number; wrong: number; updated_at: string };
+export type TermCardRow = { student_id: string; term_id: string; box: number; due_on: string; updated_at: string };
+export type PracticeDayRow = { student_id: string; day: string; answered: number; correct: number };
+export type LessonProgressRow = { lesson_id: string; total: number; known: number; seen: number };
+export type StudentQuizRow = {
+  id: string; kind: QuizKind; title: string; opens_at: string; closes_at: string | null; duration_minutes: number | null; questions: number; state: QuizState;
+  deadline_at: string | null; submitted_at: string | null; score: number | null; max_score: number | null;
+};
+
 export type ProfileRow = Stamps & { user_id: string; role: UserRole; locale: string; theme: string };
 export type TeacherAllowlistRow = Stamps & { email: string };
 export type SiteSettingsRow = Stamps & {
@@ -275,6 +304,17 @@ export type Database = {
         "id" | "audience" | "strength" | "improve" | "home_action" | "understanding" | "participation" | "homework" | "created_by"
       >;
       feedback_receipts: Table<FeedbackReceiptRow, "id" | "reply" | "seen_at">;
+      questions: Table<QuestionRow, "id" | "topic_id" | "style_id" | "options" | "answer" | "explanation" | "difficulty" | "seconds" | "practice" | "archived_at" | "created_by">;
+      terms: Table<TermRow, "id" | "term_ar" | "definition_en" | "definition_ar">;
+      quizzes: Table<QuizRow, "id" | "kind" | "edition" | "opens_at" | "closes_at" | "duration_minutes" | "shuffle" | "published_at" | "results_released_at" | "created_by">;
+      quiz_questions: { Row: QuizQuestionRow; Insert: QuizQuestionRow; Update: Partial<QuizQuestionRow>; Relationships: [] };
+      quiz_groups: { Row: { quiz_id: string; group_id: string }; Insert: { quiz_id: string; group_id: string }; Update: Partial<{ quiz_id: string; group_id: string }>; Relationships: [] };
+      // Written only by the database functions.
+      attempts: Table<AttemptRow, never>;
+      attempt_answers: Table<AttemptAnswerRow, never>;
+      practice_cards: { Row: PracticeCardRow; Insert: PracticeCardRow; Update: Partial<PracticeCardRow>; Relationships: [] };
+      term_cards: { Row: TermCardRow; Insert: TermCardRow; Update: Partial<TermCardRow>; Relationships: [] };
+      practice_days: { Row: PracticeDayRow; Insert: PracticeDayRow; Update: Partial<PracticeDayRow>; Relationships: [] };
       material_groups: {
         Row: { material_id: string; group_id: string };
         Insert: { material_id: string; group_id: string };
@@ -292,6 +332,19 @@ export type Database = {
       hit_rate_limit: { Args: { p_key: string; p_window_seconds: number; p_max: number }; Returns: boolean };
       purge_rate_limits: { Args: Record<string, never>; Returns: undefined };
       acknowledge_feedback: { Args: { p_feedback_id: string; p_reply: string }; Returns: undefined };
+      grade_answer: { Args: { p_answer: string; p_points: number; p_note: string }; Returns: undefined };
+      practice_batch: { Args: { p_lessons: string[] | null; p_due: boolean; p_limit: number }; Returns: Json };
+      answer_practice: { Args: { p_question: string; p_response: Json }; Returns: Json };
+      flag_guess: { Args: { p_question: string }; Returns: undefined };
+      rate_term: { Args: { p_term: string; p_knew: boolean }; Returns: undefined };
+      my_mistakes: { Args: Record<string, never>; Returns: Json };
+      lesson_progress: { Args: { p_student: string }; Returns: LessonProgressRow[] };
+      my_quizzes: { Args: { p_student: string }; Returns: StudentQuizRow[] };
+      start_quiz: { Args: { p_quiz: string }; Returns: string };
+      save_answers: { Args: { p_quiz: string; p_answers: Json; p_submit: boolean }; Returns: undefined };
+      my_paper: { Args: { p_quiz: string }; Returns: Json };
+      collect_quiz: { Args: { p_quiz: string }; Returns: undefined };
+      release_quiz: { Args: { p_quiz: string }; Returns: undefined };
       check_in: { Args: { p_code: string }; Returns: string };
     };
     Enums: {
@@ -311,6 +364,8 @@ export type Database = {
       announcement_audience: AnnouncementAudience;
       material_kind: MaterialKind;
       feedback_audience: FeedbackAudience;
+      question_type: QuestionType;
+      quiz_kind: QuizKind;
     };
     CompositeTypes: { [_ in never]: never };
   };

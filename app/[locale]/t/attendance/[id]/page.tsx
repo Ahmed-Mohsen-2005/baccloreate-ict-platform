@@ -13,7 +13,7 @@ export default async function SessionAttendance({ params }: { params: Promise<{ 
   const format = await getFormatter();
   const supabase = await createClient();
 
-  const { data: session } = await supabase.from("class_sessions").select("*").eq("id", id).maybeSingle();
+  const { data: session } = await supabase.from("class_sessions").select("id, group_id, starts_at, lesson_id").eq("id", id).maybeSingle();
   if (!session) notFound();
   const [{ data: group }, { data: students }, { data: marks }] = await Promise.all([
     supabase.from("groups").select("name, venue, timezone").eq("id", session.group_id).single(),

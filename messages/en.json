@@ -200,7 +200,7 @@
   },
   "privacy": {
     "title": "Privacy policy",
-    "updated": "Last updated: 24 December 2026",
+    "updated": "Last updated: 25 December 2026",
     "sections": [
       {
         "h": "Who uses the data",
@@ -208,7 +208,7 @@
       },
       {
         "h": "What we store",
-        "p": "The student's name, grade, group, book edition, online or in-person attendance, gender (so Arabic messages address them correctly), and a mobile number and email if given. For parents: mobile number and email if given. Over time: attendance, marks and progress per lesson. Teachers' feedback about the student is stored too, with when the parent read it and their reply if they send one."
+        "p": "The student's name, grade, group, book edition, online or in-person attendance, gender (so Arabic messages address them correctly), and a mobile number and email if given. For parents: mobile number and email if given. Over time: attendance, marks and progress per lesson. Teachers' feedback about the student is stored too, with when the parent read it and their reply if they send one. Quiz and practice answers and scores are stored so teachers can follow up and mistakes can come back to the student. Parents see scores and how much was practised, not the answers, and students are never ranked or compared."
       },
       {
         "h": "What we never store",

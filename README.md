@@ -30,4 +30,4 @@ npm run check
 
 ## Status
 
-M1 (foundation) in progress: auth (teacher Google, student/parent codes, Google match), RLS, curriculum seed and editor, groups, bulk import with preview, send codes via WhatsApp, self-registration.
+Live: auth (teacher Google, student/parent codes, Google match), RLS, curriculum seed and editor, groups, bulk import with preview, send codes via WhatsApp, self-registration, attendance and class mode, study guides, announcements, feedback to parents. Built, waiting for migration 10: question bank, quizzes and homework, practice, mistakes notebook, term cards, grade book. See `docs/HANDOFF.md`.

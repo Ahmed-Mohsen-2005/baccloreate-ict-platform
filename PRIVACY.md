@@ -23,6 +23,9 @@ Teachers (the platform's partners, each with full admin access), students, paren
 | Attendance | `attendance` | Follow-up with the family; shown to the teachers, the student and their own parents |
 | Teacher feedback (text, three 1–4 ratings) | `feedback` | Follow-up. Each note is teachers-only, for the parent, or for the parent and the student |
 | When a parent read a note, and their optional reply | `feedback_receipts` | So the teacher knows the message arrived |
+| Quiz answers, scores, teacher's marks and notes | `attempts`, `attempt_answers` | Marking and follow-up. The student sees their own paper after release; parents see scores only, never answers |
+| Practice schedule: which questions and terms are due, how often answered wrongly | `practice_cards`, `term_cards` | Bringing mistakes back after 1, 3 and 7 days |
+| Number of practice questions answered per day | `practice_days` | The student's and family's weekly view. No ranking or comparison between students |
 | Audit trail | `audit_log` | Code issuing, student edits/deletions, allow-list changes. Code hashes are stripped |
 
 **Never stored:** national ID, address, full birth date, payment data (the platform has no payments). Unknown Google accounts that match no student or parent are deleted immediately at sign-in.

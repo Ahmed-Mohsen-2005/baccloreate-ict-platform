@@ -1,8 +1,10 @@
 import { getTranslations, setRequestLocale } from "next-intl/server";
+import { Signal } from "@/components/app/signal";
 import { Term } from "@/components/term";
 import { Input, PageTitle, buttonClass } from "@/components/ui";
 import { Link } from "@/i18n/navigation";
 import { getCurriculum } from "@/lib/curriculum";
+import { loadMarks } from "@/lib/follow-up-data";
 import { createClient } from "@/lib/supabase/server";
 
 type Props = { params: Promise<{ locale: string }>; searchParams: Promise<{ q?: string; filter?: string }> };
@@ -15,10 +17,11 @@ export default async function StudentsPage({ params, searchParams }: Props) {
   const tc = await getTranslations("common");
   const supabase = await createClient();
 
-  const [{ data: students }, { data: groups }, curriculum] = await Promise.all([
+  const [{ data: students }, { data: groups }, curriculum, marks] = await Promise.all([
     supabase.from("students").select("*").is("deleted_at", null).order("display_name"),
     supabase.from("groups").select("id, name"),
     getCurriculum(),
+    loadMarks(supabase, new Date()),
   ]);
   const groupName = new Map((groups ?? []).map((g) => [g.id, g.name]));
   const gradeById = new Map(curriculum.map((g) => [g.id, g]));
@@ -71,9 +74,10 @@ export default async function StudentsPage({ params, searchParams }: Props) {
         <ul className="divide-y divide-ruling rounded-[var(--radius-sheet)] border border-ruling bg-surface">
           {shown.map((s) => (
             <li key={s.id}>
-              <Link href={`/t/students/${s.id}`} className="flex flex-col gap-0.5 px-4 py-3 no-underline hover:bg-paper">
-                <span className="font-semibold">{s.display_name}</span>
-                <span className="flex flex-wrap gap-x-3 text-xs text-pencil">
+              <Link href={`/t/students/${s.id}`} className="grid items-center gap-x-5 gap-y-1 px-5 py-4 no-underline hover:bg-accent/8 sm:grid-cols-[minmax(0,1fr)_11rem]">
+                <span className="font-display text-lg font-extrabold sm:row-start-1">{s.display_name}</span>
+                <Signal marks={marks.get(s.id) ?? []} className="w-44 sm:row-span-2 sm:w-full" />
+                <span className="flex flex-wrap gap-x-3 text-sm text-pencil">
                   {s.external_id && <Term>{s.external_id}</Term>}
                   <span>{locale === "ar" ? gradeById.get(s.grade_level_id)?.title_ar : gradeById.get(s.grade_level_id)?.title_en}</span>
                   <span>{s.group_id ? groupName.get(s.group_id) : tc("noGroup")}</span>

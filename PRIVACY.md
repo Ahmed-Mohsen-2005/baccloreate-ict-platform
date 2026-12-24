@@ -20,6 +20,9 @@ Teachers (the platform's partners, each with full admin access), students, paren
 | Access codes | `access_codes.code_hmac` | **HMAC-SHA256 only**; plaintext exists only in the teacher's browser at send time |
 | Join requests | `join_requests` | Self-registration awaiting approval, with the consent timestamp |
 | WhatsApp outbox | `messages` | Which family got which message when. **Never contains codes** |
+| Attendance | `attendance` | Follow-up with the family; shown to the teachers, the student and their own parents |
+| Teacher feedback (text, three 1–4 ratings) | `feedback` | Follow-up. Each note is teachers-only, for the parent, or for the parent and the student |
+| When a parent read a note, and their optional reply | `feedback_receipts` | So the teacher knows the message arrived |
 | Audit trail | `audit_log` | Code issuing, student edits/deletions, allow-list changes. Code hashes are stripped |
 
 **Never stored:** national ID, address, full birth date, payment data (the platform has no payments). Unknown Google accounts that match no student or parent are deleted immediately at sign-in.

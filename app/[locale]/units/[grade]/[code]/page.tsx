@@ -9,7 +9,7 @@ import { UnitObject } from "@/components/unit-object";
 import { buttonClass } from "@/components/ui";
 import { Link } from "@/i18n/navigation";
 import { getViewer, homeFor } from "@/lib/auth/viewer";
-import { getCurriculum, getSiteSettings, localTitle } from "@/lib/curriculum";
+import { getPublicCurriculum, getSiteSettings, localTitle } from "@/lib/curriculum";
 import { domainClass } from "@/lib/db/domain";
 
 type Props = { params: Promise<{ locale: string; grade: string; code: string }> };
@@ -22,7 +22,7 @@ export default async function UnitPage({ params }: Props) {
   const tu = await getTranslations("unitPage");
   const tc = await getTranslations("common");
 
-  const [curriculum, settings, viewer] = await Promise.all([getCurriculum(), getSiteSettings(), getViewer()]);
+  const [{ grades: curriculum }, settings, viewer] = await Promise.all([getPublicCurriculum(), getSiteSettings(), getViewer()]);
   const grade = curriculum.find((g) => g.code === gradeCode);
   const unit = grade?.units.find((u) => u.code === decodeURIComponent(code));
   if (!grade || !unit) notFound();

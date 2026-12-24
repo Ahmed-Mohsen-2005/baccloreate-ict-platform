@@ -157,7 +157,9 @@ Not built from M1/M2 scope of the brief:
 - **AI on/off switches per feature** (the `site_settings.ai_features` column exists, unused).
 - **Playwright**: installed, no config, no tests.
 - **Topics deployment**: migration `20261128000007_topics.sql` must be applied to Supabase before the new topic editor is deployed.
-- **Cron**: no `/api/cron/*` routes or `vercel.json` yet (the keep-alive for the free Supabase project, rate-limit purge and scheduled work all need it; Vercel Hobby allows daily crons only).
+- **Cron**: `vercel.json` calls `/api/cron/keepalive` daily (one-row read so Supabase Free is not paused). It needs `CRON_SECRET` in Vercel and runs only on the production deployment. The rate-limit purge is not scheduled yet.
+- **Follow-up slice (2026-12-24)**: migrations 8 and 9 must be applied. Every role uses `components/app/app-shell.tsx`; the screens in `components/app/` take plain data and are shared by the real routes and `/demo`. Attendance reasons are rules in `lib/follow-up.ts`. The real routes were type-checked and the access rules tested, but the pages were not opened against the live Supabase project.
+- **Public pages** fall back to `content/curriculum-fallback.ts` when the database is unreachable. Update that snapshot when `supabase/seed.sql` changes.
 - **Backups**: weekly encrypted dump via GitHub Actions is planned, not built.
 - M2 has **never been exercised against the live Supabase project**. The owners must run migrations 4–6 and test a real class (create a group with today's schedule, start check-in, check in as a test student, upload a PDF, open it as a student).
 

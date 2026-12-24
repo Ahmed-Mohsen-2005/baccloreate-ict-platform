@@ -3,6 +3,7 @@
 
 .v2, .v2-sheet { --paper: #edf1f8; --surface: #ffffff; --ink: #0f1b2b; --pencil: #4a586b; --ruling: #cfd8e6; }
 .v2 {
+  --radius-control: 14px; --radius-sheet: 22px;
   --amb: var(--accent);
   position: relative; isolation: isolate; min-height: 100dvh; background: var(--paper); color: var(--ink);
   transition: --amb 0.9s ease;
@@ -26,7 +27,7 @@
 }
 .v2-cta {
   display: inline-flex; align-items: center; justify-content: center; gap: 0.5rem; min-height: 3.5rem; padding-inline: 1.75rem;
-  border-radius: 18px; font-weight: 600; font-size: 1.125rem; color: var(--paper); background: var(--accent); text-decoration: none;
+  border-radius: 18px; font-weight: 600; font-size: 1.125rem; text-align: center; color: var(--paper); background: var(--accent); text-decoration: none;
   box-shadow: 0 14px 34px -14px var(--accent); transition: transform 0.18s cubic-bezier(0.2, 0.9, 0.3, 1.3), opacity 0.2s;
 }
 .v2-cta:active, .v2-opt:active { transform: scale(0.97); }
@@ -56,3 +57,34 @@
   .v2-ambient::before, .v2-ambient::after, .v2-ring, .v2-sheet { animation: none; }
   .v2-ring { opacity: 0.6; }
 }
+
+/* Shared controls (components/ui.tsx) take the V2 look inside the app. */
+.v2 .ui-primary { background: var(--accent); color: var(--paper); box-shadow: 0 12px 28px -14px var(--accent); }
+.v2 .ui-sheet { border-color: color-mix(in srgb, var(--ink) 10%, transparent); }
+
+/* Navigation: bar on phones, rail on tablets, sidebar on laptops. */
+.v2-bottom { position: fixed; z-index: 30; inset-inline: 0; bottom: max(0.75rem, env(safe-area-inset-bottom)); margin-inline: auto; display: flex; width: min(30rem, calc(100% - 1.5rem)); padding: 0.375rem; }
+.v2-bottom-link { position: relative; isolation: isolate; display: flex; flex: 1 1 0; min-width: 0; min-height: 3.5rem; flex-direction: column; align-items: center; justify-content: center; gap: 0.125rem; font-size: 0.8125rem; font-weight: 600; text-decoration: none; }
+@media (min-width: 48rem) { .v2-bottom { display: none; } }
+.v2-side { display: none; }
+@media (min-width: 48rem) {
+  .v2-side { position: fixed; z-index: 20; inset-block: 0; inset-inline-start: 0; display: flex; width: 6rem; flex-direction: column; padding: 1rem 0.5rem; background: color-mix(in srgb, var(--surface) 62%, transparent); border-inline-end: 1px solid color-mix(in srgb, var(--ink) 9%, transparent); -webkit-backdrop-filter: blur(20px); backdrop-filter: blur(20px); }
+  .v2-sheet { bottom: auto; top: 50%; translate: 0 -50%; border-radius: 28px; }
+}
+.v2-side-link { position: relative; isolation: isolate; display: flex; min-height: 3.5rem; flex-direction: column; align-items: center; justify-content: center; gap: 0.2rem; padding: 0.3rem; border-radius: 16px; font-size: 0.8125rem; font-weight: 600; line-height: 1.25; text-align: center; text-decoration: none; color: var(--pencil); }
+.v2-side-link:hover, .v2-side-link[aria-current="page"] { color: var(--ink); }
+.v2-side-link[aria-current="page"] svg { color: var(--accent); }
+@media (min-width: 64rem) {
+  .v2-side { width: 17rem; padding: 1.25rem 1rem; }
+  .v2-side-link { min-height: 3rem; flex-direction: row; justify-content: flex-start; gap: 0.85rem; padding-inline: 0.85rem; font-size: 1rem; text-align: start; }
+}
+
+/* The attendance signal draws itself once when it appears. */
+.v2-beat { stroke-dasharray: 1; animation: v2-draw 1.1s cubic-bezier(0.4, 0, 0.2, 1) both; }
+@keyframes v2-draw { from { stroke-dashoffset: 1; } to { stroke-dashoffset: 0; } }
+
+/* Mid-range phones: only the bottom bar blurs; panels are simply opaque. */
+@media (max-width: 47.99rem) {
+  .v2-glass:not(.v2-bottom) { -webkit-backdrop-filter: none; backdrop-filter: none; background: color-mix(in srgb, var(--surface) 92%, transparent); }
+}
+@media (prefers-reduced-motion: reduce) { .v2-beat { animation: none; } }

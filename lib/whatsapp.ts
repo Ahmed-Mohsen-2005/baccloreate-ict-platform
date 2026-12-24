@@ -38,3 +38,17 @@ export function codesMessage(input: {
   ];
   return lines.join("\n");
 }
+
+/** The Arabic feedback message to a parent. Empty parts are left out. The teacher presses send. */
+export function feedbackMessage(input: { studentName: string; strength: string | null; improve: string | null; homeAction: string | null; url: string }): string {
+  const part = (title: string, body: string | null) => (body?.trim() ? [`*${title}:* ${body.trim()}`] : []);
+  return [
+    `أهلاً بحضرتك، دي متابعة ${input.studentName} في البرمجة والذكاء الاصطناعي.`,
+    "",
+    ...part("نقطة قوة", input.strength),
+    ...part("محتاج يتحسّن", input.improve),
+    ...part("المطلوب في البيت", input.homeAction),
+    "",
+    `المتابعة كاملة على المنصة: ${input.url}`,
+  ].join("\n");
+}

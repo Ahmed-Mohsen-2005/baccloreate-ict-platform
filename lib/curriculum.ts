@@ -1,5 +1,6 @@
 import "server-only";
 import { cache } from "react";
+import { FALLBACK_CURRICULUM } from "@/content/curriculum-fallback";
 import type { GradeLevelRow, LessonRow, SiteSettingsRow, TopicRow, UnitRow } from "@/lib/db/types";
 import { createClient } from "@/lib/supabase/server";
 
@@ -32,6 +33,32 @@ export const getCurriculum = cache(async (): Promise<CurriculumGrade[]> => {
       .map((u) => ({ ...u, lessons: lessonsByUnit.get(u.id) ?? [] })),
   }));
 });
+
+/**
+ * For public pages only: if the database cannot be reached, serve the built-in snapshot instead of an
+ * error page. `offline` tells the page to warn that signing in will not work right now.
+ */
+export const getPublicCurriculum = cache(async (): Promise<{ grades: CurriculumGrade[]; offline: boolean }> => {
+  try {
+    return { grades: await getCurriculum(), offline: false };
+  } catch (error) {
+    console.error("[curriculum] database unreachable, serving the snapshot:", error);
+    return { grades: snapshot(), offline: true };
+  }
+});
+
+function snapshot(): CurriculumGrade[] {
+  const stamps = { created_at: "", updated_at: "" };
+  return FALLBACK_CURRICULUM.map((g, gi) => ({
+    ...stamps, id: g.code, code: g.code, number: g.number, title_ar: g.ar, title_en: g.en, editions: g.editions, position: gi + 1,
+    units: g.units.map((u, ui) => ({
+      ...stamps, id: `${g.code}-${u.code}`, grade_level_id: g.code, code: u.code, title_ar: u.ar, title_en: u.en, term: u.term, domain: u.domain, position: ui + 1,
+      lessons: u.lessons.map((l, li) => ({
+        ...stamps, id: `${g.code}-${l.code}`, unit_id: `${g.code}-${u.code}`, code: l.code, title_ar: l.ar, title_en: l.en, page_en: null, page_ar: null, domain: l.domain, position: li + 1,
+      })),
+    })),
+  }));
+}
 
 /** Topics are loaded only on the curriculum editor, keeping public page queries lean. */
 export const getTopics = cache(async (): Promise<TopicRow[]> => {

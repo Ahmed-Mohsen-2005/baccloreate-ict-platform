@@ -96,8 +96,19 @@ describe("class sessions", () => {
   });
 
   it("a parent sees their child's group sessions, an unrelated parent sees none", async () => {
-    await as(db, user(U.parentA), async () => expect(await count(db, "select * from public.class_sessions")).toBe(1));
-    await as(db, user(U.parentX), async () => expect(await count(db, "select * from public.class_sessions")).toBe(0));
+    await as(db, user(U.parentA), async () => expect(await count(db, "select id from public.class_sessions")).toBe(1));
+    await as(db, user(U.parentX), async () => expect(await count(db, "select id from public.class_sessions")).toBe(0));
+  });
+
+  it("nobody signed in can read a check-in code through the API, but the teacher can still set one", async () => {
+    await as(db, user(U.a), async () => {
+      await expect(db.query("select checkin_code from public.class_sessions")).rejects.toThrow(/permission denied/);
+      await expect(db.query("select * from public.class_sessions")).rejects.toThrow(/permission denied/);
+    });
+    await as(db, user(U.teacher), async () => {
+      const r = await db.query("update public.class_sessions set checkin_code = '1111' where id = $1", [SESSION.one]);
+      expect(r.affectedRows).toBe(1);
+    });
   });
 
   it("students cannot create or edit sessions (so they cannot read the check-in code of other groups either)", async () => {

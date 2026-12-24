@@ -6,11 +6,11 @@ import { LocalizedTitle } from "@/components/localized-title";
 import { ParticleField } from "@/components/particle-field";
 import { platformName } from "@/lib/brand";
 import { SiteHeader } from "@/components/site-header";
-import { buttonClass } from "@/components/ui";
+import { Notice, buttonClass } from "@/components/ui";
 import { UnitObject } from "@/components/unit-object";
 import { Link } from "@/i18n/navigation";
 import { getViewer, homeFor } from "@/lib/auth/viewer";
-import { getCurriculum, getSiteSettings, localTitle } from "@/lib/curriculum";
+import { getPublicCurriculum, getSiteSettings, localTitle } from "@/lib/curriculum";
 import { domainClass } from "@/lib/db/domain";
 
 type Props = { params: Promise<{ locale: string }>; searchParams: Promise<{ grade?: string }> };
@@ -27,7 +27,7 @@ export default async function Home({ params, searchParams }: Props) {
   const t = await getTranslations("landing");
   const tPrivacy = await getTranslations("privacy");
 
-  const [curriculum, settings, viewer] = await Promise.all([getCurriculum(), getSiteSettings(), getViewer()]);
+  const [{ grades: curriculum, offline }, settings, viewer] = await Promise.all([getPublicCurriculum(), getSiteSettings(), getViewer()]);
   const grades = [...curriculum].reverse(); // Grade 11 first
   const hero = grades[0];
   const selected = grades.find((g) => g.code === gradeParam) ?? hero;
@@ -50,6 +50,7 @@ export default async function Home({ params, searchParams }: Props) {
     <>
       <SiteHeader brand={brand} signedIn={Boolean(viewer)} theme={viewer?.theme ?? "system"} />
 
+      {offline && <div className="mx-auto max-w-6xl px-4 pt-3"><Notice>{t("offline")}</Notice></div>}
       <div className="stage">
         <ParticleField />
         <section aria-labelledby="hero-title" className="mx-auto grid max-w-6xl items-center gap-10 px-4 pb-14 pt-10 sm:pt-16 lg:grid-cols-[1.1fr_1fr] lg:pb-24">

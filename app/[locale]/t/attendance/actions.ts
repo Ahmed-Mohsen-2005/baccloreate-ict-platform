@@ -61,3 +61,10 @@ export async function stopCheckin(sessionId: string): Promise<{ ok: boolean }> {
   const { error } = await supabase.from("class_sessions").update({ checkin_code: null, checkin_expires_at: null }).eq("id", uuid.parse(sessionId));
   return { ok: !error };
 }
+
+/** Records which lesson the class covered (or clears it). */
+export async function setSessionLesson(sessionId: string, lessonId: string | null): Promise<{ ok: boolean }> {
+  const { supabase } = await guard();
+  const { error } = await supabase.from("class_sessions").update({ lesson_id: uuid.nullable().parse(lessonId) }).eq("id", uuid.parse(sessionId));
+  return { ok: !error };
+}

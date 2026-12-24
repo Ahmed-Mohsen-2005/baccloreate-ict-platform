@@ -22,7 +22,9 @@ Commands below are for PowerShell on Windows. Use Node.js 24.x (`.nvmrc` records
      5. `supabase/migrations/20261127000005_storage_limits.sql` (file type and size limits for uploads)
      6. `supabase/migrations/20261127000006_platform_name.sql` (platform name setting)
      7. `supabase/migrations/20261128000007_topics.sql` (default lesson topics and automatic creation for new lessons)
-     8. `supabase/seed.sql` (the curriculum; run it once only, and only on a fresh project)
+     8. `supabase/migrations/20261224000008_feedback.sql` (teacher feedback, and parents' "read" marks and replies)
+     9. `supabase/migrations/20261224000009_hide_checkin_code.sql` (students can no longer read the live check-in code through the API)
+     10. `supabase/seed.sql` (the curriculum; run it once only, and only on a fresh project)
 
      Upgrading an existing project? Run only the new migration files you haven't run yet, in order. Never re-run `seed.sql`.
    - Each should end with "Success. No rows returned".
@@ -56,6 +58,7 @@ If you ever change it, every existing code stops working and you have to send ne
    - `NEXT_PUBLIC_SUPABASE_URL`, `NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY`, `SUPABASE_SECRET_KEY` from step 1.3
    - `NEXT_PUBLIC_SITE_URL=http://localhost:3000`
    - `CODE_PEPPER` from step 3
+   - `CRON_SECRET`: another random value made with the step 3 command. Without it the daily keep-alive is refused and Supabase Free may pause after a quiet week.
    - `TEACHER_EMAILS=` your Gmail address
 2. Install and start:
 

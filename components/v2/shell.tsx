@@ -1,62 +1,75 @@
 "use client";
 
+import "@/styles/v2.css";
 import { MotionConfig, motion } from "motion/react";
 import { useTranslations } from "next-intl";
-import { BrandMark } from "@/components/brand-mark";
-import { LanguageSwitch } from "@/components/language-switch";
+import { AppShell, type ShellItem } from "@/components/app/app-shell";
 import { Link, usePathname } from "@/i18n/navigation";
 import { resetDemo } from "./progress";
 
-const ICONS = {
-  today: "M4 12h4l3-7 4 14 2-7h3",
-  map: "M6 20c0-5 12-4 12-9S6 9 6 4",
-  lesson: "M8 11V8a4 4 0 0 1 8 0v3M6 11h12v9H6z",
-} as const;
+const ROLES = [
+  { key: "student", href: "/demo" },
+  { key: "teacher", href: "/demo/teacher" },
+  { key: "parent", href: "/demo/parent" },
+] as const;
 
-export function Shell({ children }: { children: React.ReactNode }) {
+/** The prototype uses the same frame as the real app, plus a switch between the three roles. */
+export function Shell({ controls, children }: { controls: React.ReactNode; children: React.ReactNode }) {
   const t = useTranslations("v2");
+  const ta = useTranslations("app");
   const path = usePathname();
-  const inLesson = path.endsWith("/lesson");
-  const tabs = [
-    { key: "today", href: "/demo" },
-    { key: "map", href: "/demo/map" },
-    { key: "lesson", href: "/demo/lesson" },
-  ] as const;
+  const role = path.startsWith("/demo/teacher") ? "teacher" : path.startsWith("/demo/parent") ? "parent" : "student";
+
+  // A lesson takes the whole screen: nothing to tap by accident.
+  if (path.endsWith("/lesson")) {
+    return (
+      <MotionConfig reducedMotion="user" transition={{ type: "spring", stiffness: 320, damping: 32 }}>
+        <div className="v2 domain-cipher">
+          <div className="v2-ambient" aria-hidden />
+          <main id="main">{children}</main>
+        </div>
+      </MotionConfig>
+    );
+  }
+
+  const items: Record<typeof role, ShellItem[]> = {
+    student: [
+      { href: "/demo", label: t("nav.today"), icon: "home" },
+      { href: "/demo/map", label: t("nav.map"), icon: "map" },
+      { href: "/demo/lesson", label: t("nav.lesson"), icon: "lesson" },
+    ],
+    teacher: [
+      { href: "/demo/teacher", label: ta("nav.home"), icon: "home" },
+      { href: "/demo/teacher/student", label: ta("nav.feedback"), icon: "feedback" },
+    ],
+    parent: [{ href: "/demo/parent", label: ta("nav.home"), icon: "home" }],
+  };
 
   return (
-    <MotionConfig reducedMotion="user" transition={{ type: "spring", stiffness: 320, damping: 32 }}>
-      <div className="v2 domain-cipher">
-        <div className="v2-ambient" aria-hidden />
-        {!inLesson && (
-          <header className="mx-auto flex max-w-5xl items-center gap-3 px-5 pt-4 text-xs">
-            <BrandMark className="size-6" />
-            <span className="text-pencil">{t("preview")}</span>
-            <span className="ms-auto flex items-center gap-4">
-              <button type="button" onClick={resetDemo} className="min-h-11 underline underline-offset-4">
-                {t("reset")}
-              </button>
-              <LanguageSwitch />
-            </span>
-          </header>
-        )}
-        <main id="main">{children}</main>
-        {!inLesson && (
-          <nav aria-label={t("nav.label")} className="v2-glass fixed inset-x-0 bottom-4 z-30 mx-auto flex w-[min(22rem,calc(100%-2rem))] p-1.5">
-            {tabs.map((tab) => {
-              const active = path === tab.href;
-              return (
-                <Link key={tab.key} href={tab.href} aria-current={active ? "page" : undefined} className="relative flex min-h-14 flex-1 flex-col items-center justify-center gap-0.5 text-xs font-semibold no-underline">
-                  {active && <motion.span layoutId="tab" className="absolute inset-0 rounded-[18px] bg-accent/20" />}
-                  <svg viewBox="0 0 24 24" className={`relative size-6 ${active ? "text-accent" : "text-pencil"}`} fill="none" stroke="currentColor" strokeWidth={2} strokeLinecap="round" strokeLinejoin="round" aria-hidden>
-                    <path d={ICONS[tab.key]} />
-                  </svg>
-                  <span className="relative">{t(`nav.${tab.key}`)}</span>
-                </Link>
-              );
-            })}
-          </nav>
-        )}
-      </div>
-    </MotionConfig>
+    <AppShell
+      brand={t("preview")}
+      items={items[role]}
+      controls={
+        <>
+          {controls}
+          {role === "student" && <button type="button" onClick={resetDemo} className="min-h-11 font-semibold underline underline-offset-4">{t("reset")}</button>}
+        </>
+      }
+      banner={
+        <nav aria-label={ta("demoRoles.label")} className="mx-auto flex max-w-6xl flex-wrap items-center gap-x-4 gap-y-1 px-5 pt-4 md:px-8">
+          <span className="text-sm text-pencil">{ta("demoRoles.label")}</span>
+          <span className="flex rounded-2xl bg-ink/6 p-1">
+            {ROLES.map((r) => (
+              <Link key={r.key} href={r.href} aria-current={role === r.key ? "page" : undefined} className="relative isolate inline-flex min-h-11 items-center rounded-xl px-4 text-sm font-semibold no-underline aria-[current=page]:text-paper">
+                {role === r.key && <motion.span layoutId="role" className="absolute inset-0 -z-10 rounded-xl bg-accent" />}
+                {ta(`demoRoles.${r.key}`)}
+              </Link>
+            ))}
+          </span>
+        </nav>
+      }
+    >
+      {children}
+    </AppShell>
   );
 }

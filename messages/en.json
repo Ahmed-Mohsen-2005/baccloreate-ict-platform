@@ -71,7 +71,8 @@
     "aboutTitle": "About the teacher",
     "years": "{count, plural, one {# year of experience} other {# years of experience}}",
     "ctaLogin": "Sign in with your code",
-    "ctaJoin": "Request to join"
+    "ctaJoin": "Request to join",
+    "offline": "You can browse the curriculum, but signing in and joining are paused for now. Try again shortly."
   },
   "showcase": {
     "title": "Everything a class needs, in one place",
@@ -218,7 +219,7 @@
   },
   "privacy": {
     "title": "Privacy policy",
-    "updated": "Last updated: 26 November 2026",
+    "updated": "Last updated: 24 December 2026",
     "sections": [
       {
         "h": "Who uses the data",
@@ -226,7 +227,7 @@
       },
       {
         "h": "What we store",
-        "p": "The student's name, grade, group, book edition, online or in-person attendance, gender (so Arabic messages address them correctly), and a mobile number and email if given. For parents: mobile number and email if given. Over time: attendance, marks and progress per lesson."
+        "p": "The student's name, grade, group, book edition, online or in-person attendance, gender (so Arabic messages address them correctly), and a mobile number and email if given. For parents: mobile number and email if given. Over time: attendance, marks and progress per lesson. Teachers' feedback about the student is stored too, with when the parent read it and their reply if they send one."
       },
       {
         "h": "What we never store",
@@ -518,7 +519,11 @@
       "newCode": "New code",
       "startCheckin": "Start check-in",
       "stopCheckin": "Stop check-in",
-      "emptyGroup": "This group has no students yet."
+      "emptyGroup": "This group has no students yet.",
+      "lesson": "Lesson covered",
+      "lessonNone": "Not set yet",
+      "lessonHint": "Students will see it as the latest lesson on their home page and map.",
+      "lessonSaved": "Saved."
     },
     "joinRequests": {
       "title": "Join requests",
@@ -632,7 +637,8 @@
       "upcoming": "Coming up",
       "open": "Open the lesson",
       "soon": "This lesson isn't in the prototype. Try 2-1.",
-      "close": "Close"
+      "close": "Close",
+      "start": "Every lesson is a stop. Open any one."
     },
     "lesson": {
       "exit": "Leave the lesson",
@@ -686,6 +692,159 @@
       "key": "You earned the lesson key",
       "map": "See your place on the map",
       "today": "Back to today"
+    }
+  },
+  "app": {
+    "error": {
+      "title": "This page can't load its data",
+      "body": "The database is probably unavailable right now. Your data is safe. Wait a minute and try again.",
+      "retry": "Try again",
+      "code": "Error reference: {code}"
+    },
+    "nav": {
+      "label": "Main navigation",
+      "more": "More",
+      "account": "Account and appearance",
+      "home": "Home",
+      "map": "Map",
+      "checkin": "Check in",
+      "feedback": "Follow-up",
+      "close": "Close"
+    },
+    "demoRoles": {
+      "label": "See the platform as",
+      "student": "Student",
+      "teacher": "Teacher",
+      "parent": "Parent"
+    }
+  },
+  "follow": {
+    "signal": {
+      "label": "Last {total} classes: {present} present, {late} late, {absent} absent",
+      "empty": "No classes recorded yet",
+      "present": "Present",
+      "late": "Late",
+      "absent": "Absent"
+    },
+    "reason": {
+      "absentStreak": "Missed the last {count} classes",
+      "lowAttendance": "Only {percent}% attendance recently",
+      "noFeedback": "{days, plural, one {Last feedback # day ago} other {Last feedback # days ago}}",
+      "neverFeedback": "No feedback sent to the parent yet"
+    },
+    "rating": {
+      "1": "Needs work",
+      "2": "Getting there",
+      "3": "Good",
+      "4": "Excellent",
+      "understanding": "Understanding",
+      "participation": "Participation",
+      "homework": "Homework"
+    },
+    "part": {
+      "strength": "Strength",
+      "improve": "To improve",
+      "home_action": "What to do at home"
+    },
+    "audience": {
+      "private": "Teachers only",
+      "parent": "For the parent",
+      "family": "For the parent and the student"
+    },
+    "compose": {
+      "title": "Write feedback",
+      "intro": "Fill in only what you need. One clear sentence beats a paragraph.",
+      "pick": "Quick phrases",
+      "audience": "Who can see it?",
+      "save": "Save feedback",
+      "saving": "Saving…",
+      "saved": "Saved. The parent will see it when they open the platform, and you can send it on WhatsApp below.",
+      "savedPrivate": "Saved as a teachers-only note.",
+      "emptyError": "Write at least one sentence.",
+      "failed": "The feedback wasn't saved. Your text is still here, so try again.",
+      "demo": "This is a prototype, so nothing is saved.",
+      "quick": {
+        "strength": [
+          "Excellent participation in class",
+          "Quick grasp of the new idea",
+          "Always on time"
+        ],
+        "improve": [
+          "Hand in homework on time",
+          "Review the English terms",
+          "Stay focused during the explanation"
+        ],
+        "home_action": [
+          "Review the lesson summary for 10 minutes a day",
+          "Check homework is handed in before class",
+          "Sleep early the night before class"
+        ]
+      }
+    },
+    "history": {
+      "title": "Follow-up history",
+      "empty": "No feedback yet. Write the first one.",
+      "whatsapp": "Send on WhatsApp",
+      "seen": "Read by the parent on {date}",
+      "unseen": "Not read yet",
+      "reply": "Parent's reply"
+    },
+    "teacher": {
+      "title": "Who needs you today?",
+      "attention": "{count, plural, one {1 student needs follow-up} other {# students need follow-up}}",
+      "calm": "Every student is doing fine. Nobody needs follow-up right now.",
+      "sessions": "Today's classes",
+      "noSessions": "No classes today.",
+      "attendance": "{present} of {total} here",
+      "take": "Take attendance",
+      "groups": "Group pulse",
+      "groupsNote": "Attendance over the last 60 days",
+      "noData": "No classes yet",
+      "replies": "Parents' replies",
+      "noReplies": "No replies yet.",
+      "todo": "To finish",
+      "showAll": "All students"
+    },
+    "profile": {
+      "attendance": "Attendance",
+      "rate": "{percent}% of recent classes",
+      "details": "Student details and codes",
+      "call": "Message the parent",
+      "steady": "Doing fine"
+    },
+    "parent": {
+      "hello": "Welcome",
+      "attended": "Attended {present} of the last {total} classes",
+      "latest": "Latest feedback",
+      "on": "On {date}",
+      "none": "No feedback yet. It will appear here as soon as the teacher writes it.",
+      "read": "I've read it",
+      "readDone": "Thank you. The teacher knows you've read it.",
+      "reply": "Reply to the teacher? (optional)",
+      "yourReply": "Your reply",
+      "older": "Earlier feedback",
+      "next": "Next class",
+      "contact": "Message the teacher on WhatsApp",
+      "failed": "Your reply wasn't sent. Try again.",
+      "teacherVoice": "From the teacher"
+    },
+    "student": {
+      "title": "Feedback for you",
+      "next": "Next class",
+      "noClass": "Your group has no schedule yet.",
+      "signal": "Your attendance signal",
+      "openMap": "Open the curriculum map",
+      "lastLesson": "Latest lesson taught",
+      "openLesson": "Open the lesson"
+    },
+    "page": {
+      "title": "Parent follow-up",
+      "intro": "Every note you two have written, who read it and who replied.",
+      "filterAll": "All",
+      "filterUnread": "Not read yet",
+      "filterReplied": "With a reply",
+      "empty": "Nothing here. Open any student's page and write the first note.",
+      "choose": "Choose a student"
     }
   }
 }

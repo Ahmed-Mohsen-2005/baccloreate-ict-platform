@@ -1,20 +1,26 @@
 import { getTranslations, setRequestLocale } from "next-intl/server";
-import { platformName } from "@/lib/brand";
-import { SiteHeader } from "@/components/site-header";
+import { AppShell } from "@/components/app/app-shell";
+import { AccountControls } from "@/components/app/controls";
 import { requireRole } from "@/lib/auth/viewer";
+import { platformName } from "@/lib/brand";
 import { getSiteSettings } from "@/lib/curriculum";
 
 export default async function StudentLayout({ children, params }: { children: React.ReactNode; params: Promise<{ locale: string }> }) {
   const { locale } = await params;
   setRequestLocale(locale);
   const viewer = await requireRole("student", locale);
-  const [settings, t] = await Promise.all([getSiteSettings(), getTranslations("landing")]);
+  const [settings, t, ta] = await Promise.all([getSiteSettings(), getTranslations("landing"), getTranslations("app.nav")]);
   return (
-    <>
-      <SiteHeader brand={platformName(settings, locale, t("title"))} signedIn theme={viewer.theme} />
-      <main id="main" className="mx-auto max-w-3xl px-4 py-6 pb-16">
-        {children}
-      </main>
-    </>
+    <AppShell
+      brand={platformName(settings, locale, t("title"))}
+      items={[
+        { href: "/s", label: ta("home"), icon: "home" },
+        { href: "/s/map", label: ta("map"), icon: "map" },
+        { href: "/s/checkin", label: ta("checkin"), icon: "checkin" },
+      ]}
+      controls={<AccountControls theme={viewer.theme} />}
+    >
+      {children}
+    </AppShell>
   );
 }

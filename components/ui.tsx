@@ -9,7 +9,7 @@ const buttonBase =
   "transition-colors disabled:cursor-not-allowed disabled:opacity-60";
 
 const buttonVariants: Record<ButtonVariant, string> = {
-  primary: "bg-ink text-paper hover:opacity-90",
+  primary: "ui-primary bg-ink text-paper hover:opacity-90",
   secondary: "border border-ink bg-surface text-ink hover:bg-paper",
   quiet: "text-ink underline underline-offset-4 decoration-ruling hover:decoration-ink px-2",
   danger: "border border-margin text-margin bg-surface hover:bg-paper",
@@ -75,7 +75,7 @@ export function Field({
 
 /** A ruled sheet: the one surface container. Depth comes from the paper/surface step, not shadows. */
 export function Sheet({ className = "", ...props }: ComponentProps<"section">) {
-  return <section className={`rounded-[var(--radius-sheet)] border border-ruling bg-surface p-4 sm:p-6 ${className}`} {...props} />;
+  return <section className={`ui-sheet rounded-[var(--radius-sheet)] border border-ruling bg-surface p-4 sm:p-6 ${className}`} {...props} />;
 }
 
 export function Notice({ tone = "info", children }: { tone?: "info" | "error" | "success"; children: ReactNode }) {

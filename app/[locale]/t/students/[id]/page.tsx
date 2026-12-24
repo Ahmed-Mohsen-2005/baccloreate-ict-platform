@@ -1,15 +1,21 @@
 import { notFound } from "next/navigation";
 import { getFormatter, getTranslations, setRequestLocale } from "next-intl/server";
 import { Term } from "@/components/term";
-import { PageTitle, Sheet, buttonClass } from "@/components/ui";
+import { StudentProfile as ProfileView } from "@/components/app/student-profile";
+import { Sheet, buttonClass } from "@/components/ui";
 import { Link } from "@/i18n/navigation";
+import { serverEnv } from "@/lib/env";
+import { attentionReasons } from "@/lib/follow-up";
+import { loadFeedback, loadMarks, toFeedbackItem } from "@/lib/follow-up-data";
 import { createClient } from "@/lib/supabase/server";
+import { saveFeedback } from "../../feedback/actions";
 import { StudentForm } from "./student-form";
 
 export default async function StudentProfile({ params }: { params: Promise<{ locale: string; id: string }> }) {
   const { locale, id } = await params;
   setRequestLocale(locale);
   const t = await getTranslations("teacher.students");
+  const tf = await getTranslations("follow.profile");
   const format = await getFormatter();
   const supabase = await createClient();
 
@@ -18,7 +24,7 @@ export default async function StudentProfile({ params }: { params: Promise<{ loc
 
   const [{ data: groups }, { data: grade }, { data: links }, { data: consents }, { data: code }] = await Promise.all([
     supabase.from("groups").select("id, name").eq("grade_level_id", student.grade_level_id).is("archived_at", null).order("name"),
-    supabase.from("grade_levels").select("editions").eq("id", student.grade_level_id).single(),
+    supabase.from("grade_levels").select("editions, title_ar, title_en").eq("id", student.grade_level_id).single(),
     supabase.from("guardianships").select("parent_id").eq("student_id", id),
     supabase.from("consents").select("*").eq("student_id", id).order("given_at"),
     supabase.from("access_codes").select("issued_at").eq("subject_type", "student").eq("subject_id", id).is("revoked_at", null).maybeSingle(),
@@ -28,10 +34,31 @@ export default async function StudentProfile({ params }: { params: Promise<{ loc
     .select("id, phone_e164, email")
     .in("id", (links ?? []).map((l) => l.parent_id));
 
+  const now = new Date();
+  const [allMarks, notes] = await Promise.all([loadMarks(supabase, now, id), loadFeedback(supabase, [id])]);
+  const marks = allMarks.get(id) ?? [];
+  const lastSent = notes.find((n) => n.row.audience !== "private");
+  const phones = (parents ?? []).map((p) => p.phone_e164);
+  const share = { studentName: student.display_name.split(" ")[0] ?? student.display_name, phones, url: `${serverEnv().NEXT_PUBLIC_SITE_URL}/p` };
+  const gradeTitle = (locale === "ar" ? grade?.title_ar : grade?.title_en) ?? "";
+  const groupTitle = (groups ?? []).find((g) => g.id === student.group_id)?.name;
+
   return (
-    <>
-      <PageTitle>{student.display_name}</PageTitle>
-      <div className="grid gap-6 lg:grid-cols-[2fr_1fr]">
+    <ProfileView
+      save={saveFeedback}
+      data={{
+        id,
+        name: student.display_name,
+        subtitle: [gradeTitle, groupTitle].filter(Boolean).join(locale === "ar" ? "، " : ", "),
+        marks,
+        reasons: attentionReasons({ marks, lastFeedbackAt: lastSent ? new Date(lastSent.row.created_at) : null, now }),
+        parentLinks: phones.map((p) => `https://wa.me/${p.replace(/\D/g, "")}`),
+        feedback: notes.map((n) => toFeedbackItem(n, share)),
+      }}
+    >
+      <details>
+      <summary className="min-h-11 cursor-pointer py-2 text-xl font-extrabold">{tf("details")}</summary>
+      <div className="mt-4 grid gap-6 lg:grid-cols-[2fr_1fr]">
         <Sheet>
           <h2 className="mb-4 text-lg font-extrabold">{t("profile")}</h2>
           <StudentForm student={student} groups={groups ?? []} editions={grade?.editions ?? ["en"]} />
@@ -77,6 +104,7 @@ export default async function StudentProfile({ params }: { params: Promise<{ loc
           </Sheet>
         </div>
       </div>
-    </>
+      </details>
+    </ProfileView>
   );
 }

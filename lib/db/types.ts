@@ -223,6 +223,21 @@ export type MaterialRow = Stamps & {
   created_by: string | null;
 };
 
+export type FeedbackAudience = "private" | "parent" | "family";
+export type FeedbackRow = Stamps & {
+  id: string;
+  student_id: string;
+  audience: FeedbackAudience;
+  strength: string | null;
+  improve: string | null;
+  home_action: string | null;
+  understanding: number | null;
+  participation: number | null;
+  homework: number | null;
+  created_by: string | null;
+};
+export type FeedbackReceiptRow = Stamps & { id: string; feedback_id: string; parent_id: string; reply: string | null; seen_at: string };
+
 export type Database = {
   public: {
     Tables: {
@@ -255,6 +270,11 @@ export type Database = {
       attendance: Table<AttendanceRow, "id" | "marked_by" | "marked_at">;
       announcements: Table<AnnouncementRow, "id" | "group_id" | "grade_level_id" | "publish_at" | "created_by">;
       materials: Table<MaterialRow, "id" | "storage_key" | "url" | "body" | "lesson_id" | "edition" | "release_at" | "watermark" | "created_by">;
+      feedback: Table<
+        FeedbackRow,
+        "id" | "audience" | "strength" | "improve" | "home_action" | "understanding" | "participation" | "homework" | "created_by"
+      >;
+      feedback_receipts: Table<FeedbackReceiptRow, "id" | "reply" | "seen_at">;
       material_groups: {
         Row: { material_id: string; group_id: string };
         Insert: { material_id: string; group_id: string };
@@ -271,6 +291,7 @@ export type Database = {
       reorder: { Args: { p_table: string; p_ids: string[] }; Returns: undefined };
       hit_rate_limit: { Args: { p_key: string; p_window_seconds: number; p_max: number }; Returns: boolean };
       purge_rate_limits: { Args: Record<string, never>; Returns: undefined };
+      acknowledge_feedback: { Args: { p_feedback_id: string; p_reply: string }; Returns: undefined };
       check_in: { Args: { p_code: string }; Returns: string };
     };
     Enums: {
@@ -289,6 +310,7 @@ export type Database = {
       attendance_method: AttendanceMethod;
       announcement_audience: AnnouncementAudience;
       material_kind: MaterialKind;
+      feedback_audience: FeedbackAudience;
     };
     CompositeTypes: { [_ in never]: never };
   };

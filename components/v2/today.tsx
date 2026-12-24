@@ -97,7 +97,7 @@ export function Today({ lesson }: { lesson: DemoLesson }) {
   };
 
   return (
-    <div className="mx-auto max-w-2xl px-5 pb-36 pt-6">
+    <div className="mx-auto max-w-2xl">
       <h1 className="text-3xl font-extrabold sm:text-4xl">{t("greeting", { name: t("name") })}</h1>
       <p className="mt-1 text-lg text-pencil" aria-live="polite">{t("left", { count: left })}</p>
       <div className="mt-5 flex h-14 items-end gap-2" role="img" aria-label={t("week")}>

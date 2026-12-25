@@ -1,6 +1,7 @@
 import { describe, expect, it } from "vitest";
 import { CODE_ALPHABET, CODE_LENGTH, formatCode, generateCode, hmacCode, normaliseCode } from "@/lib/codes";
 import { lastFourDigits, normalisePhone } from "@/lib/phone";
+import { publicSiteUrl } from "@/lib/site-address";
 import { buildWaLink, codesMessage } from "@/lib/whatsapp";
 
 const PEPPER = "test-pepper-test-pepper-test-pepper-0123";
@@ -95,11 +96,28 @@ describe("WhatsApp messages", () => {
       parentCode: "PQR456",
       loginUrl: "https://example.vercel.app/login",
     });
-    expect(text).toContain("ولي أمر سارة وعمر");
-    expect(text).toContain("كود الطالبة سارة: ABC 234");
-    expect(text).toContain("كود الطالب عمر: XYZ 789");
-    expect(text).toContain("كود حضرتك كولي أمر: PQR 456");
-    expect(text).toContain("https://example.vercel.app/login");
-    expect(text).toContain("دي أكواد الدخول على منصة تجربة.");
+    const plain = text.replace(/[\u2068\u2069]/g, "");
+    expect(plain).toContain("ولي أمر سارة وعمر");
+    expect(plain).toContain("سارة: ABC 234");
+    expect(plain).toContain("عمر: XYZ 789");
+    expect(plain).toContain("*كود ولي الأمر:* PQR 456");
+    expect(plain).toContain("https://example.vercel.app/login");
+    expect(plain).toContain("إلى منصة تجربة.");
+    expect(plain).not.toContain("منصة منصة");
+  });
+
+  it("speaks about one child with the right gender, and keeps codes in order inside Arabic", () => {
+    const text = codesMessage({ platformName: "", children: [{ name: "Sara Ali", gender: "f", code: "23ABCD" }], parentCode: "PQR456", loginUrl: "https://example.vercel.app/login?as=parent" });
+    expect(text).toContain("ولي أمر الطالبة \u2068Sara Ali\u2069");
+    expect(text).toContain("بنتكم");
+    expect(text).toContain("\u206823A BCD\u2069");
+    expect(normaliseCode("*\u206823A BCD\u2069*")).toBe("23ABCD"); // pasted straight from WhatsApp
+  });
+});
+
+describe("links that leave the app", () => {
+  it("use the public address, without a doubled slash", () => {
+    expect(publicSiteUrl("site.vercel.app", "https://site-git-branch.vercel.app/")).toBe("https://site.vercel.app");
+    expect(publicSiteUrl(undefined, "http://localhost:3000/")).toBe("http://localhost:3000");
   });
 });

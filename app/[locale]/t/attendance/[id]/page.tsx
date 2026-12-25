@@ -2,7 +2,7 @@ import { notFound } from "next/navigation";
 import { setRequestLocale } from "next-intl/server";
 import { z } from "zod";
 import { ClassMode } from "@/components/app/class/class-mode";
-import { serverEnv } from "@/lib/env";
+import { siteUrl } from "@/lib/site-url";
 import { getCurriculum, localTitle } from "@/lib/curriculum";
 import { ltrCode } from "@/lib/digits";
 import { createClient } from "@/lib/supabase/server";
@@ -52,7 +52,7 @@ export default async function ClassPage({ params }: { params: Promise<{ locale: 
         endsAt: session.ends_at,
         timeZone: group.timezone,
         meetUrl: group.venue === "online" ? group.meet_url : null,
-        checkinUrl: `${serverEnv().NEXT_PUBLIC_SITE_URL}${locale === "en" ? "/en" : ""}/s/checkin`,
+        checkinUrl: `${siteUrl()}${locale === "en" ? "/en" : ""}/s/checkin`,
         lessonId: session.lesson_id,
         units: (curriculum.find((g) => g.id === group.grade_level_id)?.units ?? []).map((u) => ({
           id: u.id,

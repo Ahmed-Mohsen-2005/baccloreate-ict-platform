@@ -5,7 +5,7 @@ import { redirect as nextRedirect } from "next/navigation";
 import { getLocale } from "next-intl/server";
 import { redirect } from "@/i18n/navigation";
 import { signInWithCode, type CodeLoginError } from "@/lib/auth/code-login";
-import { serverEnv } from "@/lib/env";
+import { visitorOrigin } from "@/lib/site-url";
 import { createClient } from "@/lib/supabase/server";
 
 export type LoginState = { error?: CodeLoginError };
@@ -35,7 +35,7 @@ export async function startGoogleSignIn(formData: FormData) {
   const { data, error } = await supabase.auth.signInWithOAuth({
     provider: "google",
     options: {
-      redirectTo: `${serverEnv().NEXT_PUBLIC_SITE_URL}/auth/callback?locale=${locale}&as=${intent}`,
+      redirectTo: `${await visitorOrigin()}/auth/callback?locale=${locale}&as=${intent}`,
       queryParams: { prompt: "select_account" },
     },
   });

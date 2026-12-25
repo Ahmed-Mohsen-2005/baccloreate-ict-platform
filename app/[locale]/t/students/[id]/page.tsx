@@ -4,7 +4,7 @@ import { Term } from "@/components/term";
 import { StudentProfile as ProfileView } from "@/components/app/student-profile";
 import { Sheet, buttonClass } from "@/components/ui";
 import { Link } from "@/i18n/navigation";
-import { serverEnv } from "@/lib/env";
+import { siteUrl } from "@/lib/site-url";
 import { attentionReasons } from "@/lib/follow-up";
 import { loadFeedback, loadMarks, toFeedbackItem } from "@/lib/follow-up-data";
 import { ChildPractice } from "@/components/practice/child-practice";
@@ -51,7 +51,7 @@ export default async function StudentProfile({ params }: { params: Promise<{ loc
   const marks = allMarks.get(id) ?? [];
   const lastSent = notes.find((n) => n.row.audience !== "private");
   const phones = (parents ?? []).map((p) => p.phone_e164);
-  const share = { studentName: student.display_name.split(" ")[0] ?? student.display_name, phones, url: `${serverEnv().NEXT_PUBLIC_SITE_URL}/p` };
+  const share = { studentName: student.display_name.split(" ")[0] ?? student.display_name, phones, url: `${siteUrl()}/p` };
   const gradeTitle = (locale === "ar" ? grade?.title_ar : grade?.title_en) ?? "";
   const groupTitle = (groups ?? []).find((g) => g.id === student.group_id)?.name;
 

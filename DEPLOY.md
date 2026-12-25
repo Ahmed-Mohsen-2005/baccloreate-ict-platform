@@ -86,7 +86,7 @@ Any number of teachers can run the platform; each has full access to everything.
 1. Push the repo to a **private** GitHub repository (the `.gitignore` keeps your textbooks and `.env.local` out).
 2. <https://vercel.com> → **Add New → Project** → import the repo. Framework: Next.js (auto-detected).
 3. **Environment Variables**: add the same values as `.env.local`, but set `NEXT_PUBLIC_SITE_URL` to `https://<your-site>.vercel.app`.
-4. **Deploy**. Then add `https://<your-site>.vercel.app/auth/callback` to the Supabase redirect URLs (step 2.5) and set the Supabase **Site URL** to the Vercel address.
+4. **Deploy**. Then add `https://<your-site>.vercel.app/**` to the Supabase redirect URLs (use the public address, not a `-git-` preview address: previews ask visitors for a Vercel account) (step 2.5) and set the Supabase **Site URL** to the Vercel address.
 
 Note: Vercel's free Hobby plan is officially for non-commercial use (see docs/M0-PLAN.md §1b). Moving to Pro later is a settings change.
 

@@ -1,8 +1,6 @@
 import { notFound } from "next/navigation";
 import { getTranslations, setRequestLocale } from "next-intl/server";
-import { LessonCode } from "@/components/lesson-code";
-import { LocalizedTitle } from "@/components/localized-title";
-import { UnitObject } from "@/components/unit-object";
+import { LessonHeader } from "@/components/lesson-header";
 import { Link } from "@/i18n/navigation";
 import { requireRole } from "@/lib/auth/viewer";
 import { getCurriculum, localTitle } from "@/lib/curriculum";
@@ -45,18 +43,7 @@ export default async function LessonPage({ params }: { params: Promise<{ locale:
       <Link href="/s" className="inline-block py-2 text-sm text-pencil underline underline-offset-4">
         {t("back")}
       </Link>
-      <header className="tile object-panel mt-2 flex items-center gap-5 rounded-[var(--radius-sheet)] p-5">
-        <div className="w-24 shrink-0 sm:w-32">
-          <UnitObject domain={domain} />
-        </div>
-        <div className="min-w-0">
-          <LessonCode code={lesson.code} size="xl" mastery={mine ? mine.known / mine.total : 0} />
-          <h1 className="mt-1 text-2xl font-extrabold">
-            <LocalizedTitle {...localTitle(lesson, titleLocale)} />
-          </h1>
-          {page ? <p className="text-sm text-pencil">{tc("page", { page })}</p> : null}
-        </div>
-      </header>
+      <LessonHeader domain={domain} code={lesson.code} title={localTitle(lesson, titleLocale)} mastery={mine ? mine.known / mine.total : 0} page={page ? tc("page", { page }) : null} />
 
       {(mine || terms) ? (
         <section aria-labelledby="practice-title" className="mt-8">

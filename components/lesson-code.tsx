@@ -21,6 +21,7 @@ export function LessonCode({
   return (
     <span
       className={`lesson-code ${sizeClass} leading-none`}
+      data-code={code}
       style={{ "--fill": `${pct}%` } as CSSProperties}
       aria-label={label ? `${code}: ${label}` : code}
     >

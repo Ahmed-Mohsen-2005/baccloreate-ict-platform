@@ -7,6 +7,7 @@ import { requireRole } from "@/lib/auth/viewer";
 import { platformName } from "@/lib/brand";
 import { generateCode, hmacCode } from "@/lib/codes";
 import { serverEnv } from "@/lib/env";
+import { siteUrl } from "@/lib/site-url";
 import { createClient } from "@/lib/supabase/server";
 import { buildWaLink, codesMessage } from "@/lib/whatsapp";
 
@@ -69,8 +70,8 @@ export async function prepareFamilyCodes(parentId: string): Promise<PrepareResul
   const parentCode = await issue(supabase, "parent", parent.id);
   if (!parentCode) return { ok: false };
 
-  const loginUrl = `${serverEnv().NEXT_PUBLIC_SITE_URL}${locale === "en" ? "/en" : ""}/login`;
-  // The message is Arabic, so it uses the Arabic platform name (then English, then the old title).
+  // The message is Arabic whatever language the teacher works in, so are the page it opens and the platform name (then English, then the old title).
+  const loginUrl = `${siteUrl()}/login?as=parent`;
   const text = codesMessage({ platformName: platformName(settings, "ar", ""), children, parentCode, loginUrl });
 
   await supabase.from("messages").insert({

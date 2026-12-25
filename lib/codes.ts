@@ -11,9 +11,9 @@ export function generateCode(): string {
   return code;
 }
 
-/** Accepts what people type ("abc 123", "ABC-123", Arabic digits); returns null when it can't be a code. */
+/** Accepts what people type ("abc 123", "ABC-123", Arabic digits) or copy from WhatsApp with its invisible marks; returns null when it can't be a code. */
 export function normaliseCode(input: string): string | null {
-  const cleaned = toWesternDigits(input).toUpperCase().replace(/[\s\-_.]/g, "");
+  const cleaned = toWesternDigits(input).toUpperCase().replace(/[\s\-_.*\u200e\u200f\u2066-\u2069]/g, "");
   if (cleaned.length !== CODE_LENGTH) return null;
   for (const ch of cleaned) if (!CODE_ALPHABET.includes(ch)) return null;
   return cleaned;

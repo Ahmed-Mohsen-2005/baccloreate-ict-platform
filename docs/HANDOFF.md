@@ -168,6 +168,7 @@ Not built from M1/M2 scope of the brief:
 Operational notes learned the hard way:
 - Vercel failed the first build on a TypeScript narrowing error that passed locally; always run `next build` before pushing.
 - Supabase falls back to the Site URL (`/?code=…`) when the callback URL isn't in **Authentication → URL Configuration → Redirect URLs**; the proxy now handles that, but the setting should still be correct.
+- Teachers on the landing page: names, bios and photo names come from `site_settings` (`supabase/content/teachers.sql` fills them; Settings edits names and bios). Photos live in `public/teachers/`.
 - `TEACHER_EMAILS` changes need a Vercel **Redeploy** to take effect. Put both partners' Gmail addresses in it so neither can lock the other out.
 - Supabase Free pauses after ~7 idle days and has no backups; both are addressed in M7.
 

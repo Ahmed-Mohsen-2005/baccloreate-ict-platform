@@ -63,46 +63,138 @@
     "startTitle": "Have a code? Go straight in",
     "startBody": "Your code arrives on WhatsApp. If you haven't joined yet, send a request and a teacher will review it.",
     "ctaLogin": "Sign in with your code",
-    "soon": {
-      "label": "Coming soon:",
-      "list": "interactive lessons for the whole curriculum, and a weekly WhatsApp report for parents."
+    "photoOf": "Photo of {name}",
+    "everyday": {
+      "title": "Things you do every day",
+      "lead": "Behind each one is a unit of the curriculum. Open one and see.",
+      "unit": "Unit {code}:",
+      "items": {
+        "society": {
+          "do": "You share a post",
+          "behind": "Everyone who shares it carries it to new people, and within hours thousands have it. If the news is wrong, it travels just as fast."
+        },
+        "cipher": {
+          "do": "You send a WhatsApp message",
+          "behind": "The message is locked on your phone and opens only on your friend's. Anyone in between sees letters that mean nothing."
+        },
+        "protocol": {
+          "do": "You open a link",
+          "behind": "Your phone sends a request to a server that may be in another country, and the server answers with the page before you notice."
+        },
+        "swatch": {
+          "do": "You put a filter on a photo",
+          "behind": "A photo is tiny squares, and each square's colour is 3 numbers. The filter changes those numbers, and your eye sees a different mood."
+        },
+        "data": {
+          "do": "You search for a song",
+          "behind": "All the songs sit in one huge table, and your search becomes a question that brings back only the rows you want."
+        },
+        "signal": {
+          "do": "The map says when you'll arrive",
+          "behind": "Many earlier trips become dots, and a line drawn through them predicts how long yours will take."
+        },
+        "neuron": {
+          "do": "Your phone knows your face",
+          "behind": "A network of layers was trained on many pictures until it could pick out your features, even with glasses on."
+        }
+      }
     },
-    "tour": {
-      "title": "Inside the platform",
-      "note": "The platform's own screens, with invented names and data.",
-      "student": {
-        "tab": "Student",
-        "title": "Opens it and knows what to do",
-        "greeting": "Hi Youssef (sample)",
-        "cta": "Try the sample encryption lesson",
-        "points": [
-          "The next class and its Google Meet link",
-          "Timed quizzes, with answers safe even if the connection drops",
-          "Every mistake comes back after 1, 3 and 7 days until it sticks",
-          "Each lesson's notes in their place on the curriculum map"
-        ]
+    "train": {
+      "title": "Train an AI model right now",
+      "lead": "Teach it to tell normal messages from scams. Put examples on the board, and the model draws the border between them itself.",
+      "pick": "What are you adding an example of?",
+      "ok": "Normal message",
+      "bad": "Scam message",
+      "addOne": "Add one for me",
+      "reset": "Start over",
+      "yAxis": "Up: more exclamation marks and urgency",
+      "xAxis": "This way: more links",
+      "board": "Board of examples: circles are normal messages, triangles are scams, and the shaded area is what the model calls a scam.",
+      "ask": "Ask about a new message",
+      "accuracy": "Gets {right} of {total} right",
+      "saysBad": "Scam, {sure}% sure",
+      "saysOk": "Normal, {sure}% sure"
+    },
+    "week": {
+      "title": "A week on the platform",
+      "lead": "What the student does, and what the parent sees at the same time.",
+      "parent": "The parent sees",
+      "saved": "Saved",
+      "soonLabel": "Coming soon:",
+      "soon": "interactive lessons for the whole curriculum, and a weekly WhatsApp report for parents.",
+      "days": {
+        "class": {
+          "when": "In class",
+          "student": "Checks in with a QR code or a 4-digit code.",
+          "parent": "Present, late or absent."
+        },
+        "night": {
+          "when": "After class",
+          "student": "Finds the lesson's notes in their place, and the lesson number fills up as they solve more.",
+          "parent": "The teacher's note: what went well, what needs work and what to do at home."
+        },
+        "next": {
+          "when": "Every day",
+          "student": "Practises the lesson's questions, and each mistake comes back after 1, 3 and 7 days until it sticks.",
+          "parent": "How many days they practised this week."
+        },
+        "before": {
+          "when": "Before a quiz",
+          "student": "Reviews key-term cards in English and Arabic.",
+          "parent": "When the next class is."
+        },
+        "quiz": {
+          "when": "Quiz day",
+          "student": "Solves against the clock, with answers safe even if the connection drops, then sees why each mistake was wrong once results are out.",
+          "parent": "The mark, as soon as it is released."
+        }
+      }
+    },
+    "careers": {
+      "title": "Which doors does this subject open?",
+      "lead": "Real fields of work, and the units that lay the first brick for each.",
+      "legend": "The numbers are the curriculum's units. The coloured ones are where the field begins.",
+      "from": "Begins with units: {units}",
+      "jobs": {
+        "software": {
+          "name": "Software engineering",
+          "does": "Building the sites and apps many people use every day."
+        },
+        "security": {
+          "name": "Cybersecurity",
+          "does": "Protecting accounts and networks, and knowing what to do after a breach."
+        },
+        "design": {
+          "name": "User experience design",
+          "does": "Making a screen clear to anyone at first glance."
+        },
+        "data": {
+          "name": "Data science",
+          "does": "Turning a lot of numbers into a clear decision."
+        },
+        "ai": {
+          "name": "Artificial intelligence",
+          "does": "Training models that learn from examples, like the one you trained above."
+        }
+      }
+    },
+    "faq": {
+      "title": "Parents ask",
+      "follow": {
+        "q": "How do I follow my child?",
+        "a": "You receive your own code on WhatsApp. Sign in with it to see attendance, marks, practice days and the teacher's notes, and reply from the same page."
       },
-      "teacher": {
-        "tab": "Teacher",
-        "title": "Knows who needs help today",
-        "cta": "Try the teacher's screen",
-        "points": [
-          "An alert when a student misses several classes in a row",
-          "Upload an Excel quiz and it marks itself",
-          "See which questions to explain again",
-          "Feedback that reaches parents, and shows who read it"
-        ]
+      "app": {
+        "q": "Do we need to install an app?",
+        "a": "No. The platform opens in the browser on any phone, tablet or laptop."
       },
-      "parent": {
-        "tab": "Parent",
-        "title": "Reassured in half a minute",
-        "cta": "Try the parent's screen",
-        "points": [
-          "Classes attended and missed",
-          "Each quiz result as soon as it is released",
-          "How many days they practised this week",
-          "Reply to the teacher from the same page"
-        ]
+      "where": {
+        "q": "Are classes online or in person?",
+        "a": "Both: some groups meet on Google Meet and some in person, and follow-up on the platform is the same."
+      },
+      "data": {
+        "q": "Is my child's data safe?",
+        "a": "Each parent sees only their own children. We keep what following their studies needs, and never ask for a national ID or an address."
       }
     }
   },

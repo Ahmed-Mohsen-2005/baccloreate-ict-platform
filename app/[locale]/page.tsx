@@ -1,11 +1,9 @@
 import { getTranslations, setRequestLocale } from "next-intl/server";
-import { ParentHome } from "@/components/app/parent-home";
-import { StudentHome } from "@/components/app/student-home";
-import { TeacherDashboard } from "@/components/app/teacher-dashboard";
 import { LocalizedTitle } from "@/components/localized-title";
 import { Journey } from "@/components/site/journey";
 import { PublicShell } from "@/components/site/public-shell";
-import { RoleTour } from "@/components/site/role-tour";
+import { Careers, Everyday, ParentQuestions, Teachers, Week } from "@/components/site/sections";
+import { TrainModel } from "@/components/site/train-model";
 import { Notice } from "@/components/ui";
 import { UnitObject } from "@/components/unit-object";
 import { Link } from "@/i18n/navigation";
@@ -13,11 +11,10 @@ import { getViewer, homeFor } from "@/lib/auth/viewer";
 import { getPublicCurriculum, getSiteSettings, localTitle } from "@/lib/curriculum";
 import { domainClass } from "@/lib/db/domain";
 import { teachersFrom } from "@/lib/teachers";
-import { getDemoPeople } from "./demo/people";
 
 type Props = { params: Promise<{ locale: string }>; searchParams: Promise<{ grade?: string }> };
 
-/** Landing: one word through the curriculum, the app's real screens, the curriculum itself, then who teaches it. */
+/** Landing: one word through the curriculum, the subject in daily life, a model to train, a week on the platform, then the curriculum, where it leads and who teaches it. */
 export default async function Home({ params, searchParams }: Props) {
   const { locale } = await params;
   setRequestLocale(locale);
@@ -31,20 +28,14 @@ export default async function Home({ params, searchParams }: Props) {
   const teachers = teachersFrom(settings, locale);
   const home = viewer?.role ? homeFor(viewer.role) : "/login";
 
-  const people = getDemoPeople(locale);
-  const lessonUnit = newest?.units.find((u) => u.domain === "cipher");
-  const lesson = lessonUnit?.lessons[0];
-  const points = (role: string) => t.raw(`tour.${role}.points`) as string[];
-  const panel = (key: "student" | "teacher" | "parent", href: string, screen: React.ReactNode) => ({
-    key, href, screen, tab: t(`tour.${key}.tab`), title: t(`tour.${key}.title`), points: points(key), note: t("tour.note"), cta: t(`tour.${key}.cta`),
-  });
+  const units = (newest?.units ?? []).map((u) => { const title = localTitle(u, locale); return { code: u.code, domain: u.domain, title: title.text, lang: title.lang, href: `/units/${newest?.code}/${u.code}` }; });
 
   return (
     <PublicShell settings={settings} viewer={viewer} locale={locale}>
       <main id="main">
         {offline && <div className="mx-auto max-w-6xl px-5 pt-3"><Notice>{t("offline")}</Notice></div>}
         <Journey
-          units={(newest?.units ?? []).map((u) => { const title = localTitle(u, locale); return { code: u.code, domain: u.domain, title: title.text, lang: title.lang, href: `/units/${newest?.code}/${u.code}` }; })}
+          units={units}
           intro={
             <>
               <h1 id="hero-title" className="text-[clamp(2rem,5vw,3.5rem)] font-extrabold leading-[1.25]">{t("heroTitle")}</h1>
@@ -54,21 +45,15 @@ export default async function Home({ params, searchParams }: Props) {
         />
 
         <div className="mx-auto max-w-6xl px-5">
-          <section aria-labelledby="tour-title" className="pt-8 lg:pt-16">
-            <h2 id="tour-title" className="text-2xl font-extrabold sm:text-3xl">{t("tour.title")}</h2>
-            <RoleTour
-              label={t("tour.title")}
-              panels={[
-                panel("student", "/demo/lesson", <StudentHome data={{
-                  greeting: t("tour.student.greeting"), group: people.child.group ?? "", marks: people.child.marks, next: people.child.next && { ...people.child.next, joinUrl: null }, checkinOpen: true,
-                  lesson: lesson && lessonUnit ? { id: lesson.id, code: lesson.code, title: localTitle(lesson, locale).text, domain: lesson.domain ?? lessonUnit.domain } : null, feedback: null,
-                }} />),
-                panel("teacher", "/demo/teacher", <TeacherDashboard data={people.dashboard} studentHref="/demo/teacher/student" sessionHref="/demo/teacher/student" />),
-                panel("parent", "/demo/parent", <ParentHome kids={[people.child]} contactHref={null} />),
-              ]}
-            />
-            <p className="mt-6 max-w-prose border-t border-ink/12 pt-4"><strong className="font-extrabold">{t("soon.label")}</strong> {t("soon.list")}</p>
+          <Everyday units={units} />
+
+          <section aria-labelledby="train-title" className="domain-neuron v2-glass mt-14 p-5 sm:p-10 lg:mt-24">
+            <TrainModel />
           </section>
+
+          <Week />
+
+          <Teachers people={teachers} />
 
           <section aria-labelledby="units-title" className="pt-14 lg:pt-20">
             <div className="flex flex-wrap items-end justify-between gap-x-6 gap-y-3">
@@ -99,19 +84,8 @@ export default async function Home({ params, searchParams }: Props) {
             </ol>
           </section>
 
-          {teachers.length > 0 && (
-            <section aria-labelledby="about-title" className="pt-14 lg:pt-20">
-              <h2 id="about-title" className="text-2xl font-extrabold sm:text-3xl">{t("aboutTitle", { count: teachers.length })}</h2>
-              <ul className="mt-4 grid gap-6 sm:grid-cols-2 sm:gap-10">
-                {teachers.map((p) => (
-                  <li key={p.name}>
-                    <p className="font-display text-xl font-extrabold">{p.name}</p>
-                    {p.bio && <p className="mt-1 max-w-prose whitespace-pre-line text-pencil">{p.bio}</p>}
-                  </li>
-                ))}
-              </ul>
-            </section>
-          )}
+          <Careers units={units} />
+          <ParentQuestions />
 
           <section aria-labelledby="start-title" className="v2-glass mt-14 p-6 sm:p-10 lg:mt-20">
             <h2 id="start-title" className="text-2xl font-extrabold sm:text-3xl">{t("startTitle")}</h2>

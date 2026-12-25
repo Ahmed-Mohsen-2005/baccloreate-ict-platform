@@ -6,5 +6,5 @@ export default async function Page({ params }: { params: Promise<{ locale: strin
   const { locale } = await params;
   setRequestLocale(locale);
   const t = await getTranslations("v2");
-  return <div className="domain-cipher"><DemoQuiz questions={getDemoQuestions(locale)} title={t("sampleQuiz")} /></div>;
+  return <div className="domain-brand"><DemoQuiz questions={getDemoQuestions(locale)} title={t("sampleQuiz")} /></div>;
 }

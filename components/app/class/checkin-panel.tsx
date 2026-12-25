@@ -75,7 +75,7 @@ export function CheckinPanel({ sessionId, checkinUrl, actions, onRunning }: { se
           <Dialog.Root>
             <Dialog.Trigger asChild><Button type="button">{t("showBig")}</Button></Dialog.Trigger>
             <Dialog.Portal>
-              <Dialog.Content aria-describedby={undefined} className="domain-cipher fixed inset-0 z-50 grid place-content-center overflow-auto bg-paper p-4 text-ink">
+              <Dialog.Content aria-describedby={undefined} className="domain-brand fixed inset-0 z-50 grid place-content-center overflow-auto bg-paper p-4 text-ink">
                 <Dialog.Title className="mb-[2vmin] text-center text-2xl font-extrabold">{t("bigTitle")}</Dialog.Title>
                 {board(true)}
                 <Dialog.Close className="mx-auto mt-[3vmin] min-h-12 px-4 font-semibold underline underline-offset-4">{t("closeBig")}</Dialog.Close>

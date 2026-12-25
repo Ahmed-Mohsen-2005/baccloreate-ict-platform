@@ -23,7 +23,7 @@ export function Shell({ controls, children }: { controls: React.ReactNode; child
   if (path.endsWith("/lesson")) {
     return (
       <MotionConfig reducedMotion="user" transition={{ type: "spring", stiffness: 320, damping: 32 }}>
-        <div className="v2 domain-cipher">
+        <div className="v2 domain-brand">
           <div className="v2-ambient" aria-hidden />
           <main id="main">{children}</main>
         </div>

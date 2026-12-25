@@ -32,5 +32,5 @@ export default async function RunPage({ params, searchParams }: { params: Promis
         <Link href="/s/practice" className="v2-cta">{t("title")}</Link>
       </div>
     );
-  return <div className={unit ? domainClass(unit.domain) : "domain-cipher"}><RunClient questions={questions} lessons={lessons} due={due} title={t(due ? "notebook.title" : "title")} /></div>;
+  return <div className={unit ? domainClass(unit.domain) : "domain-brand"}><RunClient questions={questions} lessons={lessons} due={due} title={t(due ? "notebook.title" : "title")} /></div>;
 }

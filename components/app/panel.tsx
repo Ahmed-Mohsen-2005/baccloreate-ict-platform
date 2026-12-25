@@ -20,7 +20,7 @@ export function Panel({ label, title, variant = "primary", defaultOpen = false, 
       <Dialog.Trigger className={buttonClass(variant, className)}>{label}</Dialog.Trigger>
       <Dialog.Portal>
         <Dialog.Overlay className="fixed inset-0 z-40 bg-black/50" />
-        <Dialog.Content aria-describedby={undefined} onInteractOutside={(e) => e.preventDefault()} className="v2-sheet v2-panel domain-cipher">
+        <Dialog.Content aria-describedby={undefined} onInteractOutside={(e) => e.preventDefault()} className="v2-sheet v2-panel domain-brand">
           <div className="mb-4 flex items-center justify-between gap-3">
             <Dialog.Title className="text-xl font-extrabold">{title}</Dialog.Title>
             <Dialog.Close className="min-h-11 shrink-0 px-2 font-semibold underline underline-offset-4">{t("close")}</Dialog.Close>

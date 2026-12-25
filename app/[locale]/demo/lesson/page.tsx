@@ -9,5 +9,5 @@ export default async function Page({ params, searchParams }: { params: Promise<{
   setRequestLocale(locale);
   const { step, code } = await searchParams;
   const lesson = (process.env.NODE_ENV === "production" ? null : findLesson("g11", code)) ?? findLesson("g11", "2-1")!;
-  return <DemoPlayer key={lesson.code} lesson={lesson} edition={locale === "ar" ? "ar" : "en"} start={startStep(step)} />;
+  return <div className="domain-cipher"><DemoPlayer key={lesson.code} lesson={lesson} edition={locale === "ar" ? "ar" : "en"} start={startStep(step)} /></div>; // the samples are all from the cybersecurity unit
 }

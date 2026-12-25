@@ -95,7 +95,7 @@ export function LivePanel({ data, lessonId, actions }: { data: ClassData; lesson
             <Dialog.Root>
               <Dialog.Trigger asChild><Button type="button" variant="secondary">{t("showBig")}</Button></Dialog.Trigger>
               <Dialog.Portal>
-                <Dialog.Content aria-describedby={undefined} className="domain-cipher fixed inset-0 z-50 flex flex-col items-center justify-center gap-[3vmin] overflow-auto bg-paper p-[4vmin] text-ink">
+                <Dialog.Content aria-describedby={undefined} className="domain-brand fixed inset-0 z-50 flex flex-col items-center justify-center gap-[3vmin] overflow-auto bg-paper p-[4vmin] text-ink">
                   <Dialog.Title dir="auto" className="max-w-[24ch] text-balance text-center text-[max(1.5rem,6vmin)] font-extrabold leading-tight">{current.prompt ?? t("pulsePrompt")}</Dialog.Title>
                   <div className="w-full max-w-[min(60rem,90vw)] text-[max(1.125rem,3.4vmin)]"><Results round={current} big /></div>
                   <div className="flex flex-wrap justify-center gap-3">

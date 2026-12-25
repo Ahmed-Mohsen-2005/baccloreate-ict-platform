@@ -72,7 +72,7 @@ export default async function QuestionsPage({ params, searchParams }: { params: 
                 <p dir="auto" className="mt-1 whitespace-pre-line text-start font-semibold">{row.stem}</p>
                 <details>
                   <summary className="inline-flex min-h-11 cursor-pointer items-center underline underline-offset-4">{t("showAnswer")}</summary>
-                  <div dir={row.edition === "ar" ? "rtl" : "ltr"} className="unit-rule domain-cipher ps-4 text-start">
+                  <div dir={row.edition === "ar" ? "rtl" : "ltr"} className="unit-rule domain-brand ps-4 text-start">
                     {question.options.length > 0 && <ol className="list-decimal ps-5">{question.options.map((o, i) => <li key={i} className={question.answer.correct?.includes(i) ? "font-extrabold text-accent" : ""}>{o}{question.answer.correct?.includes(i) && <span className="sr-only"> {t("right")}</span>}</li>)}</ol>}
                     {question.answer.accept && <p className="font-extrabold text-accent">{question.answer.accept.join(" | ")}</p>}
                     {row.explanation && <p className="mt-2 whitespace-pre-line text-pencil">{row.explanation}</p>}

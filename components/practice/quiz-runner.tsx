@@ -195,7 +195,7 @@ export function QuizRunner({ quizId, owner, title, questions, now, deadlineAt, s
       <Dialog.Root open={confirming} onOpenChange={setConfirming}>
         <Dialog.Portal>
           <Dialog.Overlay className="fixed inset-0 z-40 bg-black/50" />
-          <Dialog.Content className="v2-sheet domain-cipher">
+          <Dialog.Content className="v2-sheet domain-brand">
             <Dialog.Title className="text-xl font-extrabold">{t("confirmTitle")}</Dialog.Title>
             <Dialog.Description className="mt-2 text-lg">{t(blank ? "confirmBlank" : "confirmFull", { count: blank })}</Dialog.Description>
             <div className="mt-6 grid gap-3">

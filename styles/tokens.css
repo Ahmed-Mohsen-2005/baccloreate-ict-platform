@@ -16,7 +16,8 @@
   --control: #75839a;      /* edges of fields: 3:1 on both surfaces */
   --margin: #b92828;       /* errors, absence */
   --focus: #1c5ab2;
-  --accent: var(--d-cipher); /* the platform colour; a .domain-* class overrides it */
+  --brand: #007064;        /* the logo's teal, dark enough to carry white text */
+  --accent: var(--brand);  /* the platform colour; a .domain-* class overrides it */
 
   --d-society: #0d6e6a;
   --d-cipher: #5b3dbf;
@@ -47,6 +48,7 @@
     --control: #6b7c95;
     --margin: #f48a86;
     --focus: #8fb6f6;
+    --brand: #22cdb9;
 
     --d-society: #6cd0c6;
     --d-cipher: #b6a6f8;
@@ -77,6 +79,7 @@
   --control: #6b7c95;
   --margin: #f48a86;
   --focus: #8fb6f6;
+  --brand: #22cdb9;
 
   --d-society: #6cd0c6;
   --d-cipher: #b6a6f8;
@@ -97,6 +100,8 @@
 }
 
 /* Setting a domain class scopes --accent to that unit world. */
+/* Pages that belong to no unit: the platform's own colour. */
+.domain-brand { --accent: var(--brand); }
 .domain-society { --accent: var(--d-society); }
 .domain-cipher { --accent: var(--d-cipher); }
 .domain-protocol { --accent: var(--d-protocol); }

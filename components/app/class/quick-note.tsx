@@ -42,7 +42,7 @@ export function QuickNote({ student, save, onClose, onSaved }: { student: Roster
     <Dialog.Root open onOpenChange={(o) => !o && !pending && onClose()}>
       <Dialog.Portal>
         <Dialog.Overlay className="fixed inset-0 z-40 bg-black/50" />
-        <Dialog.Content aria-describedby={undefined} onInteractOutside={(e) => written && e.preventDefault()} className="v2-sheet v2-panel domain-cipher">
+        <Dialog.Content aria-describedby={undefined} onInteractOutside={(e) => written && e.preventDefault()} className="v2-sheet v2-panel domain-brand">
           <Dialog.Title className="text-xl font-extrabold">{ta("noteOn", { name: student.name })}</Dialog.Title>
           <div role="group" aria-label={ta("noteKind")} className="mt-4 grid grid-cols-3 gap-1 rounded-2xl bg-ink/6 p-1">
             {PARTS.map((p) => (

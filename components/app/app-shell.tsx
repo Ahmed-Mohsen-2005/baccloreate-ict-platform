@@ -61,7 +61,7 @@ export function AppShell({ brand, items, controls, finder, banner, children }: {
   return (
     <ToastProvider>
     <MotionConfig reducedMotion="user" transition={{ type: "spring", stiffness: 320, damping: 32 }}>
-      <div className={`v2 domain-cipher ${hasNav ? "md:ps-24 lg:ps-68" : ""}`}>
+      <div className={`v2 domain-brand ${hasNav ? "md:ps-24 lg:ps-68" : ""}`}>
         <div className="v2-ambient" aria-hidden />
 
         {hasNav && (
@@ -139,7 +139,7 @@ export function AppShell({ brand, items, controls, finder, banner, children }: {
         <Dialog.Root open={sheet !== null} onOpenChange={(o) => !o && close()}>
           <Dialog.Portal>
             <Dialog.Overlay className="fixed inset-0 z-40 bg-black/50" />
-            <Dialog.Content aria-describedby={undefined} className={`v2-sheet domain-cipher ${sheet === "search" ? "v2-sheet-top" : ""}`}>
+            <Dialog.Content aria-describedby={undefined} className={`v2-sheet domain-brand ${sheet === "search" ? "v2-sheet-top" : ""}`}>
               <Dialog.Title className="text-xl font-extrabold">{t(sheet ?? "account")}</Dialog.Title>
               {sheet === "search" ? (
                 // A chosen result closes the search on its way to the page.

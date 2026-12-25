@@ -47,7 +47,7 @@ export function ConfirmAction({ action, fields, label, ariaLabel, title, body, c
       </Dialog.Trigger>
       <Dialog.Portal>
         <Dialog.Overlay className="fixed inset-0 z-40 bg-black/50" />
-        <Dialog.Content role="alertdialog" onOpenAutoFocus={(e) => { e.preventDefault(); cancel.current?.focus(); }} className="v2-sheet domain-cipher">
+        <Dialog.Content role="alertdialog" onOpenAutoFocus={(e) => { e.preventDefault(); cancel.current?.focus(); }} className="v2-sheet domain-brand">
           <Dialog.Title className="text-xl font-extrabold">{title}</Dialog.Title>
           <Dialog.Description className="mt-2 text-pencil">{body}</Dialog.Description>
           <div className="mt-6 grid grid-cols-2 gap-3">

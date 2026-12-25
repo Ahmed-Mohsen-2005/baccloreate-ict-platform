@@ -11,7 +11,7 @@ export async function PublicShell({ settings, viewer, locale, showLogin = true, 
   const [t, tm, tp] = await Promise.all([getTranslations("site"), getTranslations("meta"), getTranslations("privacy")]);
   const name = platformName(settings, locale, tm("title"));
   return (
-    <div className="v2 domain-cipher flex flex-col">
+    <div className="v2 domain-brand flex flex-col">
       <div className="v2-ambient" aria-hidden />
       <header className="mx-auto flex w-full max-w-6xl items-center gap-2 px-5 pt-3">
         <Link href="/" className="me-auto flex min-h-11 items-center rounded-xl">

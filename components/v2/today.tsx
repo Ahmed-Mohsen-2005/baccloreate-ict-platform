@@ -85,7 +85,7 @@ export function Today({ lesson }: { lesson: DemoLesson }) {
     if (s === "challenge") return <QuestionCard question={CHALLENGE} nextLabel={t("next")} onNext={() => finish("challenge")} />;
     if (s === "cards") return <Flashcards onDone={() => finish("cards")} />;
     return (
-      <div className="flex flex-wrap items-center gap-5">
+      <div className="domain-cipher flex flex-wrap items-center gap-5">
         <div className="tile w-32 border-0! text-accent"><UnitObject domain="cipher" /></div>
         <div className="min-w-0 flex-1 basis-48">
           <LessonCode code={lesson.code} size="xl" mastery={mastery ?? 0.12} />

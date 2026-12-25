@@ -1,5 +1,5 @@
 /* The site-wide look. One continuous signal runs through every screen. */
-@property --amb { syntax: "<color>"; inherits: true; initial-value: #5b3dbf; }
+@property --amb { syntax: "<color>"; inherits: true; initial-value: #007064; }
 
 .v2 {
   --amb: var(--accent);

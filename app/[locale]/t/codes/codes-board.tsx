@@ -5,6 +5,8 @@ import { useFormatter, useLocale, useTranslations } from "next-intl";
 import { Term } from "@/components/term";
 import { Button, Notice, buttonClass } from "@/components/ui";
 import { formatCode } from "@/lib/code-format";
+import { CopyMessage } from "@/components/app/copy-message";
+import { messageOf } from "@/lib/whatsapp";
 import { ConfirmAction } from "@/components/app/confirm-action";
 import { markCodesOpened, prepareFamilyCodes, type PrepareResult } from "./actions";
 
@@ -73,10 +75,16 @@ export function CodesBoard({ families }: { families: Family[] }) {
                   ))}
                 </dl>
                 <p className="text-xs text-pencil">{t("codesShownOnce")}</p>
+                <details className="rounded-2xl bg-ink/6 px-4">
+                  <summary className="flex min-h-11 cursor-pointer items-center font-semibold">{t("messagePreview")}</summary>
+                  <p dir="rtl" lang="ar" className="whitespace-pre-line pb-4 text-start wrap-anywhere">{messageOf(result.link)}</p>
+                </details>
+                <p className="text-sm text-pencil">{t("pasteHint")}</p>
                 <div className="flex flex-wrap gap-2">
                   <a href={result.link} target="_blank" rel="noopener noreferrer" onClick={() => void markCodesOpened(family.parentId)} className={buttonClass("primary")}>
                     {t("open")}
                   </a>
+                  <CopyMessage href={result.link} />
                   <Button type="button" variant="secondary" onClick={() => goNext(index)}>
                     {t("nextFamily")}
                   </Button>

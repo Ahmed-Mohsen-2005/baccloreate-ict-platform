@@ -2,7 +2,7 @@ import { describe, expect, it } from "vitest";
 import { CODE_ALPHABET, CODE_LENGTH, formatCode, generateCode, hmacCode, normaliseCode } from "@/lib/codes";
 import { lastFourDigits, normalisePhone } from "@/lib/phone";
 import { publicSiteUrl } from "@/lib/site-address";
-import { buildWaLink, codesMessage } from "@/lib/whatsapp";
+import { buildWaLink, codesMessage, feedbackMessage, messageOf } from "@/lib/whatsapp";
 
 const PEPPER = "test-pepper-test-pepper-test-pepper-0123";
 
@@ -100,9 +100,9 @@ describe("WhatsApp messages", () => {
     expect(plain).toContain("ولي أمر سارة وعمر");
     expect(plain).toContain("سارة: ABC 234");
     expect(plain).toContain("عمر: XYZ 789");
-    expect(plain).toContain("*كود ولي الأمر:* PQR 456");
+    expect(plain).toContain("*كود ولي الأمر:* PQR 456\n\n");
     expect(plain).toContain("https://example.vercel.app/login");
-    expect(plain).toContain("إلى منصة تجربة.");
+    expect(plain).toContain("في منصة تجربة.");
     expect(plain).not.toContain("منصة منصة");
   });
 
@@ -112,6 +112,21 @@ describe("WhatsApp messages", () => {
     expect(text).toContain("بنتكم");
     expect(text).toContain("\u206823A BCD\u2069");
     expect(normaliseCode("*\u206823A BCD\u2069*")).toBe("23ABCD"); // pasted straight from WhatsApp
+  });
+
+  it("keeps its lines through the link, and its sections apart even if an app drops them", () => {
+    const text = codesMessage({ platformName: "", children: [{ name: "عمر", gender: "m", code: "23ABCD" }], parentCode: "PQR456", loginUrl: "https://example.vercel.app/login" });
+    expect(messageOf(buildWaLink("+201012345678", text))).toBe(text);
+    expect(text.split("━━━━━━━━━━")).toHaveLength(5);
+    expect(text).not.toMatch(/\n{3,}/);
+    expect(text).toMatch(/\nhttps:\/\/example\.vercel\.app\/login\n/);
+  });
+
+  it("leaves out the empty parts of a feedback message without leaving gaps", () => {
+    const text = feedbackMessage({ studentName: "عمر", strength: "بيسأل كويس", improve: null, homeAction: " ", url: "https://x.test/p" });
+    expect(text).not.toMatch(/\n{3,}/);
+    expect(text).not.toContain("محتاج يتحسّن");
+    expect(text).toContain("*نقطة قوة*\nبيسأل كويس\n\n");
   });
 });
 

@@ -46,7 +46,10 @@
     "page": "p. {page}",
     "deleted": "Deleted",
     "notSaved": "Not saved. Check your connection and the details, then try again.",
-    "demoNotSaved": "This is a prototype, so the note wasn't saved."
+    "demoNotSaved": "This is a prototype, so the note wasn't saved.",
+    "copyMessage": "Copy message",
+    "messageCopied": "Message copied. Paste it in the chat.",
+    "notCopied": "It was not copied. Select the message and copy it yourself."
   },
   "landing": {
     "title": "Programming and Artificial Intelligence",
@@ -304,14 +307,14 @@
       },
       {
         "h": "The weekly report on WhatsApp",
-   "p": "The report reaches the parent as a private link that opens without a code for 14 days. It holds the first name only, the week's numbers and the teacher's words. Anyone who has the link can open it, so please do not forward it. We store when it was opened and the parent's reply, if there is one."
-  },
-  {
-   "h": "Lessons without a connection",
-   "p": "Lessons a student opens are also saved on their own phone, so they can be read offline. The copies are removed when the student signs out."
-  },
-  {
-   "h": "What we never store",
+        "p": "The report reaches the parent as a private link that opens without a code for 14 days. It holds the first name only, the week's numbers and the teacher's words. Anyone who has the link can open it, so please do not forward it. We store when it was opened and the parent's reply, if there is one."
+      },
+      {
+        "h": "Lessons without a connection",
+        "p": "Lessons a student opens are also saved on their own phone, so they can be read offline. The copies are removed when the student signs out."
+      },
+      {
+        "h": "What we never store",
         "p": "No national ID, address, full birth date or payment details. The platform has no payments at all."
       },
       {
@@ -560,7 +563,9 @@
       "noTitle": "Add the platform name in settings so it appears in the message.",
       "againTitle": "New codes for {names}?",
       "againBody": "The old codes stop working, and any phone signed in with them is signed out until the new code is typed.",
-      "againConfirm": "Make new codes"
+      "againConfirm": "Make new codes",
+      "messagePreview": "The message as it will arrive",
+      "pasteHint": "If WhatsApp shows it as one block, clear it there, press “Copy message” and paste."
     },
     "materials": {
       "title": "Materials",

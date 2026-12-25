@@ -1,3 +1,4 @@
+import { CopyMessage } from "@/components/app/copy-message";
 import { useFormatter, useTranslations } from "next-intl";
 import type { AttendanceStatus } from "@/lib/db/types";
 import { SIGNAL_LENGTH, attendanceRate, type Reason } from "@/lib/follow-up";
@@ -66,6 +67,7 @@ export function StudentProfile({ data, save, children }: { data: ProfileData; sa
                     {f.whatsapp.map((href) => (
                       <a key={href} href={href} target="_blank" rel="noopener noreferrer" className="inline-flex min-h-11 items-center font-semibold underline underline-offset-4">{t("history.whatsapp")}</a>
                     ))}
+                    {f.whatsapp[0] && <CopyMessage href={f.whatsapp[0]} />}
                   </div>
                 )}
                 {f.receipts.filter((r) => r.reply).map((r) => (

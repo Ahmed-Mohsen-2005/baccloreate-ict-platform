@@ -2,6 +2,7 @@
 
 import { useFormatter, useTranslations } from "next-intl";
 import { useState, useTransition } from "react";
+import { CopyMessage } from "@/components/app/copy-message";
 import { useToast } from "@/components/app/toast";
 import { Term } from "@/components/term";
 import { Button, Textarea, buttonClass } from "@/components/ui";
@@ -101,6 +102,7 @@ export function ReportCard({ data, save, markSent }: {
                 {data.links.length > 1 ? t.rich("sendTo", { phone: () => <Term>{l.phone}</Term> }) : t(sentAt ? "sendAgain" : "send")}
               </a>
             ))}
+            {data.links[0] && <CopyMessage href={data.links[0].href} />}
             {data.links.length === 0 && <p>{t("noParent")} <Link href={`/t/students/${data.studentId}`} className="font-semibold underline underline-offset-4">{t("addParent")}</Link></p>}
             <Button type="button" variant="quiet" aria-expanded={editing} onClick={() => setEditing(!editing)}>{editing ? tc("close") : t("edit")}</Button>
             {data.preview && <a href={data.preview} target="_blank" rel="noopener" className={buttonClass("quiet")}>{t("preview")}</a>}

@@ -50,6 +50,8 @@ export type AttemptAnswerRow = Stamps & {
 export type PracticeCardRow = { student_id: string; question_id: string; box: number; due_on: string | null; last_correct: boolean; seen: number; wrong: number; updated_at: string };
 export type TermCardRow = { student_id: string; term_id: string; box: number; due_on: string; updated_at: string };
 export type PracticeDayRow = { student_id: string; day: string; answered: number; correct: number };
+export type InteractiveLessonRow = { lesson_id: string; version: string; published_at: string; published_by: string | null };
+export type LessonRunRow = { student_id: string; lesson_id: string; runs: number; best: number; total: number; first_done_at: string; last_done_at: string };
 export type LessonProgressRow = { lesson_id: string; total: number; known: number; seen: number };
 export type StudentQuizRow = {
   id: string; kind: QuizKind; title: string; opens_at: string; closes_at: string | null; duration_minutes: number | null; questions: number; state: QuizState;
@@ -314,6 +316,8 @@ export type Database = {
       attempt_answers: Table<AttemptAnswerRow, never>;
       practice_cards: { Row: PracticeCardRow; Insert: PracticeCardRow; Update: Partial<PracticeCardRow>; Relationships: [] };
       term_cards: { Row: TermCardRow; Insert: TermCardRow; Update: Partial<TermCardRow>; Relationships: [] };
+      interactive_lessons: { Row: InteractiveLessonRow; Insert: Pick<InteractiveLessonRow, "lesson_id" | "version"> & Partial<InteractiveLessonRow>; Update: Partial<InteractiveLessonRow>; Relationships: [] };
+      lesson_runs: { Row: LessonRunRow; Insert: LessonRunRow; Update: Partial<LessonRunRow>; Relationships: [] };
       practice_days: { Row: PracticeDayRow; Insert: PracticeDayRow; Update: Partial<PracticeDayRow>; Relationships: [] };
       material_groups: {
         Row: { material_id: string; group_id: string };
@@ -336,6 +340,7 @@ export type Database = {
       practice_batch: { Args: { p_lessons: string[] | null; p_due: boolean; p_limit: number }; Returns: Json };
       answer_practice: { Args: { p_question: string; p_response: Json }; Returns: Json };
       flag_guess: { Args: { p_question: string }; Returns: undefined };
+      finish_lesson: { Args: { p_lesson: string; p_right: number; p_total: number }; Returns: undefined };
       rate_term: { Args: { p_term: string; p_knew: boolean }; Returns: undefined };
       my_mistakes: { Args: Record<string, never>; Returns: Json };
       lesson_progress: { Args: { p_student: string }; Returns: LessonProgressRow[] };

@@ -25,6 +25,7 @@ Commands below are for PowerShell on Windows. Use Node.js 24.x (`.nvmrc` records
      8. `supabase/migrations/20261224000008_feedback.sql` (teacher feedback, and parents' "read" marks and replies)
      9. `supabase/migrations/20261224000009_hide_checkin_code.sql` (students can no longer read the live check-in code through the API)
      10. `supabase/migrations/20261225000010_practice.sql` (question bank, quizzes, practice, mistakes notebook, term cards, results)
+     11. `supabase/migrations/20261226000011_interactive_lessons.sql` (which interactive lessons are published, and who finished them)
      11. `supabase/seed.sql` (the curriculum; run it once only, and only on a fresh project)
 
      Upgrading an existing project? Run only the new migration files you haven't run yet, in order. Never re-run `seed.sql`.

@@ -5,7 +5,8 @@ import { requireRole } from "@/lib/auth/viewer";
 import { getCurriculum, localTitle } from "@/lib/curriculum";
 import { parseSchedule } from "@/lib/db/domain";
 import { loadFeedback, loadMarks, toFeedbackItem } from "@/lib/follow-up-data";
-import { studentTask } from "@/components/practice/next-task";
+import { studentTask } from "@/lib/student-task";
+import { publishedLesson } from "@/lib/lessons-data";
 import { countDue, loadProgress, loadQuizzes } from "@/lib/practice-data";
 import { canJoinNow, nextSession } from "@/lib/schedule";
 import { createClient } from "@/lib/supabase/server";
@@ -49,6 +50,8 @@ export default async function StudentPage({ params }: { params: Promise<{ locale
   const next = group ? nextSession(parseSchedule(group.schedule), now, group.timezone) : null;
   const unit = curriculum.flatMap((g) => g.units).find((u) => u.lessons.some((l) => l.id === lessonId));
   const lesson = unit?.lessons.find((l) => l.id === lessonId);
+  const gradeCode = curriculum.find((g) => g.id === student.grade_level_id)?.code;
+  const interactive = lesson && gradeCode ? await publishedLesson(supabase, gradeCode, lesson) : null;
   const titleLocale = student.edition === "ar" ? "ar" : "en"; // titles follow the student's book edition
 
   return (
@@ -60,7 +63,7 @@ export default async function StudentPage({ params }: { params: Promise<{ locale
         next: next && group ? { startsAt: next.startsAt.toISOString(), timeZone: group.timezone, joinUrl: group.venue === "online" && canJoinNow(next) ? group.meet_url : null } : null,
         checkinOpen: (live ?? []).length > 0,
         lesson: unit && lesson ? { id: lesson.id, code: lesson.code, title: localTitle(lesson, titleLocale).text, domain: lesson.domain ?? unit.domain } : null,
-        task: studentTask({ quizzes, due, lesson: lesson && progress.has(lesson.id) ? { id: lesson.id, left: progress.get(lesson.id)!.total - progress.get(lesson.id)!.known } : null, now }),
+        task: studentTask({ quizzes, due, play: lesson && interactive && !interactive.run ? { id: lesson.id, minutes: interactive.content.minutes } : null, lesson: lesson && progress.has(lesson.id) ? { id: lesson.id, left: progress.get(lesson.id)!.total - progress.get(lesson.id)!.known } : null, now }),
         feedback: notes[0] ? toFeedbackItem(notes[0]) : null,
       }}
     >

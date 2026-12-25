@@ -5,6 +5,7 @@ import { Link } from "@/i18n/navigation";
 import { requireRole } from "@/lib/auth/viewer";
 import { getCurriculum, localTitle } from "@/lib/curriculum";
 import { domainClass } from "@/lib/db/domain";
+import { publishedLesson } from "@/lib/lessons-data";
 import { loadProgress } from "@/lib/practice-data";
 import { createClient } from "@/lib/supabase/server";
 import { pageTitle } from "@/lib/page-title";
@@ -28,10 +29,12 @@ export default async function LessonPage({ params }: { params: Promise<{ locale:
   if (!student || !grade || !unit || !lesson) notFound();
 
   const tp = await getTranslations("practice");
-  const [{ data: materials }, { count: terms }, progress] = await Promise.all([
+  const tl = await getTranslations("play");
+  const [{ data: materials }, { count: terms }, progress, interactive] = await Promise.all([
     supabase.from("materials").select("id, title, kind, body").eq("lesson_id", lesson.id).order("created_at"),
     supabase.from("terms").select("id", { count: "exact", head: true }).eq("lesson_id", lesson.id),
     loadProgress(supabase, viewer.subjectId ?? ""),
+    publishedLesson(supabase, grade.code, lesson),
   ]);
   const mine = progress.get(lesson.id);
   const titleLocale = student.edition === "ar" ? "ar" : "en";
@@ -44,6 +47,14 @@ export default async function LessonPage({ params }: { params: Promise<{ locale:
         {t("back")}
       </Link>
       <LessonHeader domain={domain} code={lesson.code} title={localTitle(lesson, titleLocale)} mastery={mine ? mine.known / mine.total : 0} page={page ? tc("page", { page }) : null} />
+
+      {interactive && (
+        <section aria-labelledby="play-title" className="mt-6 rounded-3xl bg-accent p-6 text-paper">
+          <h2 id="play-title" className="text-2xl font-extrabold">{tl("card")}</h2>
+          <p className="mt-1">{interactive.run ? tl("cardDone", { right: interactive.run.best, total: interactive.run.total }) : tl("cardBody", { minutes: interactive.content.minutes })}</p>
+          <Link href={`/s/lessons/${lesson.id}/play`} className="mt-4 inline-flex min-h-14 w-full items-center justify-center rounded-[18px] bg-paper px-7 text-lg font-semibold text-ink no-underline sm:w-auto">{tl(interactive.run ? "again" : "open")}</Link>
+        </section>
+      )}
 
       {(mine || terms) ? (
         <section aria-labelledby="practice-title" className="mt-8">

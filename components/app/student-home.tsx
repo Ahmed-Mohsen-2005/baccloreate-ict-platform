@@ -5,7 +5,8 @@ import { Link } from "@/i18n/navigation";
 import { domainClass, type Domain } from "@/lib/db/domain";
 import type { AttendanceStatus } from "@/lib/db/types";
 import { FeedbackBody, type FeedbackItem } from "./feedback-card";
-import { NextTask, type StudentTask } from "@/components/practice/next-task";
+import { NextTask } from "@/components/practice/next-task";
+import type { StudentTask } from "@/lib/student-task";
 import { Signal } from "./signal";
 
 export type StudentHomeData = {

@@ -23,6 +23,7 @@ export default async function TeacherLayout({ children, params }: { children: Re
     { href: "/t/students", label: t("students"), icon: "students" },
     { href: "/t/quizzes", label: t("quizzes"), icon: "quiz" },
     { href: "/t/feedback", label: ta("feedback"), icon: "feedback" },
+    { href: "/t/lessons", label: t("lessons"), icon: "lesson" },
     { href: "/t/questions", label: t("questions"), icon: "practice" },
     { href: "/t/grades", label: t("grades"), icon: "grades" },
     { href: "/t/materials", label: t("materials"), icon: "materials" },

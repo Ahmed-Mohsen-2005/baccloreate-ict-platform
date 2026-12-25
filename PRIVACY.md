@@ -25,6 +25,7 @@ Teachers (the platform's partners, each with full admin access), students, paren
 | When a parent read a note, and their optional reply | `feedback_receipts` | So the teacher knows the message arrived |
 | Quiz answers, scores, teacher's marks and notes | `attempts`, `attempt_answers` | Marking and follow-up. The student sees their own paper after release; parents see scores only, never answers |
 | Practice schedule: which questions and terms are due, how often answered wrongly | `practice_cards`, `term_cards` | Bringing mistakes back after 1, 3 and 7 days |
+| Interactive lessons finished: how many times, best result in the quick questions, first and last date | `lesson_runs` | The student sees what is done, the teacher sees who finished. Not a grade |
 | Number of practice questions answered per day | `practice_days` | The student's and family's weekly view. No ranking or comparison between students |
 | Audit trail | `audit_log` | Code issuing, student edits/deletions, allow-list changes. Code hashes are stripped |
 

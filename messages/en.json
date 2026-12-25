@@ -339,7 +339,8 @@
       "setup": "Setup",
       "quizzes": "Quizzes",
       "questions": "Question bank",
-      "grades": "Grades"
+      "grades": "Grades",
+      "lessons": "Interactive lessons"
     },
     "dashboard": {
       "title": "Welcome back",
@@ -907,6 +908,30 @@
       "notReleased": "Not released",
       "waiting": "Waiting for marks",
       "none": "Not handed in"
+    },
+    "lessons": {
+      "title": "Interactive lessons",
+      "intro": "Review a lesson against the book, then publish it. Students see nothing until you do.",
+      "needsSetup": "This page needs SQL file 11 to be run in Supabase first.",
+      "stage": {
+        "draft": "Waiting for your review",
+        "changed": "Changed since you published it, and hidden until you review it",
+        "live": "Published to students"
+      },
+      "finished": "{done} of {total} finished it",
+      "score": "{right} of {total}",
+      "notYet": "Not yet",
+      "preview": "Review lesson",
+      "previewNote": "This is what the student will see. Tap the bars at the top to move between steps. Nothing is recorded.",
+      "back": "Back to lessons",
+      "publish": "Publish to students",
+      "publishTitle": "Publish lesson {code}?",
+      "publishBody": "It will appear on the lesson page for every student in the grade. You can hide it at any time.",
+      "published": "Lesson published",
+      "hide": "Hide",
+      "hideTitle": "Hide lesson {code}?",
+      "hideBody": "Students will no longer see it. Finished runs stay recorded.",
+      "hidden": "Lesson hidden"
     }
   },
   "student": {
@@ -992,12 +1017,6 @@
       "known": "you know {percent}% of its questions"
     },
     "lesson": {
-      "exit": "Leave the lesson",
-      "progress": "Lesson stages",
-      "s1": "Understand",
-      "s2": "Try",
-      "s3": "Attack",
-      "s4": "Test yourself",
       "next": "Continue"
     },
     "cipher": {
@@ -1038,9 +1057,6 @@
       "next": "Continue"
     },
     "finish": {
-      "title": "Lesson unlocked",
-      "body": "You got {right} of {total} right the first time.",
-      "key": "You earned the lesson key",
       "map": "See your place on the map",
       "today": "Back to today"
     },
@@ -1285,7 +1301,8 @@
       "questions": "Question bank",
       "quizzes": "Quizzes",
       "quiz": "Quiz",
-      "grades": "Grade book"
+      "grades": "Grade book",
+      "lessons": "Interactive lessons"
     },
     "student": {
       "home": "My page",
@@ -1384,8 +1401,10 @@
         "quiz": "Open it",
         "mistakes": "Solve them",
         "lesson": "Practise",
-        "result": "See my result"
-      }
+        "result": "See my result",
+        "play": "Start"
+      },
+      "play": "Try the latest lesson hands-on, about {minutes} minutes"
     }
   },
   "quiz": {
@@ -1464,6 +1483,69 @@
       "full": "What you got right ({count})",
       "perfect": "Full marks. Excellent work.",
       "held": "{count, plural, one {The answer to # question appears} other {The answers to # questions appear}} after another quiz's results are out."
+    }
+  },
+  "play": {
+    "card": "Interactive lesson",
+    "cardBody": "Try the lesson with your own hands in about {minutes} minutes.",
+    "cardDone": "Finished. Your best result is {right} of {total}.",
+    "open": "Start the lesson",
+    "again": "Replay the lesson",
+    "exit": "Leave the lesson",
+    "step": "Step {n} of {total}",
+    "done": "Lesson finished",
+    "next": "Continue",
+    "finish": "Finish",
+    "page": "In the book: page {page}",
+    "notInBook": "An introduction from outside the book",
+    "item": "{n} of {total}",
+    "nextItem": "Next one",
+    "tryAnother": "Not that one. Think again and pick another.",
+    "true": "True",
+    "false": "False",
+    "dodged": "Well done, you didn't fall for it.",
+    "caught": "Many students fall for this one.",
+    "finished": "You finished the lesson",
+    "score": "You got {right} of {total} right on the first try.",
+    "saving": "Saving…",
+    "saved": "Your lesson is recorded as finished.",
+    "notSaved": "It wasn't recorded. Check your connection and try again.",
+    "retry": "Try again",
+    "almost": "The quick questions are left",
+    "almostBody": "Answer them so the lesson counts as finished.",
+    "toQuiz": "Go to the questions",
+    "toLesson": "Back to the lesson page",
+    "toHome": "My page",
+    "firewall": {
+      "rule": "From {from} to {to}",
+      "allow": "Allow",
+      "deny": "Deny",
+      "fill": "Write every rule first",
+      "run": "Run the traffic",
+      "fix": "Fix the wrong rule"
+    },
+    "zones": {
+      "internet": "Internet",
+      "firewall": "Firewall",
+      "dmz": "DMZ",
+      "internal": "Internal network",
+      "breached": "breached",
+      "safe": "safe",
+      "moveTo": "Move to {zone}",
+      "attack": "Attack the website"
+    },
+    "incident": {
+      "hidden": "A stage you haven't reached",
+      "infected": "{n} of 12 computers infected",
+      "contained": "{n} computers isolated, the rest are fine",
+      "cleaned": "{n} computers clean, waiting to return",
+      "allWork": "All 12 computers are working"
+    },
+    "risk": {
+      "levels": "Impact {impact} of 3, likelihood {likelihood} of 3",
+      "bigger": "Its size is {n}, and a larger risk is still there.",
+      "impact": "Impact grows upwards",
+      "likelihood": "Likelihood grows this way"
     }
   }
 }

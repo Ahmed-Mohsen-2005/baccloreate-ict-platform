@@ -74,7 +74,7 @@ export function FeedbackComposer({ studentId, save }: { studentId: string; save?
             <ul aria-label={t("compose.pick")} className="mt-2 flex flex-wrap gap-1.5">
               {(t.raw(`compose.quick.${p}`) as string[]).map((q) => (
                 <li key={q}>
-                  <button type="button" onClick={() => setText((v) => ({ ...v, [p]: v[p].includes(q) ? v[p] : v[p].trim() ? `${v[p].trim()}\n${q}` : q }))} className="min-h-9 rounded-full bg-accent/12 px-3 text-xs font-semibold hover:bg-accent/25">
+                  <button type="button" onClick={() => setText((v) => ({ ...v, [p]: v[p].includes(q) ? v[p] : v[p].trim() ? `${v[p].trim()}\n${q}` : q }))} className="min-h-11 rounded-full bg-accent/12 px-3.5 text-start text-sm font-semibold hover:bg-accent/25">
                     {q}
                   </button>
                 </li>

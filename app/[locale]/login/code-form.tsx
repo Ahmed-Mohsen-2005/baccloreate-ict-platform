@@ -2,18 +2,20 @@
 
 import { useActionState } from "react";
 import { useTranslations } from "next-intl";
+import { keepValues } from "@/components/app/action-form";
 import { Button, Field, Input } from "@/components/ui";
 import { loginWithCode, type LoginState } from "./actions";
 
-export function CodeForm({ kind }: { kind: "student" | "parent" }) {
+export function CodeForm({ kind, checkin }: { kind: "student" | "parent"; /** Attendance code from a scanned QR, kept through signing in. */ checkin?: string }) {
   const t = useTranslations("login");
   const [state, action, pending] = useActionState<LoginState, FormData>(loginWithCode, {});
   const codeError = state.error && state.error !== "last4" ? t(`errors.${state.error}`) : undefined;
   const last4Error = state.error === "last4" ? t("errors.last4") : undefined;
 
   return (
-    <form action={action} className="flex flex-col gap-4" noValidate>
+    <form {...keepValues(action)} className="flex flex-col gap-4" noValidate>
       <input type="hidden" name="kind" value={kind} />
+      {checkin && <input type="hidden" name="checkin" value={checkin} />}
       <Field id="code" label={t("codeLabel")} hint={kind === "parent" ? t("parentCodeHint") : t("codeHint")} error={codeError}>
         <Input
           id="code"

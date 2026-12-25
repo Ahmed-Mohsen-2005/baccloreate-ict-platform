@@ -11,7 +11,8 @@ import { createClient } from "@/lib/supabase/server";
 export type CodeLoginError = "invalid" | "last4" | "rateLimited" | "generic";
 export type CodeLoginResult = { ok: true; home: "/s" | "/p" } | { ok: false; error: CodeLoginError };
 
-const PER_IP = { windowSeconds: 600, max: 10 };
+// A whole class signs in behind one centre router, so this has to be well above a group's size.
+const PER_IP = { windowSeconds: 600, max: 40 };
 // Caps distributed guessing across all IPs: 6-char codes have ~887M combinations.
 const GLOBAL = { windowSeconds: 600, max: 300 };
 
@@ -34,12 +35,12 @@ export async function signInWithCode(input: {
 }): Promise<CodeLoginResult> {
   const admin = createAdminClient();
 
-  const [perIp, global] = await Promise.all([
-    admin.rpc("hit_rate_limit", { p_key: `code-login:${input.ip}`, p_window_seconds: PER_IP.windowSeconds, p_max: PER_IP.max }),
-    admin.rpc("hit_rate_limit", { p_key: "code-login:global", p_window_seconds: GLOBAL.windowSeconds, p_max: GLOBAL.max }),
-  ]);
-  if (perIp.error || global.error) return { ok: false, error: "generic" };
-  if (perIp.data === false || global.data === false) return { ok: false, error: "rateLimited" };
+  // One after the other: attempts already refused for one address must not use up everybody's allowance.
+  for (const [key, limit] of [[`code-login:${input.ip}`, PER_IP], ["code-login:global", GLOBAL]] as const) {
+    const { data: allowed, error } = await admin.rpc("hit_rate_limit", { p_key: key, p_window_seconds: limit.windowSeconds, p_max: limit.max });
+    if (error) return { ok: false, error: "generic" };
+    if (allowed === false) return { ok: false, error: "rateLimited" };
+  }
 
   const code = normaliseCode(input.code);
   if (!code) return { ok: false, error: "invalid" };

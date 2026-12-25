@@ -2,7 +2,7 @@ import { notFound } from "next/navigation";
 import { getFormatter, getTranslations, setRequestLocale } from "next-intl/server";
 import { Term } from "@/components/term";
 import { StudentProfile as ProfileView } from "@/components/app/student-profile";
-import { Sheet, buttonClass } from "@/components/ui";
+import { Button, Input, Sheet, buttonClass } from "@/components/ui";
 import { Link } from "@/i18n/navigation";
 import { siteUrl } from "@/lib/site-url";
 import { attentionReasons } from "@/lib/follow-up";
@@ -13,6 +13,9 @@ import { getCurriculum } from "@/lib/curriculum";
 import { gradeOptions, lessonLabels } from "@/lib/lesson-options";
 import { createClient } from "@/lib/supabase/server";
 import { saveFeedback } from "../../feedback/actions";
+import { ActionForm } from "@/components/app/action-form";
+import { ConfirmAction } from "@/components/app/confirm-action";
+import { linkParent, unlinkParent } from "../actions";
 import { StudentForm } from "./student-form";
 import { pageTitle } from "@/lib/page-title";
 
@@ -90,7 +93,7 @@ export default async function StudentProfile({ params }: { params: Promise<{ loc
             <p className="mt-1 text-pencil">
               {code ? t("codeActive", { date: format.dateTime(new Date(code.issued_at), { dateStyle: "medium" }) }) : t("codeNone")}
             </p>
-            <Link href={{ pathname: "/t/codes", query: { show: "all" } }} className={buttonClass("secondary", "mt-3")}>
+            <Link href={{ pathname: "/t/codes", query: parents?.[0] ? { family: parents[0].id } : { show: "all" } }} className={buttonClass("secondary", "mt-3")}>
               {t("sendCodes")}
             </Link>
           </Sheet>
@@ -106,9 +109,15 @@ export default async function StudentProfile({ params }: { params: Promise<{ loc
                       <Term>{p.email}</Term>
                     </span>
                   )}
+                  <span className="-ms-2"><ConfirmAction action={unlinkParent} fields={{ student_id: id, parent_id: p.id }} label={t("unlink")} ariaLabel={t("unlinkNamed", { phone: p.phone_e164 })} title={t("unlinkTitle")} body={t("unlinkBody", { phone: p.phone_e164, name: student.display_name })} confirm={t("unlink")} done={t("unlinked")} variant="quiet" /></span>
                 </li>
               ))}
             </ul>
+            <ActionForm action={linkParent} done={t("linked")} resetOnDone className="mt-4 flex flex-col gap-2 border-t border-ruling pt-4">
+              <input type="hidden" name="student_id" value={id} />
+              <label className="font-semibold">{t("linkLabel")}<Input name="phone" type="tel" inputMode="tel" dir="ltr" required autoComplete="off" /></label>
+              <Button type="submit" variant="secondary" className="self-start">{t("link")}</Button>
+            </ActionForm>
           </Sheet>
 
           <Sheet>

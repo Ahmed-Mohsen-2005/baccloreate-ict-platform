@@ -2,7 +2,7 @@ import { getFormatter, getTranslations, setRequestLocale } from "next-intl/serve
 import { Term } from "@/components/term";
 import { ActionForm } from "@/components/app/action-form";
 import { ConfirmAction } from "@/components/app/confirm-action";
-import { Button, PageTitle, Select } from "@/components/ui";
+import { Button, Notice, PageTitle, Select } from "@/components/ui";
 import { getCurriculum } from "@/lib/curriculum";
 import { createClient } from "@/lib/supabase/server";
 import { approveRequest, rejectRequest } from "./actions";
@@ -18,11 +18,13 @@ export default async function JoinRequestsPage({ params }: { params: Promise<{ l
   const format = await getFormatter();
   const supabase = await createClient();
 
-  const [{ data: requests }, { data: groups }, curriculum] = await Promise.all([
+  const [{ data: requests }, { data: groups }, curriculum, { data: parents }] = await Promise.all([
     supabase.from("join_requests").select("*").eq("status", "pending").order("created_at"),
     supabase.from("groups").select("id, name, grade_level_id, venue").is("archived_at", null).order("name"),
     getCurriculum(),
+    supabase.from("parents").select("phone_e164").is("deleted_at", null),
   ]);
+  const known = new Set((parents ?? []).map((p) => p.phone_e164));
   const gradeLabel = new Map(curriculum.map((g) => [g.id, locale === "ar" ? g.title_ar : g.title_en]));
 
   return (
@@ -43,6 +45,8 @@ export default async function JoinRequestsPage({ params }: { params: Promise<{ l
                   <Term>{r.parent_phone}</Term>
                   {r.student_email && <Term>{r.student_email}</Term>}
                 </p>
+                {r.parent_email && <p className="mt-1 text-xs text-pencil">{t("parentEmail")} <Term>{r.parent_email}</Term></p>}
+                {known.has(r.parent_phone) && <div className="mt-2"><Notice>{t("knownFamily")}</Notice></div>}
                 <p className="mt-1 text-xs text-pencil">
                   {t("consentAt", { date: format.dateTime(new Date(r.consent_given_at), { dateStyle: "medium", timeStyle: "short" }) })}
                 </p>

@@ -350,7 +350,10 @@ export type Database = {
       my_paper: { Args: { p_quiz: string }; Returns: Json };
       collect_quiz: { Args: { p_quiz: string }; Returns: undefined };
       release_quiz: { Args: { p_quiz: string }; Returns: boolean };
-      check_in: { Args: { p_code: string }; Returns: string };
+      check_in: { Args: { p_code: string }; Returns: "present" | "late" | "absent" | "invalid" | "limited" };
+      issue_access_codes: { Args: { p_codes: Json }; Returns: undefined };
+      link_parent: { Args: { p_student: string; p_phone: string; p_email: string }; Returns: undefined };
+      unlink_parent: { Args: { p_student: string; p_parent: string }; Returns: undefined };
     };
     Enums: {
       user_role: UserRole;

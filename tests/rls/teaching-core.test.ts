@@ -134,20 +134,20 @@ describe("check-in", () => {
 
   it("rejects a wrong code", async () => {
     await as(db, user(U.b), async () => {
-      await expect(db.query("select public.check_in('0000')")).rejects.toThrow(/invalid or expired/);
+      expect((await db.query<{ check_in: string }>("select public.check_in('0000')")).rows[0]?.check_in).toBe("invalid");
     });
   });
 
   it("rejects another group's code", async () => {
     await as(db, user(U.b), async () => {
-      await expect(db.query("select public.check_in('1111')")).rejects.toThrow(/invalid or expired/);
+      expect((await db.query<{ check_in: string }>("select public.check_in('1111')")).rows[0]?.check_in).toBe("invalid");
     });
   });
 
   it("rejects an expired code", async () => {
     await db.query("update public.class_sessions set checkin_expires_at = now() - interval '1 minute' where id = $1", [SESSION.two]);
     await as(db, user(U.b), async () => {
-      await expect(db.query("select public.check_in('2222')")).rejects.toThrow(/invalid or expired/);
+      expect((await db.query<{ check_in: string }>("select public.check_in('2222')")).rows[0]?.check_in).toBe("invalid");
     });
     await db.query("update public.class_sessions set checkin_expires_at = now() + interval '10 minutes' where id = $1", [SESSION.two]);
   });
@@ -165,6 +165,19 @@ describe("check-in", () => {
     await as(db, user(U.a), async () => db.query("select public.check_in('1111')"));
     const r = await db.query<{ status: string; method: string }>("select status, method from public.attendance where student_id = $1", [S.a]);
     expect(r.rows).toEqual([{ status: "absent", method: "tap" }]);
+  });
+
+  it("says what the register shows when the teacher had already marked it", async () => {
+    await as(db, user(U.a), async () => expect((await db.query<{ check_in: string }>("select public.check_in('1111')")).rows[0]?.check_in).toBe("absent"));
+  });
+
+  it("stops guessing after ten tries, even with the right code", async () => {
+    await db.exec("delete from public.rate_limits");
+    await as(db, user(U.a), async () => {
+      for (let i = 0; i < 10; i++) await db.query("select public.check_in('0000')");
+      expect((await db.query<{ check_in: string }>("select public.check_in('1111')")).rows[0]?.check_in).toBe("limited");
+    });
+    await db.exec("delete from public.rate_limits");
   });
 
   it("is refused for parents, the teacher and anonymous visitors", async () => {

@@ -12,7 +12,7 @@ export type ClassData = {
   endsAt: string;
   timeZone: string;
   meetUrl: string | null;
-  /** Page the QR opens, without the code. */
+  /** Address the QR opens; the code is added at the end. */
   checkinUrl: string;
   lessonId: string | null;
   units: { id: string; title: string; lessons: { id: string; title: string }[] }[];

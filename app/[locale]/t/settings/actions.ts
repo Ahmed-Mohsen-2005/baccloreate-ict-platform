@@ -67,7 +67,11 @@ export async function addAllowlistEmail(formData: FormData): Promise<ActionResul
 export async function removeAllowlistEmail(formData: FormData): Promise<ActionResult> {
   await requireRole("teacher", await getLocale());
   const supabase = await createClient();
-  const { error } = await supabase.from("teacher_allowlist").delete().eq("email", String(formData.get("email") ?? ""));
+  const email = String(formData.get("email") ?? "");
+  // Removing an email now ends that teacher's access at once, so nobody can lock themself out by mistake.
+  const { data } = await supabase.auth.getClaims();
+  if (String(data?.claims?.email ?? "").toLowerCase() === email) return { ok: false };
+  const { error } = await supabase.from("teacher_allowlist").delete().eq("email", email);
   revalidatePath("/[locale]/t/settings", "page");
   return result(error, "settings");
 }

@@ -147,7 +147,7 @@ export function MaterialForm({ grades, lessonId }: { grades: FormGrade[]; lesson
           <legend className="font-semibold">{t("groups")}</legend>
           <p className="text-xs text-pencil">{t("groupsHint")}</p>
           {grade.groups.map((g) => (
-            <label key={g.id} className="flex min-h-10 items-center gap-2">
+            <label key={g.id} className="flex min-h-11 items-center gap-2">
               <input type="checkbox" name="groupIds" value={g.id} className="size-5" />
               {g.name}
             </label>

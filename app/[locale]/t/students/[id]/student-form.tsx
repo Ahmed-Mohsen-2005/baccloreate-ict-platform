@@ -29,7 +29,7 @@ export function StudentForm({
   return (
     <form {...keepValues(action)} className="flex flex-col gap-4">
       <input type="hidden" name="id" value={student.id} />
-      {state.failed && <Notice tone="error">{tc("errorGeneric")}</Notice>}
+      {state.failed && <Notice tone="error">{tc("notSaved")}</Notice>}
 
       <Field id="display_name" label={tc("name")} error={err.name && t("errors.name")}>
         <Input id="display_name" name="display_name" defaultValue={student.display_name} required aria-invalid={Boolean(err.name)} />

@@ -52,8 +52,9 @@ fieldset:disabled .v2-opt:active, p.v2-opt:active { transform: none; }
 @media (max-width: 47.99rem) { .v2-sheet-top { top: 0; bottom: auto; border-radius: 0 0 28px 28px; animation-name: v2-sheet-top; } }
 @keyframes v2-sheet-top { from { transform: translateY(-100%); } }
 
-/* "Saved" / "not saved": above the phone bottom bar, but under open sheets so it never covers their buttons. */
-.v2-toasts { position: fixed; z-index: 35; inset-inline: 0.75rem; bottom: calc(max(0.75rem, env(safe-area-inset-bottom)) + 5rem); pointer-events: none; }
+/* "Saved" / "not saved": above the phone bottom bar. With a sheet open it moves to the top, so it shows and never covers the sheet's buttons. */
+body:has(.v2-sheet) .v2-toasts { top: max(0.75rem, env(safe-area-inset-top)); bottom: auto; }
+.v2-toasts { position: fixed; z-index: 60; inset-inline: 0.75rem; bottom: calc(max(0.75rem, env(safe-area-inset-bottom)) + 5rem); pointer-events: none; }
 .v2-toast { pointer-events: auto; display: flex; align-items: center; gap: 0.25rem; width: fit-content; max-width: min(30rem, 100%); margin-inline: auto; padding-inline-start: 1.1rem; border-radius: 18px; color: var(--paper); box-shadow: 0 16px 40px -16px #000; animation: v2-toast 0.25s ease-out; }
 @keyframes v2-toast { from { transform: translateY(0.75rem); opacity: 0; } }
 @media (min-width: 48rem) { .v2-toasts { bottom: 1.5rem; } .v2-panel { width: min(40rem, calc(100% - 3rem)); } }

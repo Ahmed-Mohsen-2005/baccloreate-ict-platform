@@ -1,6 +1,5 @@
 "use server";
 
-import { revalidatePath } from "next/cache";
 import { getLocale } from "next-intl/server";
 import { z } from "zod";
 import { requireRole } from "@/lib/auth/viewer";
@@ -17,17 +16,16 @@ export type PrepareResult =
 
 type Supabase = Awaited<ReturnType<typeof createClient>>;
 
-/** Issues a fresh code (retrying on the rare HMAC collision) and returns the plaintext once. */
-async function issue(supabase: Supabase, subjectType: "student" | "parent", subjectId: string): Promise<string | null> {
+type Person = { type: "student" | "parent"; id: string };
+
+/** New codes for everyone in one step, so a failure never leaves half a family locked out. Retries the rare HMAC collision. */
+async function issueAll(supabase: Supabase, people: Person[]): Promise<string[] | null> {
   const pepper = serverEnv().CODE_PEPPER;
   for (let attempt = 0; attempt < 3; attempt++) {
-    const code = generateCode();
-    const { error } = await supabase.rpc("issue_access_code", {
-      p_subject_type: subjectType,
-      p_subject_id: subjectId,
-      p_code_hmac: hmacCode(code, pepper),
-    });
-    if (!error) return code;
+    const codes = people.map(() => generateCode());
+    const { error } = await supabase.rpc("issue_access_codes", { p_codes: people.map((p, i) => ({ ...p, hmac: hmacCode(codes[i]!, pepper) })) });
+    if (!error) return codes;
+    console.error("[codes] issue failed:", error.message);
     if (error.code !== "23505") return null; // only retry unique-violation collisions
   }
   return null;
@@ -61,14 +59,10 @@ export async function prepareFamilyCodes(parentId: string): Promise<PrepareResul
     .order("display_name");
   if (!students?.length) return { ok: false };
 
-  const children: { name: string; gender: "m" | "f" | null; code: string }[] = [];
-  for (const s of students) {
-    const code = await issue(supabase, "student", s.id);
-    if (!code) return { ok: false };
-    children.push({ name: s.display_name, gender: s.gender, code });
-  }
-  const parentCode = await issue(supabase, "parent", parent.id);
-  if (!parentCode) return { ok: false };
+  const codes = await issueAll(supabase, [...students.map((x) => ({ type: "student" as const, id: x.id })), { type: "parent", id: parent.id }]);
+  if (!codes) return { ok: false };
+  const children = students.map((x, n) => ({ name: x.display_name, gender: x.gender, code: codes[n]! }));
+  const parentCode = codes[students.length]!;
 
   // The message is Arabic whatever language the teacher works in, so are the page it opens and the platform name (then English, then the old title).
   const loginUrl = `${siteUrl()}/login?as=parent`;
@@ -79,9 +73,9 @@ export async function prepareFamilyCodes(parentId: string): Promise<PrepareResul
     recipient_parent_id: parent.id,
     recipient_phone: parent.phone_e164,
     payload: { student_ids: students.map((s) => s.id) },
-    status: "opened",
+    status: "draft",
   });
-  revalidatePath("/[locale]/t", "layout");
+  // No revalidatePath here: refreshing the list would take this family off the screen together with the codes just shown.
 
   return {
     ok: true,
@@ -89,4 +83,14 @@ export async function prepareFamilyCodes(parentId: string): Promise<PrepareResul
     children: children.map(({ name, code }) => ({ name, code })),
     parentCode,
   };
+}
+
+/** The teacher opened WhatsApp for this family: only now does it count as sent. */
+export async function markCodesOpened(parentId: string): Promise<void> {
+  await requireRole("teacher", await getLocale());
+  const id = z.uuid().safeParse(parentId);
+  if (!id.success) return;
+  const supabase = await createClient();
+  const { error } = await supabase.from("messages").update({ status: "opened" }).eq("template", "codes").eq("recipient_parent_id", id.data).eq("status", "draft");
+  if (error) console.error("[codes] mark opened:", error.message);
 }

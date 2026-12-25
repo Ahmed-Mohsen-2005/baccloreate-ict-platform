@@ -45,7 +45,7 @@ export function GroupForm({ grades, group }: { grades: GradeOption[]; group?: Gr
     <form {...keepValues(action)} className="flex flex-col gap-4">
       {group && <input type="hidden" name="id" value={group.id} />}
       <input type="hidden" name="schedule" value={JSON.stringify(slots)} />
-      {state.failed && <Notice tone="error">{tc("errorGeneric")}</Notice>}
+      {state.failed && <Notice tone="error">{tc("notSaved")}</Notice>}
 
       <Field id="group-name" label={t("name")} error={err.name && t("errors.name")}>
         <Input id="group-name" name="name" defaultValue={group?.name} placeholder={t("namePlaceholder")} required aria-invalid={Boolean(err.name)} />

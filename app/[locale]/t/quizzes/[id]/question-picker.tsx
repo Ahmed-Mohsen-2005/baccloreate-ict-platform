@@ -1,6 +1,6 @@
 "use client";
 
-import { useMemo, useState, useTransition } from "react";
+import { useEffect, useMemo, useState, useTransition } from "react";
 import { useTranslations } from "next-intl";
 import { useToast } from "@/components/app/toast";
 import { LessonSelect } from "@/components/practice/lesson-select";
@@ -29,6 +29,22 @@ export function QuestionPicker({ quizId, grades, questions, initial, publish }: 
   const inQuiz = new Set(items.map((i) => i.id));
   const bank = questions.filter((q) => !inQuiz.has(q.id) && (!lesson || q.lesson_id === lesson) && (!search.trim() || matchesSearch(search, [q.stem])));
   const dirty = JSON.stringify(items) !== saved;
+  // Leaving with unsaved picks asks first: closing the tab, and any link on the page.
+  useEffect(() => {
+    if (!dirty) return;
+    const onUnload = (e: BeforeUnloadEvent) => e.preventDefault();
+    const onClick = (e: MouseEvent) => {
+      if (!(e.target as HTMLElement).closest?.("a[href]") || window.confirm(t("leave"))) return;
+      e.preventDefault();
+      e.stopPropagation();
+    };
+    window.addEventListener("beforeunload", onUnload);
+    document.addEventListener("click", onClick, true);
+    return () => {
+      window.removeEventListener("beforeunload", onUnload);
+      document.removeEventListener("click", onClick, true);
+    };
+  }, [dirty, t]);
   const total = items.reduce((n, i) => n + i.points, 0);
   const add = (ids: string[]) => setItems((all) => [...all, ...ids.map((id) => ({ id, points: 1 }))]);
 

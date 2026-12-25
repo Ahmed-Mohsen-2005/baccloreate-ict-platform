@@ -30,7 +30,7 @@ export function CheckinPanel({ sessionId, checkinUrl, actions, onRunning }: { se
     if (!res.ok) return;
     setCode(res.code);
     setSeconds(ROTATE_EVERY_MS / 1000);
-    setSvg(await QRCode.toString(`${checkinUrl}?code=${res.code}`, { type: "svg", margin: 1, errorCorrectionLevel: "M" }));
+    setSvg(await QRCode.toString(`${checkinUrl}${res.code}`, { type: "svg", margin: 1, errorCorrectionLevel: "M" }));
   }, [sessionId, checkinUrl, actions]);
 
   useEffect(() => {

@@ -24,7 +24,7 @@ export function Button({ variant = "primary", className = "", ...props }: Compon
 }
 
 const inputClass =
-  "block w-full min-h-12 rounded-[var(--radius-control)] border border-ruling bg-surface px-3 text-base text-ink " +
+  "block w-full min-h-12 rounded-[var(--radius-control)] border border-control bg-surface px-3 text-base text-ink " +
   "placeholder:text-pencil aria-[invalid=true]:border-margin";
 
 export function Input({ className = "", ...props }: ComponentProps<"input">) {

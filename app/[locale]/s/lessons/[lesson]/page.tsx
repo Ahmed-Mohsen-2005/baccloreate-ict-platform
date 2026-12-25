@@ -43,7 +43,7 @@ export default async function LessonPage({ params }: { params: Promise<{ locale:
 
   return (
     <div className={domainClass(domain)}>
-      <Link href="/s" className="inline-block py-2 text-sm text-pencil underline underline-offset-4">
+      <Link href="/s/map" className="inline-flex min-h-11 items-center text-sm text-pencil underline underline-offset-4">
         {t("back")}
       </Link>
       <LessonHeader domain={domain} code={lesson.code} title={localTitle(lesson, titleLocale)} mastery={mine ? mine.known / mine.total : 0} page={page ? tc("page", { page }) : null} />

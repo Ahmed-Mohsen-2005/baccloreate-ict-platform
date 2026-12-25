@@ -24,7 +24,8 @@ export async function loginWithCode(_prev: LoginState, formData: FormData): Prom
     ip: await clientIp(),
   });
   if (!result.ok) return { error: result.error };
-  redirect({ href: result.home, locale: await getLocale() });
+  const checkin = String(formData.get("checkin") ?? "");
+  redirect({ href: kind === "student" && /^[0-9]{4}$/.test(checkin) ? { pathname: "/s/checkin", query: { code: checkin } } : result.home, locale: await getLocale() });
   return {};
 }
 

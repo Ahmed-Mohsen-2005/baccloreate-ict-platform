@@ -23,6 +23,12 @@ function slotMinute(slot: ScheduleSlot): number {
 
 export type NextSession = { slot: ScheduleSlot; startsAt: Date; inProgress: boolean; minutesUntil: number };
 
+/** The instant when the local clock will be `minutes` further on. Differs from adding them when the clocks change in between. */
+function wallClockIn(now: Date, minutes: number, timeZone: string): Date {
+  const local = new Date(now.getTime() + tzOffsetMinutes(new Date(Math.floor(now.getTime() / 60_000) * 60_000), timeZone) * 60_000 + minutes * 60_000);
+  return zonedToUtc(local.getUTCFullYear(), local.getUTCMonth() + 1, local.getUTCDate(), local.getUTCHours(), local.getUTCMinutes(), timeZone);
+}
+
 /**
  * The session happening now (until it ends) or the next one to start.
  * `joinWindowMinutes` treats a session as "now" shortly before it starts, for the Join Meet button.
@@ -41,7 +47,7 @@ export function nextSession(slots: ScheduleSlot[], now: Date, timeZone = "Africa
     if (inProgress) delta = -sinceStart;
     const candidate: NextSession = {
       slot,
-      startsAt: new Date(now.getTime() + delta * 60_000 - (now.getSeconds() * 1000 + now.getMilliseconds())),
+      startsAt: wallClockIn(now, delta, timeZone),
       inProgress,
       minutesUntil: delta,
     };

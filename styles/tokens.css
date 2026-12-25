@@ -13,6 +13,7 @@
   --ink: #0f1b2b;
   --pencil: #4a586b;
   --ruling: #cfd8e6;
+  --control: #75839a;      /* edges of fields: 3:1 on both surfaces */
   --margin: #b92828;       /* errors, absence */
   --focus: #1c5ab2;
   --accent: var(--d-cipher); /* the platform colour; a .domain-* class overrides it */
@@ -35,6 +36,7 @@
     --ink: #edf3fb;
     --pencil: #a6b5c9;
     --ruling: #24344a;
+    --control: #6b7c95;
     --margin: #f48a86;
     --focus: #8fb6f6;
 
@@ -56,6 +58,7 @@
   --ink: #edf3fb;
   --pencil: #a6b5c9;
   --ruling: #24344a;
+  --control: #6b7c95;
   --margin: #f48a86;
   --focus: #8fb6f6;
 

@@ -47,7 +47,7 @@ export function getDemoClass(locale: string): ClassData {
     endsAt: new Date(starts.getTime() + 2 * 3600_000).toISOString(),
     timeZone: "Africa/Cairo",
     meetUrl: null,
-    checkinUrl: "https://example.com/demo",
+    checkinUrl: "https://example.com/demo?checkin=",
     lessonId: "a",
     units: [{ id: "u", title: tr("وحدة تجريبية", "Sample unit"), lessons: [{ id: "a", title: tr("درس تجريبي أول", "First sample lesson") }, { id: "b", title: tr("درس تجريبي تاني", "Second sample lesson") }] }],
     materials: [

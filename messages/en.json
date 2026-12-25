@@ -476,7 +476,15 @@
       "parentPhoneHint": "The sign-in code goes here. If they have another child with you, both will be linked.",
       "studentPhone": "Student's mobile",
       "parentEmail": "Parent's email",
-      "consent": "I confirm the parent agreed to the student's data being stored on the platform for academic follow-up."
+      "consent": "I confirm the parent agreed to the student's data being stored on the platform for academic follow-up.",
+      "unlink": "Unlink",
+      "unlinkNamed": "Unlink {phone}",
+      "unlinkTitle": "Unlink this parent?",
+      "unlinkBody": "The owner of {phone} can no longer see anything about {name}. If they have no other child here, their account stops.",
+      "unlinked": "Unlinked",
+      "linkLabel": "Add a parent by phone",
+      "link": "Add",
+      "linked": "Added. Send them the codes from “Send the family's codes”."
     },
     "import": {
       "title": "Upload student file",
@@ -538,7 +546,10 @@
       "family": "Family {phone}",
       "filterUnsent": "Not sent",
       "filterAll": "All",
-      "noTitle": "Add the platform name in settings so it appears in the message."
+      "noTitle": "Add the platform name in settings so it appears in the message.",
+      "againTitle": "New codes for {names}?",
+      "againBody": "The old codes stop working, and any phone signed in with them is signed out until the new code is typed.",
+      "againConfirm": "Make new codes"
     },
     "materials": {
       "title": "Materials",
@@ -658,7 +669,9 @@
       "past": "Past classes",
       "pastHint": "The last two weeks, if you need to correct attendance.",
       "markedCount": "{count, plural, one {# student marked} other {# students marked}}",
-      "notMarked": "Attendance not taken"
+      "notMarked": "Attendance not taken",
+      "noteWritten": "written",
+      "toGroups": "Set the group times"
     },
     "joinRequests": {
       "title": "Join requests",
@@ -671,7 +684,9 @@
       "rejected": "Rejected",
       "approvedDone": "{name}'s request approved",
       "rejectNamed": "Reject {name}'s request?",
-      "rejectBody": "It leaves this list. If you change your mind, the parent can send a new request."
+      "rejectBody": "It leaves this list. If you change your mind, the parent can send a new request.",
+      "parentEmail": "Parent email in the request:",
+      "knownFamily": "This parent's number already belongs to a family here. Check with them that they sent the request before you accept it."
     },
     "settings": {
       "title": "Settings",
@@ -701,7 +716,8 @@
       "teacherNameHint": "For more than one teacher, separate the names with a comma.",
       "bioHint": "Two lines per teacher, in the same order as the names, with an empty line between them.",
       "removeNamed": "Remove {email}?",
-      "removeBody": "This email can no longer sign in as a teacher, unless it is in the server settings."
+      "removeBody": "They are signed out as a teacher at once and cannot come back, unless the email is also in the server settings.",
+      "you": "Your account"
     },
     "finder": {
       "label": "Student or group name",
@@ -876,7 +892,8 @@
         "random": "Add at random",
         "randomCount": "How many random questions",
         "available": "{count} available",
-        "used": "Asked before"
+        "used": "Asked before",
+        "leave": "Some questions are not saved. Leave without saving them?"
       },
       "results": {
         "papers": "{done} of {total} handed in",
@@ -889,7 +906,9 @@
         "hardEmpty": "No mistakes recorded so far.",
         "wrongBy": "{wrong} of {total} got it wrong"
       },
-      "gradeFirst": "The quiz is closed, but some written answers need your marks first. Results are not out yet."
+      "gradeFirst": "The quiz is closed, but some written answers need your marks first. Results are not out yet.",
+      "publishSaved": "Saved settings: {minutes, plural, =0 {no time limit} one {# minute} other {# minutes}}, opens {opens}.",
+      "neverCloses": "It never closes."
     },
     "grades": {
       "title": "Grade book",
@@ -946,7 +965,10 @@
         "invalid": "That code is wrong or has expired. Ask your teacher for the current one.",
         "rateLimited": "Too many attempts. Wait 10 minutes and try again.",
         "generic": "Something went wrong. Try again."
-      }
+      },
+      "doneLate": "You're checked in as late. Have a good class!",
+      "doneAbsent": "Your teacher had already marked you absent, so nothing changed. Tell them you are here.",
+      "home": "Go to my page"
     },
     "checkinButton": "Check in now",
     "hello": "Hi {name}",
@@ -1207,7 +1229,8 @@
       "next": "Next class",
       "contact": "Message the teacher on WhatsApp",
       "failed": "Your reply wasn't sent. Try again.",
-      "teacherVoice": "From the teacher"
+      "teacherVoice": "From the teacher",
+      "sendReply": "Send reply"
     },
     "student": {
       "title": "Feedback for you",

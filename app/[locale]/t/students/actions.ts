@@ -3,6 +3,7 @@
 import { revalidatePath } from "next/cache";
 import { getLocale } from "next-intl/server";
 import { z } from "zod";
+import { result, type ActionResult } from "@/lib/action-result";
 import { requireRole } from "@/lib/auth/viewer";
 import { readNewStudent, type NewStudentError } from "@/lib/new-student";
 import { normalisePhone } from "@/lib/phone";
@@ -100,4 +101,24 @@ export async function updateStudent(_prev: StudentFormState, formData: FormData)
   if (error) return { failed: true };
   revalidatePath("/[locale]/t/students", "layout");
   return { saved: true };
+}
+
+/** Adds another parent by phone, e.g. after a wrong number was imported. */
+export async function linkParent(form: FormData): Promise<ActionResult> {
+  await requireRole("teacher", await getLocale());
+  const phone = normalisePhone(String(form.get("phone") ?? ""));
+  if (!phone.ok) return { ok: false };
+  const supabase = await createClient();
+  const { error } = await supabase.rpc("link_parent", { p_student: z.uuid().parse(form.get("student_id")), p_phone: phone.e164, p_email: "" });
+  revalidatePath("/[locale]/t/students", "layout");
+  return result(error, "students");
+}
+
+/** Ends a parent's access to this student at once. */
+export async function unlinkParent(form: FormData): Promise<ActionResult> {
+  await requireRole("teacher", await getLocale());
+  const supabase = await createClient();
+  const { error } = await supabase.rpc("unlink_parent", { p_student: z.uuid().parse(form.get("student_id")), p_parent: z.uuid().parse(form.get("parent_id")) });
+  revalidatePath("/[locale]/t/students", "layout");
+  return result(error, "students");
 }

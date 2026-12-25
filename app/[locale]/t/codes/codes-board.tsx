@@ -5,7 +5,8 @@ import { useFormatter, useLocale, useTranslations } from "next-intl";
 import { Term } from "@/components/term";
 import { Button, Notice, buttonClass } from "@/components/ui";
 import { formatCode } from "@/lib/code-format";
-import { prepareFamilyCodes, type PrepareResult } from "./actions";
+import { ConfirmAction } from "@/components/app/confirm-action";
+import { markCodesOpened, prepareFamilyCodes, type PrepareResult } from "./actions";
 
 export type Family = { parentId: string; phone: string; children: string[]; lastSentAt: string | null };
 
@@ -73,7 +74,7 @@ export function CodesBoard({ families }: { families: Family[] }) {
                 </dl>
                 <p className="text-xs text-pencil">{t("codesShownOnce")}</p>
                 <div className="flex flex-wrap gap-2">
-                  <a href={result.link} target="_blank" rel="noopener noreferrer" className={buttonClass("primary")}>
+                  <a href={result.link} target="_blank" rel="noopener noreferrer" onClick={() => void markCodesOpened(family.parentId)} className={buttonClass("primary")}>
                     {t("open")}
                   </a>
                   <Button type="button" variant="secondary" onClick={() => goNext(index)}>
@@ -83,16 +84,24 @@ export function CodesBoard({ families }: { families: Family[] }) {
               </div>
             ) : (
               <div className="mt-3 flex flex-col gap-2">
-                {result && !result.ok && <Notice tone="error">{tc("errorGeneric")}</Notice>}
-                <Button
-                  type="button"
-                  variant={family.lastSentAt ? "secondary" : "primary"}
-                  disabled={busy === family.parentId}
-                  onClick={() => prepare(family.parentId)}
-                  className="self-start"
-                >
-                  {busy === family.parentId ? tc("loading") : family.lastSentAt ? t("prepareAgain") : t("prepare")}
-                </Button>
+                {result && !result.ok && <Notice tone="error">{tc("notSaved")}</Notice>}
+                {family.lastSentAt ? (
+                  <span className="self-start">
+                    <ConfirmAction
+                      action={async () => { prepare(family.parentId); return { ok: true }; }}
+                      fields={{}}
+                      label={t("prepareAgain")}
+                      title={t("againTitle", { names: family.children.join(separator) })}
+                      body={t("againBody")}
+                      confirm={t("againConfirm")}
+                      done={tc("loading")}
+                    />
+                  </span>
+                ) : (
+                  <Button type="button" disabled={busy === family.parentId} onClick={() => prepare(family.parentId)} className="self-start">
+                    {busy === family.parentId ? tc("loading") : t("prepare")}
+                  </Button>
+                )}
               </div>
             )}
           </li>

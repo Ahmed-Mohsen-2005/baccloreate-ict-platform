@@ -41,8 +41,8 @@ export function Acknowledge({ feedbackId, seen, reply, acknowledge }: { feedback
   return (
     <div className="mt-6 border-t border-ink/10 pt-5">
       <label htmlFor={`reply-${feedbackId}`} className="text-base font-semibold">{t("reply")}</label>
-      <textarea id={`reply-${feedbackId}`} dir="auto" maxLength={500} value={text} onChange={(e) => setText(e.target.value)} className="mt-1.5 block min-h-20 w-full rounded-2xl border-[1.5px] border-ink/15 bg-surface p-3" />
-      <button type="button" disabled={pending} onClick={send} className="v2-cta mt-3 w-full">{t("read")}</button>
+      <textarea id={`reply-${feedbackId}`} dir="auto" maxLength={500} value={text} onChange={(e) => setText(e.target.value)} className="mt-1.5 block min-h-20 w-full rounded-2xl border-[1.5px] border-control bg-surface p-3" />
+      <button type="button" disabled={pending} onClick={send} className="v2-cta mt-3 w-full">{t(text.trim() ? "sendReply" : "read")}</button>
       {failed && <p role="alert" className="mt-3 font-semibold text-margin">{t("failed")}</p>}
     </div>
   );

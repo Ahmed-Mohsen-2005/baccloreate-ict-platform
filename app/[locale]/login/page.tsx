@@ -8,7 +8,7 @@ import { pageTitle } from "@/lib/page-title";
 import { startGoogleSignIn } from "./actions";
 import { CodeForm } from "./code-form";
 
-type Props = { params: Promise<{ locale: string }>; searchParams: Promise<{ as?: string; error?: string; why?: string }> };
+type Props = { params: Promise<{ locale: string }>; searchParams: Promise<{ as?: string; error?: string; why?: string; checkin?: string }> };
 
 const GOOGLE_ERRORS = ["google_unknown", "google_failed", "not_teacher", "generic"] as const;
 
@@ -18,12 +18,14 @@ export const generateMetadata = pageTitle("login");
 export default async function LoginPage({ params, searchParams }: Props) {
   const { locale } = await params;
   setRequestLocale(locale);
-  const { as, error, why } = await searchParams;
+  const { as, error, why, checkin } = await searchParams;
   const reason = /^[a-z_]{2,20}$/.test(why ?? "") ? why : null; // short code for support, never free text
   const t = await getTranslations("login");
 
   const [viewer, settings] = await Promise.all([getViewer(), getSiteSettings()]);
-  if (viewer?.role) redirect({ href: homeFor(viewer.role), locale });
+  // The attendance QR opens this page, so it works whether or not the student is signed in.
+  const scanned = /^[0-9]{4}$/.test(checkin ?? "") ? checkin : undefined;
+  if (viewer?.role) redirect({ href: scanned && viewer.role === "student" ? { pathname: "/s/checkin", query: { code: scanned } } : homeFor(viewer.role), locale });
 
   const who = as === "parent" || as === "teacher" ? as : "student";
   const googleError = GOOGLE_ERRORS.find((e) => e === error);
@@ -60,7 +62,7 @@ export default async function LoginPage({ params, searchParams }: Props) {
           )}
           {who === "teacher" ? google : (
             <>
-              <CodeForm key={who} kind={who} />
+              <CodeForm key={who} kind={who} checkin={who === "student" ? scanned : undefined} />
               <p className="flex items-center gap-4 text-sm text-pencil before:h-px before:flex-1 before:bg-ink/15 after:h-px after:flex-1 after:bg-ink/15">{t("or")}</p>
               {google}
             </>

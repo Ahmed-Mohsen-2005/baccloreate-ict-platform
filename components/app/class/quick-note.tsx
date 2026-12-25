@@ -16,18 +16,21 @@ export function QuickNote({ student, save, onClose, onSaved }: { student: Roster
   const ta = useTranslations("teacher.attendance");
   const tc = useTranslations("common");
   const [part, setPart] = useState<(typeof PARTS)[number]>("strength");
-  const [text, setText] = useState("");
+  const [texts, setTexts] = useState({ strength: "", improve: "", home_action: "" });
+  const text = texts[part];
+  const setText = (value: string) => setTexts((all) => ({ ...all, [part]: value }));
+  const written = PARTS.some((p) => texts[p].trim());
   const [audience, setAudience] = useState<FeedbackAudience>("parent");
   const [error, setError] = useState<"empty" | "failed" | null>(null);
   const [pending, start] = useTransition();
   if (!student) return null;
 
   const submit = () => {
-    if (!text.trim()) return setError("empty");
+    if (!written) return setError("empty");
     const form = new FormData();
     form.set("student_id", student.id);
     form.set("audience", audience);
-    for (const p of PARTS) form.set(p, p === part ? text : "");
+    for (const p of PARTS) form.set(p, texts[p]);
     start(async () => {
       const result: FeedbackResult = save ? await save(form).catch(() => ({ ok: false as const, reason: "failed" as const })) : { ok: true };
       if (result.ok) onSaved(student);
@@ -39,11 +42,11 @@ export function QuickNote({ student, save, onClose, onSaved }: { student: Roster
     <Dialog.Root open onOpenChange={(o) => !o && !pending && onClose()}>
       <Dialog.Portal>
         <Dialog.Overlay className="fixed inset-0 z-40 bg-black/50" />
-        <Dialog.Content aria-describedby={undefined} onInteractOutside={(e) => text.trim() && e.preventDefault()} className="v2-sheet v2-panel domain-cipher">
+        <Dialog.Content aria-describedby={undefined} onInteractOutside={(e) => written && e.preventDefault()} className="v2-sheet v2-panel domain-cipher">
           <Dialog.Title className="text-xl font-extrabold">{ta("noteOn", { name: student.name })}</Dialog.Title>
           <div role="group" aria-label={ta("noteKind")} className="mt-4 grid grid-cols-3 gap-1 rounded-2xl bg-ink/6 p-1">
             {PARTS.map((p) => (
-              <button key={p} type="button" aria-pressed={part === p} onClick={() => setPart(p)} className="min-h-11 rounded-xl px-1 text-sm font-semibold leading-tight aria-pressed:bg-accent aria-pressed:text-paper">{t(`part.${p}`)}</button>
+              <button key={p} type="button" aria-pressed={part === p} onClick={() => setPart(p)} className="min-h-11 rounded-xl px-1 text-sm font-semibold leading-tight aria-pressed:bg-accent aria-pressed:text-paper">{t(`part.${p}`)}{texts[p].trim() && <span className="ms-1 inline-block size-2 rounded-full bg-current"><span className="sr-only">{ta("noteWritten")}</span></span>}</button>
             ))}
           </div>
           <ul aria-label={t("compose.pick")} className="mt-3 flex flex-wrap gap-2">

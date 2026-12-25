@@ -17,10 +17,12 @@ export default async function SettingsPage({ params }: { params: Promise<{ local
   const t = await getTranslations("teacher.settings");
   const tc = await getTranslations("common");
   const supabase = await createClient();
-  const [settings, { data: allowlist }] = await Promise.all([
+  const [settings, { data: allowlist }, { data: auth }] = await Promise.all([
     getSiteSettings(),
     supabase.from("teacher_allowlist").select("email").order("email"),
+    supabase.auth.getClaims(),
   ]);
+  const me = String(auth?.claims?.email ?? "").toLowerCase();
 
   return (
     <>
@@ -37,7 +39,7 @@ export default async function SettingsPage({ params }: { params: Promise<{ local
             {(allowlist ?? []).map((row) => (
               <li key={row.email} className="flex items-center justify-between gap-2">
                 <Term>{row.email}</Term>
-                <ConfirmAction
+                {row.email === me ? <span className="text-sm text-pencil">{t("you")}</span> : <ConfirmAction
                   action={removeAllowlistEmail}
                   fields={{ email: row.email }}
                   label={tc("delete")}
@@ -45,7 +47,7 @@ export default async function SettingsPage({ params }: { params: Promise<{ local
                   body={t("removeBody")}
                   confirm={tc("delete")}
                   done={tc("deleted")}
-                />
+                />}
               </li>
             ))}
           </ul>

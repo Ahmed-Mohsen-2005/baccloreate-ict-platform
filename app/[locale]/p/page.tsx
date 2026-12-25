@@ -1,5 +1,6 @@
 import { getTranslations, setRequestLocale } from "next-intl/server";
 import { AnnouncementFeed } from "@/components/announcement-feed";
+import { ActionForm } from "@/components/app/action-form";
 import { ParentHome, type ChildData } from "@/components/app/parent-home";
 import { Button } from "@/components/ui";
 import { requireRole } from "@/lib/auth/viewer";
@@ -52,12 +53,12 @@ export default async function ParentPage({ params }: { params: Promise<{ locale:
       feedback: notes.filter((n) => n.row.student_id === child.id).map((n) => toFeedbackItem(n)),
       practice: { quizzes: quizzes.get(child.id) ?? [], week: weeks.get(child.id) ?? [] },
       consent: confirmed.has(child.id) ? undefined : (
-        <form action={confirmConsent} className="rounded-3xl border-2 border-accent p-5">
+        <ActionForm action={confirmConsent} done={t("consentDone")} className="rounded-3xl border-2 border-accent p-5">
           <p className="text-xl font-extrabold">{t("consentTitle")}</p>
           <p className="mb-4 mt-1 text-base">{t("consentBody", { name: child.display_name })}</p>
           <input type="hidden" name="student_id" value={child.id} />
           <Button type="submit" className="w-full">{t("consentAgree")}</Button>
-        </form>
+        </ActionForm>
       ),
     };
   });

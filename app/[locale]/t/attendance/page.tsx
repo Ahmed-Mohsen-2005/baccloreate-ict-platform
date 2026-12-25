@@ -22,7 +22,7 @@ export default async function ClassesPage({ params }: { params: Promise<{ locale
     <>
       <PageTitle intro={t("intro")}>{t("title")}</PageTitle>
       {sessions.length === 0 ? (
-        <p className="text-pencil">{t("noSessions")}</p>
+        <p className="text-pencil">{t("noSessions")} <Link href="/t/groups" className="font-semibold text-ink underline underline-offset-4">{t("toGroups")}</Link></p>
       ) : (
         <ul className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
           {sessions.map((s) => {

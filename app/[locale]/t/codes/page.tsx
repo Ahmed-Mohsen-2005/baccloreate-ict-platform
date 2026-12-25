@@ -9,12 +9,12 @@ import { pageTitle } from "@/lib/page-title";
 
 export const generateMetadata = pageTitle("teacher.codes");
 
-type Props = { params: Promise<{ locale: string }>; searchParams: Promise<{ show?: string }> };
+type Props = { params: Promise<{ locale: string }>; searchParams: Promise<{ show?: string; family?: string }> };
 
 export default async function CodesPage({ params, searchParams }: Props) {
   const { locale } = await params;
   setRequestLocale(locale);
-  const { show } = await searchParams;
+  const { show, family } = await searchParams;
   const showAll = show === "all";
   const t = await getTranslations("teacher.codes");
   const supabase = await createClient();
@@ -23,7 +23,7 @@ export default async function CodesPage({ params, searchParams }: Props) {
     supabase.from("parents").select("id, phone_e164").is("deleted_at", null),
     supabase.from("guardianships").select("parent_id, student_id"),
     supabase.from("students").select("id, display_name").eq("status", "active").is("deleted_at", null),
-    supabase.from("messages").select("recipient_parent_id, created_at").eq("template", "codes").order("created_at", { ascending: false }),
+    supabase.from("messages").select("recipient_parent_id, created_at").eq("template", "codes").neq("status", "draft").order("created_at", { ascending: false }),
     getSiteSettings(),
   ]);
 
@@ -41,7 +41,7 @@ export default async function CodesPage({ params, searchParams }: Props) {
         .filter((n): n is string => Boolean(n)),
       lastSentAt: lastSent.get(p.id) ?? null,
     }))
-    .filter((f) => f.children.length > 0 && (showAll || !f.lastSentAt))
+    .filter((f) => f.children.length > 0 && (family ? f.parentId === family : showAll || !f.lastSentAt))
     .sort((a, b) => (a.children[0] ?? "").localeCompare(b.children[0] ?? "", locale));
 
   return (
@@ -55,7 +55,7 @@ export default async function CodesPage({ params, searchParams }: Props) {
       <nav className="mb-4 flex gap-2 text-sm">
         <Link
           href={{ pathname: "/t/codes" }}
-          aria-current={!showAll ? "page" : undefined}
+          aria-current={!showAll && !family ? "page" : undefined}
           className="inline-flex min-h-11 items-center rounded-full bg-ink/6 px-4 font-semibold no-underline aria-[current=page]:bg-accent aria-[current=page]:text-paper"
         >
           {t("filterUnsent")}
@@ -68,7 +68,7 @@ export default async function CodesPage({ params, searchParams }: Props) {
           {t("filterAll")}
         </Link>
       </nav>
-      <CodesBoard families={families} />
+      <CodesBoard key={family ?? show ?? ""} families={families} />
     </>
   );
 }

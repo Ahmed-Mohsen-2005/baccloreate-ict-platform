@@ -96,12 +96,19 @@ export function WorldMap({ units, currentId, hrefBase, known }: { /** real app: 
               {unit.lessons.map((lesson, i) => {
                 const index = start + i;
                 const state = index < currentIndex ? "done" : index === currentIndex ? "current" : "upcoming";
+                // Inside the link, so tapping the name works too.
+                const label = (
+                  <span aria-hidden className={`absolute top-1/2 line-clamp-3 -translate-y-1/2 text-start font-sans text-sm font-semibold leading-snug ${x(index) > 60 ? "end-full me-3 w-40 text-end" : `start-full ms-3 ${x(index) < 40 ? "w-40" : "w-24 sm:w-44"}`} ${state === "upcoming" ? "text-pencil" : "text-ink"}`}>
+                    {lesson.title}
+                  </span>
+                );
                 return (
                   <li key={lesson.id} data-current={state === "current" || undefined} className="absolute -translate-y-1/2 translate-x-[-50%] rtl:translate-x-[50%]" style={{ top: ROW * (i + 0.5), insetInlineStart: `${x(index)}%` }}>
                     {live ? (
                       <Link href={`${hrefBase}${lesson.id}`} aria-label={`${lesson.code} ${lesson.title}${masteryOf(index) > 0 ? `, ${t("known", { percent: Math.round(masteryOf(index) * 100) })}` : ""}`} className={nodeClass(state)}>
                         {state === "current" && <span className="v2-ring" aria-hidden />}
                         <span aria-hidden><LessonCode code={lesson.code} size="md" mastery={masteryOf(index)} /></span>
+                        {label}
                       </Link>
                     ) : (
                     <motion.button
@@ -114,11 +121,9 @@ export function WorldMap({ units, currentId, hrefBase, known }: { /** real app: 
                     >
                       {state === "current" && <span className="v2-ring" aria-hidden />}
                       <span aria-hidden><LessonCode code={lesson.code} size="md" mastery={masteryOf(index)} /></span>
+                      {label}
                     </motion.button>
                     )}
-                    <span aria-hidden className={`pointer-events-none absolute top-1/2 line-clamp-3 -translate-y-1/2 text-sm font-semibold leading-snug ${x(index) > 60 ? "end-full me-3 w-40 text-end" : `start-full ms-3 ${x(index) < 40 ? "w-40" : "w-24 sm:w-44"}`} ${state === "upcoming" ? "text-pencil" : ""}`}>
-                      {lesson.title}
-                    </span>
                   </li>
                 );
               })}

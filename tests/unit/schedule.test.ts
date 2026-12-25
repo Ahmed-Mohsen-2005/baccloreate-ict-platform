@@ -37,6 +37,12 @@ describe("nextSession", () => {
     expect(s?.startsAt.toISOString()).toBe("2026-12-01T16:30:00.000Z"); // Tue 18:30 Cairo
   });
 
+  it("keeps the local time when the clocks change before the class", () => {
+    // Cairo leaves summer time at the end of 2026-10-29 (Thursday): 16:00 on Saturday is UTC+2, not UTC+3.
+    const s = nextSession(slots, new Date("2026-10-28T09:00:00Z"));
+    expect(s?.startsAt.toISOString()).toBe("2026-10-31T14:00:00.000Z");
+  });
+
   it("returns null with no slots", () => {
     expect(nextSession([], SAT_1500_CAIRO)).toBeNull();
   });

@@ -11,6 +11,7 @@
   --color-ink: var(--ink);
   --color-pencil: var(--pencil);
   --color-ruling: var(--ruling);
+  --color-control: var(--control);
   --color-margin: var(--margin);
   --color-accent: var(--accent, var(--ink));
   --color-focus: var(--focus);

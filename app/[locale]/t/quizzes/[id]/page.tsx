@@ -83,7 +83,7 @@ export default async function QuizPage({ params }: { params: Promise<{ locale: s
           <div className="mt-3">{settings}</div>
         </details>
         <QuestionPicker quizId={id} grades={grades} questions={questions} initial={(items ?? []).map((x) => ({ id: x.question_id, points: Number(x.points) }))}
-          publish={stage === "draft" && <ConfirmAction action={publishQuiz} fields={{ id }} variant="primary" label={t("publish")} title={t("publishTitle")} body={t("publishBody", { students: audience(quiz, chosen, roster).length, questions: items?.length ?? 0 })} confirm={t("publish")} done={t("published")} />} />
+          publish={stage === "draft" && <ConfirmAction action={publishQuiz} fields={{ id }} variant="primary" label={t("publish")} title={t("publishTitle")} body={`${t("publishBody", { students: audience(quiz, chosen, roster).length, questions: items?.length ?? 0 })} ${t("publishSaved", { minutes: quiz.duration_minutes ?? 0, opens: when(quiz.opens_at) })} ${quiz.closes_at ? t("closes", { date: when(quiz.closes_at) }) : t("neverCloses")}`} confirm={t("publish")} done={t("published")} />} />
       </>
     );
   }

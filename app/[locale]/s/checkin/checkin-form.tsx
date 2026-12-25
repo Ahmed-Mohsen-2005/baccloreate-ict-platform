@@ -2,6 +2,8 @@
 
 import { useActionState } from "react";
 import { useTranslations } from "next-intl";
+import { Link } from "@/i18n/navigation";
+import { keepValues } from "@/components/app/action-form";
 import { Button, Field, Input, Notice } from "@/components/ui";
 import { checkIn, type CheckinState } from "./actions";
 
@@ -9,10 +11,15 @@ export function CheckinForm({ initialCode }: { initialCode: string }) {
   const t = useTranslations("student.checkin");
   const [state, action, pending] = useActionState<CheckinState, FormData>(checkIn, {});
 
-  if (state.done) return <Notice tone="success">{t("done")}</Notice>;
+  if (state.done) return (
+    <div className="flex flex-col items-start gap-4">
+      <Notice tone={state.done === "absent" ? "error" : "success"}>{t(state.done === "absent" ? "doneAbsent" : state.done === "late" ? "doneLate" : "done")}</Notice>
+      <Link href="/s" className="v2-cta">{t("home")}</Link>
+    </div>
+  );
 
   return (
-    <form action={action} className="flex flex-col gap-4" noValidate>
+    <form {...keepValues(action)} className="flex flex-col gap-4" noValidate>
       <Field id="code" label={t("codeLabel")} hint={t("hint")} error={state.error && t(`errors.${state.error}`)}>
         <Input
           id="code"

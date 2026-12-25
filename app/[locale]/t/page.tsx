@@ -25,7 +25,7 @@ export default async function DashboardPage({ params }: { params: Promise<{ loca
     supabase.from("students").select("id", { count: "exact", head: true }).is("deleted_at", null).is("group_id", null),
     supabase.from("join_requests").select("id", { count: "exact", head: true }).eq("status", "pending"),
     supabase.from("parents").select("id").is("deleted_at", null),
-    supabase.from("messages").select("recipient_parent_id").eq("template", "codes"),
+    supabase.from("messages").select("recipient_parent_id").eq("template", "codes").neq("status", "draft"),
     getSiteSettings(),
     supabase.from("groups").select("id, name").is("archived_at", null).order("name"),
     supabase.from("feedback").select("id, student_id, audience, created_at").order("created_at", { ascending: false }).limit(1000),

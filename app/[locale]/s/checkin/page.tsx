@@ -6,7 +6,7 @@ import { pageTitle } from "@/lib/page-title";
 
 export const generateMetadata = pageTitle("student.checkin");
 
-/** Reached by typing the code, or by scanning the teacher's QR (which opens this page with ?code=). */
+/** Reached by typing the code, or by scanning the teacher's QR (which comes here through the sign-in page with ?code=). */
 export default async function CheckinPage({ params, searchParams }: { params: Promise<{ locale: string }>; searchParams: Promise<{ code?: string }> }) {
   const { locale } = await params;
   setRequestLocale(locale);

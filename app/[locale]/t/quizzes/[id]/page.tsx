@@ -74,9 +74,7 @@ export default async function QuizPage({ params }: { params: Promise<{ locale: s
       <>
         {header}
         <div className="mb-8 flex flex-wrap items-center gap-3">
-          {stage === "draft" ? (
-            <ConfirmAction action={publishQuiz} fields={{ id }} variant="primary" label={t("publish")} title={t("publishTitle")} body={t("publishBody", { students: audience(quiz, chosen, roster).length, questions: items?.length ?? 0 })} confirm={t("publish")} done={t("published")} />
-          ) : <Notice>{t("liveNotice")}</Notice>}
+          {stage !== "draft" && <Notice>{t("liveNotice")}</Notice>}
           {remove}
         </div>
         {bank.length === 0 && <div className="mb-6"><Notice>{t("bankEmpty")} <Link href="/t/questions" className="font-semibold underline">{t("toBank")}</Link></Notice></div>}
@@ -84,7 +82,8 @@ export default async function QuizPage({ params }: { params: Promise<{ locale: s
           <summary className="min-h-11 cursor-pointer text-lg font-extrabold">{t("settings")}</summary>
           <div className="mt-3">{settings}</div>
         </details>
-        <QuestionPicker quizId={id} grades={grades} questions={questions} initial={(items ?? []).map((x) => ({ id: x.question_id, points: Number(x.points) }))} />
+        <QuestionPicker quizId={id} grades={grades} questions={questions} initial={(items ?? []).map((x) => ({ id: x.question_id, points: Number(x.points) }))}
+          publish={stage === "draft" && <ConfirmAction action={publishQuiz} fields={{ id }} variant="primary" label={t("publish")} title={t("publishTitle")} body={t("publishBody", { students: audience(quiz, chosen, roster).length, questions: items?.length ?? 0 })} confirm={t("publish")} done={t("published")} />} />
       </>
     );
   }
@@ -152,7 +151,7 @@ export default async function QuizPage({ params }: { params: Promise<{ locale: s
           {review(toGrade)}
         </section>
       )}
-      <QuizResults rows={rows} hard={hard} studentHref={`${locale === "en" ? "/en" : ""}/t/students/`} />
+      <QuizResults rows={rows} hard={hard} studentHref="/t/students/" />
       {graded.length > 0 && <details className="mt-10"><summary className="min-h-11 cursor-pointer text-lg font-extrabold">{t("graded", { count: graded.length })}</summary><div className="mt-3">{review(graded)}</div></details>}
     </>
   );

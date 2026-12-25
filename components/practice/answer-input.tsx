@@ -16,8 +16,8 @@ function Mark({ right }: { right: boolean }) {
 }
 
 /** The one place a question is answered, in practice and in a quiz. With `answer` it turns into a corrected question. */
-export function AnswerInput({ question, value, onChange, answer, right, name = "answer" }: {
-  question: QuestionFace; value: QuestionResponse | null; onChange?: (v: QuestionResponse | null) => void; answer?: AnswerKey; right?: boolean | null; name?: string;
+export function AnswerInput({ question, value, onChange, answer, right, reveal = false, name = "answer" }: {
+  question: QuestionFace; value: QuestionResponse | null; onChange?: (v: QuestionResponse | null) => void; answer?: AnswerKey; right?: boolean | null; /** `value` is the key itself, not something the student wrote */ reveal?: boolean; name?: string;
 }) {
   const t = useTranslations("practice");
   const picks = picksOf(value);
@@ -41,7 +41,7 @@ export function AnswerInput({ question, value, onChange, answer, right, name = "
                 />
                 <span className="min-w-0 flex-1 text-start">
                   {o.text}
-                  {answer && (picked || correct) && <span className="block text-sm font-normal" dir="auto">{t(picked && correct ? "yourRight" : picked ? "yourWrong" : "theRight")}</span>}
+                  {answer && (picked || correct) && <span className="block text-sm font-normal" dir="auto">{t(reveal ? "theRight" : picked && correct ? "yourRight" : picked ? "yourWrong" : "theRight")}</span>}
                 </span>
                 {answer && (picked || correct) && <Mark right={correct} />}
               </label>
@@ -58,7 +58,7 @@ export function AnswerInput({ question, value, onChange, answer, right, name = "
     return (
       <div className="flex flex-col gap-2.5">
         <p data-state={right ? "right" : right === false ? "wrong" : undefined} className="v2-opt flex items-start gap-3">
-          <span className="min-w-0 flex-1"><span className="block text-sm font-normal text-pencil">{t("yourAnswer")}</span><span dir="auto" className="block whitespace-pre-line text-start">{textOf(value) || t("leftBlank")}</span></span>
+          <span className="min-w-0 flex-1"><span className="block text-sm font-normal text-pencil">{t(reveal ? "theRight" : "yourAnswer")}</span><span dir="auto" className="block whitespace-pre-line text-start">{textOf(value) || t("leftBlank")}</span></span>
           {typeof right === "boolean" && !open && <Mark right={right} />}
         </p>
         {!right && answer?.accept && <p data-state="right" className="v2-opt"><span className="block text-sm font-normal text-pencil">{t("theRight")}</span><bdi>{answer.accept[0]}</bdi></p>}

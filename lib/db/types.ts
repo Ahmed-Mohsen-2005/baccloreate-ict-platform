@@ -341,10 +341,10 @@ export type Database = {
       lesson_progress: { Args: { p_student: string }; Returns: LessonProgressRow[] };
       my_quizzes: { Args: { p_student: string }; Returns: StudentQuizRow[] };
       start_quiz: { Args: { p_quiz: string }; Returns: string };
-      save_answers: { Args: { p_quiz: string; p_answers: Json; p_submit: boolean }; Returns: undefined };
+      save_answers: { Args: { p_quiz: string; p_answers: Json; p_submit: boolean }; Returns: boolean };
       my_paper: { Args: { p_quiz: string }; Returns: Json };
       collect_quiz: { Args: { p_quiz: string }; Returns: undefined };
-      release_quiz: { Args: { p_quiz: string }; Returns: undefined };
+      release_quiz: { Args: { p_quiz: string }; Returns: boolean };
       check_in: { Args: { p_code: string }; Returns: string };
     };
     Enums: {

@@ -11,6 +11,8 @@ export type PaperQuestion = QuestionFace & {
   points: number; response: QuestionResponse | null;
   /** Present only after the teacher released the results. */
   answer?: AnswerKey; explanation?: string | null; earned?: number | null; right?: boolean | null; note?: string | null;
+  /** The same question is in another quiz whose results are not out, so its correction waits. */
+  held?: boolean;
 };
 export type Paper =
   | { state: "waiting"; submittedAt: string }

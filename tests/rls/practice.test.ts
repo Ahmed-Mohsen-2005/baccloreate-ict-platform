@@ -240,11 +240,14 @@ describe("a quiz from start to result", () => {
   it("cannot be released while a written answer waits, then goes to student and parent together", async () => {
     await asStudent(U.b, async () => { await rpc("public.start_quiz($1)", [Z.quiz]); }); // still open when the teacher releases
     await as(db, user(U.teacher), async () => {
-      await expect(db.query("select public.release_quiz($1)", [Z.quiz])).rejects.toThrow(/needs_review/);
+      expect(await rpc("public.release_quiz($1)", [Z.quiz])).toBe(false); // closed and collected, but not shown
+      expect(await count(db, "select 1 from public.quizzes where id = $1 and results_released_at is null and closes_at <= now()", [Z.quiz])).toBe(1);
+      expect(await count(db, "select 1 from public.attempts where quiz_id = $1 and submitted_at is null", [Z.quiz])).toBe(0);
       const open = (await db.query<{ id: string }>("select x.id from public.attempt_answers x join public.attempts a on a.id = x.attempt_id where a.student_id = $1 and x.question_id = $2", [S.a, Q.open])).rows[0]!.id;
       await expect(db.query("select public.grade_answer($1, 9, '')", [open])).rejects.toThrow(/check constraint/);
+      await expect(db.query("select public.grade_answer($1, null, '')", [open])).rejects.toThrow(/points missing/);
       await db.query("select public.grade_answer($1, 3, 'Name both factors')", [open]);
-      await db.query("select public.release_quiz($1)", [Z.quiz]);
+      expect(await rpc("public.release_quiz($1)", [Z.quiz])).toBe(true);
       expect(await count(db, "select 1 from public.audit_log where entity = 'attempt_answers'")).toBe(1);
     });
     await asStudent(U.a, async () => {
@@ -273,7 +276,23 @@ describe("a quiz from start to result", () => {
       await expect(rpc("public.start_quiz($1)", [Z.quiz])).rejects.toThrow(/quiz_closed/);
     });
     await as(db, user(U.teacher), async () => { await db.query("update public.questions set answer = '{\"correct\":[0]}' where id = $1", [Q.mcq]); });
-    await asStudent(U.a, async () => expect(await state(S.a, Z.quiz)).toMatchObject({ score: "5.00" }));
+    await asStudent(U.a, async () => {
+      expect(await state(S.a, Z.quiz)).toMatchObject({ score: "5.00" });
+      expect((await rpc<{ id: string }[]>("public.my_mistakes()")).map((m) => m.id)).toContain(Q.mcq); // the notebook follows the key
+    });
+  });
+
+  it("a released paper keeps back a question that another open quiz still asks", async () => {
+    await db.query("insert into public.quiz_questions (quiz_id, question_id, position, points) values ($1, $2, 1, 1)", [Z.future, Q.fill]);
+    await asStudent(U.a, async () => {
+      const p = await paper(Z.quiz);
+      const held = p.questions.find((q) => q.id === Q.fill)!;
+      expect(held).toMatchObject({ held: true });
+      for (const k of ["answer", "explanation", "right", "earned"]) expect(held).not.toHaveProperty(k);
+      expect(p.questions.find((q) => q.id === Q.multi)).toHaveProperty("answer");
+    });
+    await as(db, user(U.teacher), async () => { await expect(db.query("update public.quiz_questions set quiz_id = $1 where quiz_id = $2 and question_id = $3", [Z.draft, Z.quiz, Q.multi])).rejects.toThrow(/quiz_started/); });
+    await db.query("delete from public.quiz_questions where quiz_id = $1", [Z.future]);
   });
 
   it("after the deadline nothing more is saved and the paper hands itself in", async () => {
@@ -284,7 +303,9 @@ describe("a quiz from start to result", () => {
     await db.query("update public.attempts set started_at = now() - interval '1 hour', deadline_at = now() - interval '50 minutes' where quiz_id = $1", [Z.exam]);
     await asStudent(U.a, async () => {
       await expect(save(Z.exam, { [Q.exam]: { pick: [0] } })).rejects.toThrow(/quiz_closed/);
-      await save(Z.exam, { [Q.exam]: { pick: [0] } }, true); // a late submit keeps the saved answer, not the late one
+      // A late submit keeps the saved answer, not the late one, and says so.
+      expect(await rpc("public.save_answers($1, $2, true)", [Z.exam, JSON.stringify({ [Q.exam]: { pick: [0] } })])).toBe(false);
+      expect(await rpc("public.save_answers($1, $2, true)", [Z.exam, JSON.stringify({ [Q.exam]: { pick: [1] } })])).toBe(true);
       expect(await paper(Z.exam)).toMatchObject({ state: "waiting" });
       await expect(rpc("public.answer_practice($1, '{\"pick\":[0]}')", [Q.exam])).rejects.toThrow(/not available/);
     });

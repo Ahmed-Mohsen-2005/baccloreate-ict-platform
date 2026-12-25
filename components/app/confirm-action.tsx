@@ -34,9 +34,9 @@ export function ConfirmAction({ action, fields, label, ariaLabel, title, body, c
     start(async () => {
       const form = new FormData();
       for (const [k, v] of Object.entries(fields)) form.set(k, v);
-      const { ok } = await action(form).catch(() => ({ ok: false }));
+      const { ok, notice }: ActionResult = await action(form).catch(() => ({ ok: false }));
       setOpen(false);
-      toast(ok ? { text: done } : { text: t("notSaved"), tone: "error" });
+      toast(ok ? { text: notice ?? done } : { text: t("notSaved"), tone: "error" });
       if (ok && href) router.push(href);
     });
 

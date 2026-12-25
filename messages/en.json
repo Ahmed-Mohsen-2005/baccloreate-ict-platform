@@ -795,7 +795,8 @@
         "hardHint": "The questions most students got wrong.",
         "hardEmpty": "No mistakes recorded so far.",
         "wrongBy": "{wrong} of {total} got it wrong"
-      }
+      },
+      "gradeFirst": "The quiz is closed, but some written answers need your marks first. Results are not out yet."
     },
     "grades": {
       "title": "Grade book",
@@ -1352,7 +1353,11 @@
       "confirmFull": "You answered every question. You can't change anything after handing in.",
       "submitNow": "Hand in for good",
       "goBlank": "Go to the blank one",
-      "keepWorking": "Check again"
+      "keepWorking": "Check again",
+      "timeUpOffline": "Time is up and there is no connection. Keep this page open, we keep trying to hand in.",
+      "lateTitle": "Some answers arrived too late",
+      "lateBody": "Your paper is in, but {count, plural, one {this answer} other {these # answers}} arrived after the time and will not count. If the connection was the reason, take a screenshot and send it to your teacher.",
+      "lateOk": "OK, continue"
     },
     "review": {
       "score": "Your score",
@@ -1365,7 +1370,8 @@
       "openNotebook": "Open my mistakes",
       "lost": "Look at these first ({count})",
       "full": "What you got right ({count})",
-      "perfect": "Full marks. Excellent work."
+      "perfect": "Full marks. Excellent work.",
+      "held": "{count, plural, one {The answer to # question appears} other {The answers to # questions appear}} after another quiz's results are out."
     }
   }
 }

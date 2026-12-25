@@ -57,15 +57,17 @@ export async function importQuestions(raw: z.input<typeof batch>): Promise<Impor
   if ((lessons ?? []).length !== lessonIds.length || gradeIds.size !== 1) return { ok: false };
 
   const existing = await allRows((from, to) =>
-    supabase.from("questions").select("id, stem, lesson_id, type").eq("edition", parsed.data.edition).in("lesson_id", lessonIds).is("archived_at", null).order("id").range(from, to));
-  const same = (q: { stem: string; lesson_id: string; type: string }) => `${q.lesson_id}|${q.type}|${normaliseSearch(q.stem)}`;
+    supabase.from("questions").select("id, stem, lesson_id, type, options, answer").eq("edition", parsed.data.edition).in("lesson_id", lessonIds).is("archived_at", null).order("id").range(from, to));
+  // Two questions may share a sentence ("Which is correct?"), so the choices and the key count too.
+  const same = (q: { stem: string; lesson_id: string; type: string; options: unknown; answer: unknown }) =>
+    [q.lesson_id, q.type, normaliseSearch(q.stem), JSON.stringify(q.options), JSON.stringify(q.answer)].join("|");
   const known = new Map(existing.map((q) => [same(q), q.id]));
   const fresh = [...new Map(rows.filter((r) => !known.has(same(r))).map((r) => [same(r), r])).values()];
   if (fresh.length) {
     const { data, error } = await supabase
       .from("questions")
       .insert(fresh.map((r) => ({ ...r, explanation: r.explanation || null, edition: parsed.data.edition, created_by: viewer.userId })))
-      .select("id, stem, lesson_id, type");
+      .select("id, stem, lesson_id, type, options, answer");
     if (error) return result(error, "questions") as ImportResult;
     for (const q of data) known.set(same(q), q.id);
   }
@@ -89,7 +91,7 @@ export async function saveQuestion(data: FormData): Promise<ActionResult> {
   const viewer = await requireRole("teacher", await getLocale());
   const get = (k: string) => String(data.get(k) ?? "").trim();
   const type = get("type");
-  const options = type === "mcq" || type === "multi" ? [0, 1, 2, 3, 4, 5].map((i) => ({ i, text: get(`option-${i}`) })).filter((o) => o.text) : [];
+  const options = type === "mcq" || type === "multi" ? [0, 1, 2, 3, 4].map((i) => ({ i, text: get(`option-${i}`) })).filter((o) => o.text) : [];
   // Empty boxes are dropped, so the ticked positions are counted again on what is left.
   const ticked = new Set(data.getAll("correct").map(Number));
   const key = type === "fill"

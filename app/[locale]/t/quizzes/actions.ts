@@ -1,7 +1,7 @@
 "use server";
 
 import { revalidatePath } from "next/cache";
-import { getLocale } from "next-intl/server";
+import { getLocale, getTranslations } from "next-intl/server";
 import { z } from "zod";
 import { result, type ActionResult } from "@/lib/action-result";
 import { requireRole } from "@/lib/auth/viewer";
@@ -98,8 +98,9 @@ export async function deleteQuiz(form: FormData): Promise<ActionResult> {
 export async function releaseQuiz(form: FormData): Promise<ActionResult> {
   await teacher();
   const supabase = await createClient();
-  const { error } = await supabase.rpc("release_quiz", { p_quiz: z.uuid().parse(form.get("id")) });
+  const { data: shown, error } = await supabase.rpc("release_quiz", { p_quiz: z.uuid().parse(form.get("id")) });
   refresh();
+  if (!error && !shown) return { ok: true, notice: (await getTranslations("teacher.quizzes"))("gradeFirst") };
   return result(error, "quizzes");
 }
 

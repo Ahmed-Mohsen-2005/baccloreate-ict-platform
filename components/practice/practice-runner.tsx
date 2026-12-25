@@ -32,7 +32,7 @@ export function PracticeRunner({ questions, title, check, guess, backHref, noteb
   const wrong = marks.filter((m) => m === false).length;
 
   useEffect(() => { if (index > 0) top.current?.focus(); }, [index]);
-  useEffect(() => { if (checked) feedback.current?.scrollIntoView({ block: "nearest", behavior: "smooth" }); }, [checked]);
+  useEffect(() => { if (checked) feedback.current?.focus({ preventScroll: true }); if (checked) feedback.current?.scrollIntoView({ block: "nearest", behavior: "smooth" }); }, [checked]);
 
   if (!question)
     return (
@@ -72,7 +72,7 @@ export function PracticeRunner({ questions, title, check, guess, backHref, noteb
         <AnswerInput question={question} value={value} onChange={checked ? undefined : setValue} answer={checked?.answer} right={checked?.right} />
         {failed && <div className="mt-4"><Notice tone="error">{t("checkFailed")}</Notice></div>}
         {!checked && <button type="submit" disabled={isBlank(value) || pending} className="v2-cta mt-6 w-full">{t(pending ? "checking" : "check")}</button>}
-        <div ref={feedback} aria-live="polite" className="scroll-mb-32">
+        <div ref={feedback} tabIndex={-1} className="scroll-mb-8 outline-none">
           {checked && (
             <motion.div initial={{ opacity: 0, y: 12 }} animate={{ opacity: 1, y: 0 }} className="mt-6 flex flex-col gap-4">
               <p className={`font-display text-2xl font-extrabold ${checked.right ? "text-accent" : "text-margin"}`}>{t(checked.right ? "right" : "wrong")}</p>

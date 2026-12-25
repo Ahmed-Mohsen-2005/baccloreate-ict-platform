@@ -8,6 +8,7 @@ import { isBlank, type PaperQuestion, type QuestionResponse } from "@/lib/questi
 import { AnswerInput, Stem } from "./answer-input";
 
 type Answers = Record<string, QuestionResponse | null>;
+export type QuizClock = { open: boolean; now: string; deadlineAt: string | null };
 type Saving = "saved" | "saving" | "offline";
 const clock = (s: number) => `${Math.floor(s / 60)}:${String(s % 60).padStart(2, "0")}`;
 
@@ -15,9 +16,9 @@ const clock = (s: number) => `${Math.floor(s / 60)}:${String(s % 60).padStart(2,
  * A timed paper that survives a bad connection. Every answer goes to the phone's storage first, then to the
  * server; what did not arrive is sent again until it does. The server alone decides when time is up.
  */
-export function QuizRunner({ quizId, owner, title, questions, now, deadlineAt, save, onDone, onWake }: {
+export function QuizRunner({ quizId, owner, title, questions, now, deadlineAt, save, onDone, sync }: {
   quizId: string; /** keeps answers of brothers and sisters on one phone apart */ owner: string; title: string; questions: PaperQuestion[]; now: string; deadlineAt: string | null;
-  save: (quizId: string, answers: Answers, submit: boolean) => Promise<SaveOutcome>; onDone: () => void; /** back from sleep: ask the server for the time again */ onWake?: () => void;
+  save: (quizId: string, answers: Answers, submit: boolean) => Promise<SaveOutcome>; onDone: () => void; /** back from sleep: ask the server for the time again. Null when it cannot be reached. */ sync?: () => Promise<QuizClock | null>;
 }) {
   const t = useTranslations("quiz.run");
   const store = `quiz:${quizId}:${owner}`;
@@ -25,38 +26,53 @@ export function QuizRunner({ quizId, owner, title, questions, now, deadlineAt, s
   const [index, setIndex] = useState(0);
   const [saving, setSaving] = useState<Saving>("saved");
   const [left, setLeft] = useState<number | null>(() => (deadlineAt ? Math.max(0, Math.round((Date.parse(deadlineAt) - Date.parse(now)) / 1000)) : null));
+  const [time, setTime] = useState({ now, deadlineAt });
+  /** Answers that reached the server too late to count. Shown to the student, never dropped in silence. */
+  const [late, setLate] = useState<Answers | null>(null);
   const [confirming, setConfirming] = useState(false);
   const [submitting, setSubmitting] = useState<"no" | "yes" | "failed">("no");
   const pending = useRef<Answers>({});
+  const inFlight = useRef<Answers>({});
+  const submittingNow = useRef(false);
   const busy = useRef(false);
   const finished = useRef(false);
   const heading = useRef<HTMLDivElement>(null);
-  const callbacks = useRef({ save, onDone, onWake });
-  useEffect(() => { callbacks.current = { save, onDone, onWake }; });
+  const callbacks = useRef({ save, onDone, sync });
+  useEffect(() => { callbacks.current = { save, onDone, sync }; });
 
-  const finish = useCallback(() => {
+  /** The phone's copy always holds everything the server has not confirmed, including what is on its way. */
+  const persist = useCallback(() => {
+    const waiting = { ...inFlight.current, ...pending.current };
+    try {
+      if (Object.keys(waiting).length) localStorage.setItem(store, JSON.stringify(waiting));
+      else localStorage.removeItem(store);
+    } catch { /* private window */ }
+  }, [store]);
+
+  const finish = useCallback((lost?: Answers) => {
+    if (finished.current) return;
     finished.current = true;
+    if (lost && Object.keys(lost).length) return setLate(lost);
     try { localStorage.removeItem(store); } catch { /* private window */ }
     callbacks.current.onDone();
   }, [store]);
 
   const flush = useCallback(async () => {
-    if (busy.current || finished.current || Object.keys(pending.current).length === 0) return;
+    if (busy.current || finished.current || submittingNow.current || Object.keys(pending.current).length === 0) return;
     busy.current = true;
     const batch = pending.current;
     pending.current = {};
+    inFlight.current = batch;
     setSaving("saving");
     const outcome = await callbacks.current.save(quizId, batch, false).catch((): SaveOutcome => "failed");
     busy.current = false;
-    if (outcome === "closed") return finish();
+    inFlight.current = {};
+    if (outcome === "closed") return finish({ ...batch, ...pending.current });
     if (outcome === "failed") pending.current = { ...batch, ...pending.current }; // newer answers win
     const rest = Object.keys(pending.current).length > 0;
     setSaving(outcome === "failed" ? "offline" : rest ? "saving" : "saved");
-    try {
-      if (rest) localStorage.setItem(store, JSON.stringify(pending.current));
-      else localStorage.removeItem(store);
-    } catch { /* private window */ }
-  }, [quizId, store, finish]);
+    persist();
+  }, [quizId, persist, finish]);
 
   // Answers that never reached the server before the page was closed.
   useEffect(() => {
@@ -72,50 +88,75 @@ export function QuizRunner({ quizId, owner, title, questions, now, deadlineAt, s
   useEffect(() => {
     const timer = setInterval(() => void flush(), 2000);
     const now = () => void flush();
-    const hide = () => { if (document.visibilityState === "hidden") now(); else callbacks.current.onWake?.(); };
+    // A sleeping phone may stop its clock, so the time is asked for again. No page reload: offline that would lose the paper.
+    const wake = async () => {
+      const clock = await callbacks.current.sync?.().catch(() => null);
+      if (!clock || finished.current || submittingNow.current) return;
+      if (clock.open) { setTime({ now: clock.now, deadlineAt: clock.deadlineAt }); if (!clock.deadlineAt) setLeft(null); }
+      else finish({ ...inFlight.current, ...pending.current });
+    };
+    const hide = () => { if (document.visibilityState === "hidden") now(); else void wake(); };
     window.addEventListener("online", now);
     document.addEventListener("visibilitychange", hide);
     return () => { clearInterval(timer); window.removeEventListener("online", now); document.removeEventListener("visibilitychange", hide); };
-  }, [flush]);
+  }, [flush, finish]);
 
   const answersRef = useRef(answers);
   useEffect(() => { answersRef.current = answers; }, [answers]);
 
   const submit = useCallback(async () => {
-    if (finished.current) return;
+    if (finished.current || submittingNow.current) return;
+    submittingNow.current = true;
     setConfirming(false);
     setSubmitting("yes");
     // Everything goes along, so one good request is enough even after a long time offline.
     const outcome = await callbacks.current.save(quizId, answersRef.current, true).catch((): SaveOutcome => "failed");
+    submittingNow.current = false;
     if (outcome === "failed") return setSubmitting("failed");
-    finish();
+    finish(outcome === "saved" ? undefined : { ...inFlight.current, ...pending.current });
   }, [quizId, finish]);
 
   useEffect(() => {
-    if (!deadlineAt) return;
+    if (!time.deadlineAt) return;
     // Measured against this device's steady clock, so changing the phone's time changes nothing.
-    const total = (Date.parse(deadlineAt) - Date.parse(now)) / 1000;
+    const total = (Date.parse(time.deadlineAt) - Date.parse(time.now)) / 1000;
     const from = performance.now();
-    let sent = false;
+    let next = 0;
     const timer = setInterval(() => {
       const rest = Math.max(0, Math.ceil(total - (performance.now() - from) / 1000));
       setLeft(rest);
-      if (rest === 0 && !sent) { sent = true; void submit(); }
+      // Without a connection it keeps trying: the paper goes in as soon as the phone is back.
+      if (rest === 0 && performance.now() > next) { next = performance.now() + 3000; void submit(); }
     }, 500);
     return () => clearInterval(timer);
-  }, [deadlineAt, now, submit]);
+  }, [time, submit]);
 
   const go = (i: number) => { setIndex(i); requestAnimationFrame(() => { heading.current?.focus({ preventScroll: true }); window.scrollTo({ top: 0 }); document.querySelector(`[data-n="${i}"]`)?.scrollIntoView({ block: "nearest", inline: "center" }); }); };
   const answer = (id: string, r: QuestionResponse | null) => {
     setAnswers((a) => ({ ...a, [id]: r }));
     pending.current = { ...pending.current, [id]: r };
     setSaving((s) => (s === "offline" ? s : "saving"));
-    try { localStorage.setItem(store, JSON.stringify(pending.current)); } catch { /* private window */ }
+    persist();
   };
   const blank = useMemo(() => questions.filter((q) => isBlank(answers[q.id])).length, [questions, answers]);
   const question = questions[index]!;
   const last = index === questions.length - 1;
-  const minute = left === null ? null : left <= 60 ? 1 : left <= 300 ? 5 : null;
+  const minute = left === null ? null : left <= 60 && left > 50 ? 1 : left <= 300 && left > 290 ? 5 : null;
+  const timeUp = left === 0;
+
+  if (late)
+    return (
+      <div className="mx-auto max-w-2xl" role="alert">
+        <h1 className="text-3xl font-extrabold">{t("lateTitle")}</h1>
+        <p className="mt-3 text-lg">{t("lateBody", { count: Object.keys(late).length })}</p>
+        <ul className="divide-y divide-ink/10">
+          {questions.filter((q) => q.id in late).map((q) => (
+            <li key={q.id} className="py-6"><div className="mb-3"><Stem question={q} as="p" /></div><AnswerInput name={q.id} question={q} value={late[q.id] ?? null} /></li>
+          ))}
+        </ul>
+        <button type="button" onClick={() => { setLate(null); try { localStorage.removeItem(store); } catch { /* private window */ } onDone(); }} className="v2-cta mt-4 w-full">{t("lateOk")}</button>
+      </div>
+    );
 
   return (
     <div data-solving className="mx-auto max-w-2xl">
@@ -140,9 +181,9 @@ export function QuizRunner({ quizId, owner, title, questions, now, deadlineAt, s
         <p className="mb-2 text-pencil">{t("question", { n: index + 1, total: questions.length, points: question.points })}</p>
         <Stem question={question} />
       </div>
-      <AnswerInput key={question.id} name={question.id} question={question} value={answers[question.id] ?? null} onChange={(r) => answer(question.id, r)} />
+      <AnswerInput key={question.id} name={question.id} question={question} value={answers[question.id] ?? null} onChange={timeUp ? undefined : (r) => answer(question.id, r)} />
 
-      {submitting === "failed" && <p role="alert" className="mt-6 font-semibold text-margin">{t("submitFailed")}</p>}
+      {submitting === "failed" && <p role="alert" className="mt-6 font-semibold text-margin">{t(timeUp ? "timeUpOffline" : "submitFailed")}</p>}
       <div className="mt-8 grid grid-cols-2 gap-3">
         <button type="button" disabled={index === 0} onClick={() => go(index - 1)} className="v2-cta v2-ghost">{t("previous")}</button>
         {last

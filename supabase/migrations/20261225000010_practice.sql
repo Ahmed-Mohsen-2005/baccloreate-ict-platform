@@ -252,7 +252,8 @@ create trigger guard_question before update of type, options on public.questions
 create or replace function app.guard_quiz_questions() returns trigger
 language plpgsql security definer set search_path = '' as $$
 begin
-  if exists (select 1 from public.attempts a where a.quiz_id = coalesce(new.quiz_id, old.quiz_id)) then
+  -- Both sides count: moving a question from a started quiz to another one is a removal too.
+  if exists (select 1 from public.attempts a where a.quiz_id in (new.quiz_id, old.quiz_id)) then
     raise exception 'quiz_started' using errcode = '22023';
   end if;
   return coalesce(new, old);
@@ -276,12 +277,15 @@ create trigger move_deadlines after update of closes_at, duration_minutes on pub
 
 -- ───────────────────────────── grading ─────────────────────────────
 create or replace function app.total_attempt(p_attempt uuid) returns void
-language sql security definer set search_path = '' as $$
+language plpgsql security definer set search_path = '' as $$
+begin
+  -- Two teachers grading the same paper take turns, so the second total counts the first grade too.
+  perform 1 from public.attempts where id = p_attempt for update;
   update public.attempts a set score = t.score, max_score = t.max_score, to_review = t.waiting
   from (select coalesce(sum(points), 0) score, sum(max_points) max_score, count(*) filter (where points is null) waiting
         from public.attempt_answers where attempt_id = p_attempt) t
   where a.id = p_attempt;
-$$;
+end $$;
 
 create or replace function app.finish_attempt(p_attempt uuid) returns void
 language plpgsql security definer set search_path = '' as $$
@@ -316,9 +320,14 @@ begin
         points = case when app.is_right(new.type, new.answer, x.response) then x.max_points else 0 end
     from public.attempts a
     where a.id = x.attempt_id and a.submitted_at is not null and x.question_id = new.id and not x.by_teacher
-    returning x.attempt_id
+    returning x.attempt_id, a.student_id, a.quiz_id, x.correct
   loop
     perform app.total_attempt(r.attempt_id);
+    -- The notebook follows, once the results are out: a mistake that was none leaves it, a lucky one enters it.
+    update public.practice_cards c
+    set last_correct = r.correct, box = case when r.correct then 3 else 0 end, due_on = case when r.correct then null else app.today() + 1 end, updated_at = now()
+    where c.student_id = r.student_id and c.question_id = new.id and c.last_correct <> r.correct
+      and exists (select 1 from public.quizzes z where z.id = r.quiz_id and z.results_released_at is not null);
   end loop;
   return null;
 end $$;
@@ -332,6 +341,7 @@ language plpgsql security definer set search_path = '' as $$
 declare v_attempt uuid;
 begin
   if not app.is_teacher() then raise exception 'only the teacher can grade' using errcode = '42501'; end if;
+  if p_points is null then raise exception 'points missing' using errcode = '22023'; end if;
   update public.attempt_answers x
   set points = p_points, correct = (p_points = x.max_points), by_teacher = true, note = nullif(trim(p_note), '')
   from public.attempts a
@@ -545,17 +555,17 @@ begin
 end $$;
 
 -- Saves any number of answers at once: {"<question id>": {"pick":[1]} | {"text":"…"} | null}. 15 seconds of grace for a slow phone.
-create or replace function app.save_answers(p_quiz uuid, p_answers jsonb, p_submit boolean) returns void
+-- False means the paper is in, but without some of these answers: they came after the time was up.
+create or replace function app.save_answers(p_quiz uuid, p_answers jsonb, p_submit boolean) returns boolean
 language plpgsql security definer set search_path = '' as $$
 declare a public.attempts;
 begin
   select * into a from public.attempts where quiz_id = p_quiz and student_id = app.current_student_id() for update;
   if not found then raise exception 'quiz not started' using errcode = '42501'; end if;
   if a.submitted_at is not null then
-    if p_submit then return; end if;  -- a repeated submit from a bad connection is not an error
-    raise exception 'quiz_submitted' using errcode = '22023';
-  end if;
-  if a.deadline_at is null or now() <= a.deadline_at + interval '15 seconds' then
+    -- A repeated submit from a bad connection is not an error.
+    if not p_submit then raise exception 'quiz_submitted' using errcode = '22023'; end if;
+  elsif a.deadline_at is null or now() <= a.deadline_at + interval '15 seconds' then
     insert into public.attempt_answers as x (attempt_id, question_id, max_points, response)
     select a.id, q.id, qq.points, app.clean_response(q.type, q.options, p_answers -> q.id::text)
     from public.quiz_questions qq join public.questions q on q.id = qq.question_id
@@ -565,6 +575,11 @@ begin
     raise exception 'quiz_closed' using errcode = '22023';
   end if;
   if p_submit then perform app.finish_attempt(a.id); end if;
+  return not exists (
+    select 1 from public.quiz_questions qq join public.questions q on q.id = qq.question_id
+    left join public.attempt_answers x on x.attempt_id = a.id and x.question_id = q.id
+    where qq.quiz_id = p_quiz and coalesce(p_answers, '{}'::jsonb) ? q.id::text
+      and app.clean_response(q.type, q.options, p_answers -> q.id::text) is distinct from x.response);
 end $$;
 
 -- What the student may see of their own paper right now.
@@ -589,7 +604,11 @@ begin
     'questions', coalesce((
       select jsonb_agg(
         app.question_face(q, case when z.shuffle then a.id::text end) || jsonb_build_object('points', qq.points, 'response', x.response)
-        || case when v_released then jsonb_build_object('answer', q.answer, 'explanation', q.explanation, 'earned', x.points, 'right', x.correct, 'note', x.note) else '{}'::jsonb end
+        || case when not v_released then '{}'::jsonb
+                -- The same question is waiting in another quiz: its answer stays back until that one is out too.
+                when exists (select 1 from public.quiz_questions o join public.quizzes oz on oz.id = o.quiz_id
+                             where o.question_id = q.id and oz.results_released_at is null) then jsonb_build_object('held', true)
+                else jsonb_build_object('answer', q.answer, 'explanation', q.explanation, 'earned', x.points, 'right', x.correct, 'note', x.note) end
         order by case when z.shuffle then md5(a.id::text || q.id::text) end, qq.position)
       from public.quiz_questions qq join public.questions q on q.id = qq.question_id
       left join public.attempt_answers x on x.attempt_id = a.id and x.question_id = q.id
@@ -607,24 +626,24 @@ begin
 end $$;
 
 -- Closes the quiz, collects every open paper, then shows scores and answers to students and parents together.
-create or replace function app.release_quiz(p_quiz uuid) returns void
+-- False means the quiz is closed and collected, but written answers still wait for a grade, so nothing was shown.
+create or replace function app.release_quiz(p_quiz uuid) returns boolean
 language plpgsql security definer set search_path = '' as $$
 declare z public.quizzes;
 begin
   if not app.is_teacher() then raise exception 'only the teacher can release results' using errcode = '42501'; end if;
   select * into z from public.quizzes where id = p_quiz for update;
   if not found or z.published_at is null or z.opens_at > now() then raise exception 'quiz not open yet' using errcode = '22023'; end if;
-  if z.results_released_at is not null then return; end if;
+  if z.results_released_at is not null then return true; end if;
   perform app.finish_attempt(a.id) from public.attempts a where a.quiz_id = p_quiz and a.submitted_at is null;
-  if exists (select 1 from public.attempts a where a.quiz_id = p_quiz and a.to_review > 0) then
-    -- Raising here also undoes the collection above: nothing changes until the written answers are graded.
-    raise exception 'needs_review' using errcode = '22023';
-  end if;
-  update public.quizzes set results_released_at = now(), closes_at = greatest(least(closes_at, now()), opens_at + interval '1 microsecond') where id = p_quiz;
+  update public.quizzes set closes_at = greatest(least(closes_at, now()), opens_at + interval '1 microsecond') where id = p_quiz;
+  if exists (select 1 from public.attempts a where a.quiz_id = p_quiz and a.to_review > 0) then return false; end if;
+  update public.quizzes set results_released_at = now() where id = p_quiz;
   -- Quiz mistakes join the notebook now, not earlier: a filling map would give the results away.
   perform app.record_card(a.student_id, x.question_id, x.correct)
   from public.attempts a join public.attempt_answers x on x.attempt_id = a.id join public.questions q on q.id = x.question_id
   where a.quiz_id = p_quiz and q.type <> 'open' and x.correct is not null;
+  return true;
 end $$;
 
 -- ───────────────────────────── who may call what ─────────────────────────────
@@ -668,13 +687,13 @@ returns table (id uuid, kind public.quiz_kind, title text, opens_at timestamptz,
 language sql security invoker set search_path = '' as $$ select * from app.my_quizzes(p_student) $$;
 create or replace function public.start_quiz(p_quiz uuid) returns uuid
 language sql security invoker set search_path = '' as $$ select app.start_quiz(p_quiz) $$;
-create or replace function public.save_answers(p_quiz uuid, p_answers jsonb, p_submit boolean) returns void
+create or replace function public.save_answers(p_quiz uuid, p_answers jsonb, p_submit boolean) returns boolean
 language sql security invoker set search_path = '' as $$ select app.save_answers(p_quiz, p_answers, p_submit) $$;
 create or replace function public.my_paper(p_quiz uuid) returns jsonb
 language sql security invoker set search_path = '' as $$ select app.my_paper(p_quiz) $$;
 create or replace function public.collect_quiz(p_quiz uuid) returns void
 language sql security invoker set search_path = '' as $$ select app.collect_quiz(p_quiz) $$;
-create or replace function public.release_quiz(p_quiz uuid) returns void
+create or replace function public.release_quiz(p_quiz uuid) returns boolean
 language sql security invoker set search_path = '' as $$ select app.release_quiz(p_quiz) $$;
 
 do $$

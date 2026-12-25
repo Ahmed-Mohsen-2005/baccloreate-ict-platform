@@ -14,7 +14,7 @@ export type PickerQuestion = { id: string; stem: string; type: QuestionType; les
 type Item = { id: string; points: number };
 
 /** Two lists: what is in the quiz (with marks), and the bank to add from. */
-export function QuestionPicker({ quizId, grades, questions, initial }: { quizId: string; grades: GradeOption[]; questions: PickerQuestion[]; initial: Item[] }) {
+export function QuestionPicker({ quizId, grades, questions, initial, publish }: { quizId: string; grades: GradeOption[]; questions: PickerQuestion[]; initial: Item[]; /** Takes the place of "save" once everything is saved, so a quiz never goes out without its last changes. */ publish?: React.ReactNode }) {
   const t = useTranslations("teacher.quizzes.picker");
   const tq = useTranslations("teacher.questions");
   const tc = useTranslations("common");
@@ -64,7 +64,7 @@ export function QuestionPicker({ quizId, grades, questions, initial }: { quizId:
           ))}
         </ol>
         <div className="sticky bottom-24 mt-4 flex items-center gap-3 md:bottom-4">
-          <Button type="button" disabled={!dirty || saving} onClick={save}>{saving ? tc("loading") : t("save")}</Button>
+          {!dirty && !saving && items.length > 0 && publish ? publish : <Button type="button" disabled={!dirty || saving} onClick={save}>{saving ? tc("loading") : t("save")}</Button>}
           {dirty && <span className="rounded-[var(--radius-chip)] bg-surface px-2 font-semibold text-margin">{t("unsaved")}</span>}
         </div>
       </section>

@@ -45,6 +45,7 @@ export function QuestionForm({ grades, topics, styles, question, lessonId }: { g
       {failed && <Notice tone="error">{t("formError")}</Notice>}
       <input type="hidden" name="id" value={question?.id ?? ""} />
       <Field id="f-lesson" label={t("lesson")}><LessonSelect id="f-lesson" name="lesson_id" grades={grades} value={lesson} onChange={(e) => setLesson(e.target.value)} /></Field>
+      {lessonTopics.length <= 1 && <input type="hidden" name="topic_id" value={question?.lesson_id === lesson ? (question.topic_id ?? "") : ""} />}
       {lessonTopics.length > 1 && (
         <Field id="f-topic" label={t("topic")}>
           <Select id="f-topic" name="topic_id" key={lesson} defaultValue={question?.topic_id ?? ""}>
@@ -68,7 +69,7 @@ export function QuestionForm({ grades, topics, styles, question, lessonId }: { g
       {choices && (
         <fieldset className="flex flex-col gap-2">
           <legend className="mb-1 font-semibold">{t("options")} <span className="font-normal text-pencil">{t(type === "mcq" ? "tickOne" : "tickAll")}</span></legend>
-          {[0, 1, 2, 3, 4, 5].map((i) => (
+          {[0, 1, 2, 3, 4].map((i) => (
             <div key={i} className="flex items-center gap-1">
               <label className="grid size-11 shrink-0 place-items-center">
                 <input key={type} type={type === "mcq" ? "radio" : "checkbox"} name="correct" value={i} defaultChecked={question?.answer.correct?.includes(i)} aria-label={t("isCorrect", { n: i + 1 })} className="size-5" />

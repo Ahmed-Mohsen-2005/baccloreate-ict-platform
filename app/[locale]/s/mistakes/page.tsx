@@ -34,7 +34,7 @@ export default async function MistakesPage({ params }: { params: Promise<{ local
             {/* The answer stays folded: trying to remember it is the exercise. */}
             <details className="mt-2">
               <summary className="min-h-11 cursor-pointer py-2 underline underline-offset-4">{t("notebook.reveal")}</summary>
-              <div className="mt-2"><AnswerInput name={m.id} question={m} value={m.answer.correct ? { pick: m.answer.correct } : { text: m.answer.accept?.[0] ?? "" }} answer={m.answer} right /></div>
+              <div className="mt-2"><AnswerInput name={m.id} question={m} value={m.answer.correct ? { pick: m.answer.correct } : { text: m.answer.accept?.[0] ?? "" }} answer={m.answer} right reveal /></div>
               {m.explanation && <p dir={m.dir} className="unit-rule mt-4 whitespace-pre-line ps-4 text-start text-lg">{m.explanation}</p>}
             </details>
           </li>

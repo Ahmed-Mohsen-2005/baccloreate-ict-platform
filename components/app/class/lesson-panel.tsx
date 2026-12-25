@@ -8,7 +8,7 @@ import { useToast } from "../toast";
 import type { ClassActions, ClassData } from "./types";
 
 /** Which lesson this class covered (students see it as the latest lesson), with its files one tap away. */
-export function LessonPanel({ data, actions }: { data: ClassData; actions?: ClassActions }) {
+export function LessonPanel({ data, actions, onChange }: { data: ClassData; actions?: ClassActions; onChange: (lessonId: string | null) => void }) {
   const t = useTranslations("teacher.attendance");
   const tk = useTranslations("materials.kind");
   const toast = useToast();
@@ -21,7 +21,8 @@ export function LessonPanel({ data, actions }: { data: ClassData; actions?: Clas
     setCurrent(next);
     start(async () => {
       const { ok } = actions ? await actions.setLesson(data.id, next || null).catch(() => ({ ok: false })) : { ok: true };
-      if (!ok) setCurrent(previous);
+      if (ok) onChange(next || null);
+      else setCurrent(previous);
       toast(ok ? { text: t("lessonSaved") } : { text: t("saveFailed"), tone: "error" });
     });
   };

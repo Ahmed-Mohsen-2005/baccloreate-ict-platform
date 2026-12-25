@@ -8,6 +8,7 @@ import { ltrCode } from "@/lib/digits";
 import { createClient } from "@/lib/supabase/server";
 import { saveFeedback } from "../../feedback/actions";
 import { clearAttendance, markAllPresent, markAttendance, rotateCheckinCode, sessionMarks, setSessionLesson, stopCheckin } from "../actions";
+import { closeLive, liveBank, liveState, startLive } from "../live-actions";
 import { pageTitle } from "@/lib/page-title";
 
 export const generateMetadata = pageTitle("teacher.class");
@@ -48,7 +49,7 @@ export default async function ClassPage({ params }: { params: Promise<{ locale: 
 
   return (
     <ClassMode
-      actions={{ mark: markAttendance, markAllPresent, clear: clearAttendance, marks: sessionMarks, setLesson: setSessionLesson, rotateCode: rotateCheckinCode, stopCode: stopCheckin, note: saveFeedback }}
+      actions={{ mark: markAttendance, markAllPresent, clear: clearAttendance, marks: sessionMarks, setLesson: setSessionLesson, rotateCode: rotateCheckinCode, stopCode: stopCheckin, note: saveFeedback, live: { state: liveState, start: startLive, close: closeLive, bank: liveBank } }}
       data={{
         id: session.id,
         group: group.name,

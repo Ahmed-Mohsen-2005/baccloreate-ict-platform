@@ -644,7 +644,8 @@
       "tabs": {
         "roster": "Students",
         "checkin": "Code",
-        "lesson": "Lesson"
+        "lesson": "Lesson",
+        "live": "Ask"
       },
       "timeRange": "{from} to {to}",
       "openMeet": "Open Google Meet",
@@ -1157,7 +1158,7 @@
       "account": "Account and appearance",
       "home": "Home",
       "map": "Map",
-      "checkin": "Check in",
+      "checkin": "Class",
       "feedback": "Follow-up",
       "close": "Close",
       "search": "Quick search",
@@ -1685,5 +1686,63 @@
     "onLesson": "Questions on this lesson",
     "askHere": "Ask about this lesson",
     "sharedEmpty": "No published questions on this lesson yet."
+  },
+  "live": {
+    "title": "Ask the class",
+    "hint": "Students answer on their phones from the “Class” page. Only you see names.",
+    "kinds": "Kind of question",
+    "kind": {
+      "pulse": "Is it clear?",
+      "question": "Multiple choice",
+      "exit": "Exit question"
+    },
+    "about": {
+      "pulse": "Clear, halfway or lost. Starts at once.",
+      "question": "Type it, or take one from the lesson's question bank.",
+      "exit": "One line from every student before they leave."
+    },
+    "pulsePrompt": "Is the last part clear?",
+    "pulse": {
+      "clear": "Clear",
+      "half": "Halfway",
+      "lost": "Lost"
+    },
+    "prompt": "Question",
+    "options": "Choices",
+    "optionsHint": "Mark the right one. Leave spare ones empty.",
+    "option": "Choice {n}",
+    "markRight": "Choice {n} is right",
+    "fromBank": "Take one from the lesson's bank",
+    "loading": "Loading…",
+    "bankFailed": "The question bank did not load. Close it and open it again.",
+    "bankEmpty": "The bank has no multiple-choice questions on this lesson.",
+    "exitDefault": "What is still unclear from today's class?",
+    "ask": "Send to students",
+    "needPrompt": "Write the question first.",
+    "needOptions": "Write the question and at least two choices.",
+    "notStarted": "The question was not sent. Try again.",
+    "notClosed": "The question is still open. Try again.",
+    "answered": "{count, plural, =0 {No answers yet} one {One answer} other {# answers}}",
+    "right": "Right answer",
+    "close": "Close and show results",
+    "closeExit": "Close the question",
+    "showBig": "Show it large",
+    "closeBig": "Back to class",
+    "names": "Who answered what",
+    "readAnswers": "Read the answers",
+    "earlier": "{count, plural, one {One earlier question} other {# earlier questions}}",
+    "sampleExit": "Sample answer",
+    "studentTitle": "Class questions",
+    "idle": "When your teacher asks something, it appears here by itself.",
+    "offline": "We can't reach the class. We keep trying; check your connection.",
+    "yourAnswer": "Your answer",
+    "send": "Send answer",
+    "resend": "Send the change",
+    "saved": "Your answer arrived. You can change it until the question closes.",
+    "answerFailed": "Your answer did not arrive. Choose again.",
+    "closed": "The question is closed. Thank you for answering.",
+    "closedNoAnswer": "The question closed before you answered. The right answer is shown.",
+    "correct": "That's right!",
+    "wrong": "Not this one. The right answer is shown; if it isn't clear, ask your teacher."
   }
 }

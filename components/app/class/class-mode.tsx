@@ -5,12 +5,13 @@ import { useCallback, useEffect, useRef, useState } from "react";
 import type { AttendanceStatus } from "@/lib/db/types";
 import { useToast } from "../toast";
 import { CheckinPanel } from "./checkin-panel";
+import { LivePanel } from "./live-panel";
 import { LessonPanel } from "./lesson-panel";
 import { QuickNote } from "./quick-note";
 import { Roster } from "./roster";
 import type { ClassActions, ClassData, Mark, RosterStudent } from "./types";
 
-const TABS = ["roster", "checkin", "lesson"] as const;
+const TABS = ["roster", "checkin", "live", "lesson"] as const;
 const REFRESH_MS = 8000;
 const EMPTY: Mark = { status: null, method: null };
 
@@ -27,6 +28,7 @@ export function ClassMode({ data, actions }: { data: ClassData; actions?: ClassA
   const [tab, setTab] = useState<(typeof TABS)[number]>("roster");
   const [rows, setRows] = useState<RosterStudent[]>(data.students);
   const [noteFor, setNoteFor] = useState<RosterStudent | null>(null);
+  const [lessonId, setLessonId] = useState(data.lessonId);
   const [checkinOpen, setCheckinOpen] = useState(false);
 
   // What the server last confirmed, and how many saves are still on their way for each student.
@@ -106,9 +108,9 @@ export function ClassMode({ data, actions }: { data: ClassData; actions?: ClassA
       </header>
       {data.meetUrl && <a href={data.meetUrl} target="_blank" rel="noopener noreferrer" className="v2-cta v2-ghost mt-4 max-sm:w-full">{t("openMeet")}</a>}
 
-      <div role="group" aria-label={t("parts")} className="sticky top-2 z-10 mt-5 grid grid-cols-3 gap-1 rounded-2xl border border-ink/10 bg-surface p-1 lg:hidden">
+      <div role="group" aria-label={t("parts")} className="sticky top-2 z-10 mt-5 grid grid-cols-4 gap-1 rounded-2xl border border-ink/10 bg-surface p-1 lg:hidden">
         {TABS.map((k) => (
-          <button key={k} type="button" aria-pressed={tab === k} onClick={() => setTab(k)} className="min-h-11 rounded-xl px-2 font-semibold aria-pressed:bg-accent aria-pressed:text-paper">
+          <button key={k} type="button" aria-pressed={tab === k} onClick={() => setTab(k)} className="min-h-11 rounded-xl px-1 font-semibold aria-pressed:bg-accent aria-pressed:text-paper">
             {t(`tabs.${k}`)}
           </button>
         ))}
@@ -120,7 +122,8 @@ export function ClassMode({ data, actions }: { data: ClassData; actions?: ClassA
         </div>
         <div className={`grid gap-8 ${tab === "roster" ? "max-lg:hidden" : ""}`}>
           <div className={shown("checkin")}><CheckinPanel sessionId={data.id} checkinUrl={data.checkinUrl} actions={actions} onRunning={setCheckinOpen} /></div>
-          <div className={shown("lesson")}><LessonPanel data={data} actions={actions} /></div>
+          <div className={shown("live")}><LivePanel data={data} lessonId={lessonId} actions={actions?.live} /></div>
+          <div className={shown("lesson")}><LessonPanel data={data} actions={actions} onChange={setLessonId} /></div>
         </div>
       </div>
 

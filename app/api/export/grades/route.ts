@@ -1,4 +1,4 @@
-import { getLocale, getTranslations } from "next-intl/server";
+import { getTranslations } from "next-intl/server";
 import { z } from "zod";
 import { getViewer } from "@/lib/auth/viewer";
 import { loadGradeBook } from "@/lib/grade-book";
@@ -11,7 +11,7 @@ export async function GET(req: Request) {
   const viewer = await getViewer();
   if (viewer?.role !== "teacher") return new Response("Unauthorized", { status: 401 });
   const query = new URL(req.url).searchParams;
-  const locale = await getLocale();
+  const locale = query.get("lang") === "ar" ? "ar" : "en"; // API addresses carry no language of their own
   const t = await getTranslations({ locale, namespace: "teacher.grades" });
   const supabase = await createClient();
 

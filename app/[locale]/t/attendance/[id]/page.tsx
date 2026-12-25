@@ -57,7 +57,7 @@ export default async function ClassPage({ params }: { params: Promise<{ locale: 
         endsAt: session.ends_at,
         timeZone: group.timezone,
         meetUrl: group.venue === "online" ? group.meet_url : null,
-        checkinUrl: `${siteUrl()}${locale === "en" ? "/en" : ""}/login?as=student&checkin=`,
+        checkinUrl: `${siteUrl()}${locale === "ar" ? "/ar" : ""}/login?as=student&checkin=`,
         lessonId: session.lesson_id,
         units: (curriculum.find((g) => g.id === group.grade_level_id)?.units ?? []).map((u) => ({
           id: u.id,

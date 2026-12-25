@@ -1,13 +1,13 @@
 // Keeps the lessons a student has opened readable without a connection. Nothing else about a person is stored:
 // no marks, no attendance, no teacher or parent pages. Signing out, or being sent to the sign-in page, clears them.
-const LESSONS = "lessons-v1"; // also named in components/app/install.tsx and offline.html
+const LESSONS = "lessons-v2"; // also named in components/app/install.tsx and offline.html
 const FILES = "files-v1";
 const OFFLINE = "/offline.html";
 const ALWAYS = [OFFLINE, "/brand/logo-ar.svg", "/brand/logo-en.svg"];
 const MAX_LESSONS = 40;
 const MAX_FILES = 300;
-const isLesson = (path) => /^(\/en)?\/s\/lessons\/[^/]+$/.test(path);
-const isLogin = (path) => /^(\/en)?\/login$/.test(path);
+const isLesson = (path) => /^(\/ar)?\/s\/lessons\/[^/]+$/.test(path);
+const isLogin = (path) => /^(\/ar)?\/login$/.test(path);
 
 self.addEventListener("install", (event) => {
   event.waitUntil(caches.open(FILES).then((c) => c.addAll(ALWAYS.map((path) => new Request(path, { cache: "reload" })))).then(() => self.skipWaiting()));

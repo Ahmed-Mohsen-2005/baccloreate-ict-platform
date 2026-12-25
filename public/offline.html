@@ -1,9 +1,9 @@
 <!doctype html>
-<html lang="ar" dir="rtl">
+<html lang="en" dir="ltr">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>مفيش نت | No connection</title>
+<title>No connection | مفيش نت</title>
 <style>
   :root { color-scheme: light dark; --paper: #edf1f8; --ink: #14213a; --line: #14213a33; --accent: #007064; --logo-ink: #0a1245; --logo-on: #ffffff; --logo-on-teal: #00c9b5; --logo-in: #ffffff; --logo-ring: #00b8a6; --logo-teal: #00897b; --logo-gold: #fbb000; }
   @media (prefers-color-scheme: dark) { :root { --paper: #080f1a; --ink: #e8eefb; --line: #e8eefb33; --accent: #22cdb9; --logo-ink: #f3f6fd; --logo-on: #0a1245; --logo-on-teal: #00877a; --logo-in: transparent; --logo-ring: #1fd0bd; --logo-teal: #22cdb9; --logo-gold: #ffc02e; } }
@@ -22,29 +22,29 @@
 </head>
 <body>
 <main>
-  <svg viewBox="50 60 1665 810" aria-hidden="true"><use href="/brand/logo-ar.svg#ar-mark"/><use href="/brand/logo-ar.svg#ar-word"/></svg>
-  <h1 data-en="You are offline">مفيش نت دلوقتي</h1>
-  <p data-en="This page needs a connection. Check your Wi-Fi or mobile data, then try again.">الصفحة دي محتاجة نت. اتأكد من الواي فاي أو الباقة وجرّب تاني.</p>
-  <button type="button" data-en="Try again">جرّب تاني</button>
+  <svg viewBox="40 55 1700 640" aria-hidden="true"><use href="/brand/logo-en.svg#en-mark"/><use href="/brand/logo-en.svg#en-word"/></svg>
+  <h1 data-ar="مفيش نت دلوقتي">You are offline</h1>
+  <p data-ar="الصفحة دي محتاجة نت. اتأكد من الواي فاي أو الباقة وجرّب تاني.">This page needs a connection. Check your Wi-Fi or mobile data, then try again.</p>
+  <button type="button" data-ar="جرّب تاني">Try again</button>
   <section hidden>
-    <h2 data-en="Lessons saved on this phone">دروس محفوظة على موبايلك</h2>
+    <h2 data-ar="دروس محفوظة على موبايلك">Lessons saved on this phone</h2>
     <ul></ul>
   </section>
 </main>
 <script>
   // The worker shows this page under the address that failed, so the address tells the language.
-  if (/^\/en(\/|$)/.test(location.pathname)) {
-    document.documentElement.lang = "en";
-    document.documentElement.dir = "ltr";
-    document.querySelector("svg").setAttribute("viewBox", "40 55 1700 640");
-    document.querySelectorAll("use").forEach(function (el, i) { el.setAttribute("href", "/brand/logo-en.svg#en-" + ["mark", "word"][i]); });
-    document.querySelectorAll("[data-en]").forEach(function (el) { el.textContent = el.dataset.en; });
+  if (/^\/ar(\/|$)/.test(location.pathname)) {
+    document.documentElement.lang = "ar";
+    document.documentElement.dir = "rtl";
+    document.querySelector("svg").setAttribute("viewBox", "50 60 1665 810");
+    document.querySelectorAll("use").forEach(function (el, i) { el.setAttribute("href", "/brand/logo-ar.svg#ar-" + ["mark", "word"][i]); });
+    document.querySelectorAll("[data-ar]").forEach(function (el) { el.textContent = el.dataset.ar; });
   }
   document.querySelector("button").onclick = function () { location.reload(); };
   addEventListener("online", function () { location.reload(); });
   (async function () {
     if (!("caches" in window)) return;
-    const cache = await caches.open("lessons-v1");
+    const cache = await caches.open("lessons-v2");
     const list = document.querySelector("ul");
     for (const request of (await cache.keys()).reverse()) {
       const saved = await cache.match(request);

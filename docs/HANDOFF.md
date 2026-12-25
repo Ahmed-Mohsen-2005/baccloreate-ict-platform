@@ -92,7 +92,7 @@ A production web platform for the **Egyptian Baccalaureate ICT subject "Programm
 
 ```
 app/
-  [locale]/                    locale-prefixed routes (ar at "/", en at "/en"; next-intl "as-needed")
+  [locale]/                    locale-prefixed routes (en at "/", ar at "/ar"; next-intl "as-needed"; old "/en" links redirect)
     page.tsx                   landing
     units/[grade]/[code]/      public unit page
     login/ join/ privacy/

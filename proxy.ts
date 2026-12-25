@@ -6,7 +6,7 @@ import { routing } from "./i18n/routing";
 const intl = createIntlMiddleware(routing);
 
 /**
- * Runs before every page: picks the locale (Arabic at "/", English at "/en") and
+ * Runs before every page: picks the locale (English at "/", Arabic at "/ar") and
  * refreshes the Supabase session cookie. Access control happens in each area's
  * layout (server-side) and in Postgres RLS, never only here.
  */
@@ -15,10 +15,10 @@ export default async function proxy(request: NextRequest) {
   // callback address isn't in its Redirect URLs list), finish the sign-in instead of showing the landing page.
   const { pathname, searchParams } = request.nextUrl;
   const authCode = searchParams.get("code");
-  if ((pathname === "/" || pathname === "/en") && authCode && /^[0-9a-f-]{36}$/i.test(authCode)) {
+  if ((pathname === "/" || pathname === "/ar" || pathname === "/en") && authCode && /^[0-9a-f-]{36}$/i.test(authCode)) {
     const target = new URL("/auth/callback", request.nextUrl.origin);
     target.searchParams.set("code", authCode);
-    target.searchParams.set("locale", pathname === "/en" ? "en" : "ar");
+    target.searchParams.set("locale", pathname === "/ar" ? "ar" : "en");
     return NextResponse.redirect(target);
   }
 

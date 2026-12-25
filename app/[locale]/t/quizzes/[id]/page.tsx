@@ -141,7 +141,7 @@ export default async function QuizPage({ params }: { params: Promise<{ locale: s
           <ConfirmAction action={releaseQuiz} fields={{ id }} variant="primary" label={t("release")} title={t("releaseTitle")} body={t(working ? "releaseBodyWorking" : "releaseBody", { count: working })} confirm={t("release")} done={t("released")} />
         )}
         {stage !== "released" && <Panel label={t("settings")} title={t("settings")} variant="secondary">{settings}</Panel>}
-        <a href={`/api/export/grades?quiz=${id}`} className={buttonClass("quiet")}>{t("exportOne")}</a>
+        <a href={`/api/export/grades?quiz=${id}&lang=${locale}`} className={buttonClass("quiet")}>{t("exportOne")}</a>
       </div>
       {stage === "released" && <div className="mb-6"><Notice tone="success">{t("releasedOn", { date: when(quiz.results_released_at!) })}</Notice></div>}
       {toGrade.length > 0 && (

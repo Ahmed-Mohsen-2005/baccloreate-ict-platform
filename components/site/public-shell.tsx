@@ -1,6 +1,7 @@
 import { getTranslations } from "next-intl/server";
 import { AccountControls } from "@/components/app/controls";
 import { BrandLogo } from "@/components/brand-logo";
+import { LanguageSwitch } from "@/components/language-switch";
 import { Link } from "@/i18n/navigation";
 import { homeFor, type Viewer } from "@/lib/auth/viewer";
 import { platformName } from "@/lib/brand";
@@ -17,6 +18,8 @@ export async function PublicShell({ settings, viewer, locale, showLogin = true, 
         <Link href="/" className="me-auto flex min-h-11 items-center rounded-xl">
           <BrandLogo locale={locale} label={name} className="h-12 sm:h-14" />
         </Link>
+        {/* No room beside the sign-in button on a phone; there it is in the menu and the footer. */}
+        <div className={`px-3 ${showLogin ? "max-sm:hidden" : ""}`}><LanguageSwitch /></div>
         {showLogin && (
           <Link href={viewer?.role ? homeFor(viewer.role) : "/login"} className="inline-flex min-h-11 shrink-0 items-center rounded-[14px] bg-ink px-5 font-semibold text-paper no-underline">
             {t(viewer?.role ? "open" : "login")}
@@ -33,6 +36,7 @@ export async function PublicShell({ settings, viewer, locale, showLogin = true, 
       <footer className="mx-auto mt-auto w-full max-w-6xl px-5 pb-6 pt-14 text-sm text-pencil">
         <BrandLogo locale={locale} variant="full" label={name} className="mb-3 h-24" />
         <Link href="/privacy" className="inline-flex min-h-11 items-center underline underline-offset-4">{tp("title")}</Link>
+        <span className="ms-6"><LanguageSwitch /></span>
       </footer>
     </div>
   );

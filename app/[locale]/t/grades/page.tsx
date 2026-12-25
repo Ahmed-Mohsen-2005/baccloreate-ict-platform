@@ -27,7 +27,7 @@ export default async function GradesPage({ params, searchParams }: { params: Pro
           <form className="mb-6 flex flex-wrap items-center gap-3">
             <Select name="group" aria-label={t("group")} defaultValue={current.id} className="max-w-72">{groups!.map((g) => <option key={g.id} value={g.id}>{g.name}</option>)}</Select>
             <Button type="submit" variant="secondary">{t("show")}</Button>
-            {book.quizzes.length > 0 && <a href={`/api/export/grades?group=${current.id}`} className={buttonClass("quiet")}>{t("export")}</a>}
+            {book.quizzes.length > 0 && <a href={`/api/export/grades?group=${current.id}&lang=${locale}`} className={buttonClass("quiet")}>{t("export")}</a>}
           </form>
           {book.quizzes.length === 0 ? <p className="text-pencil">{t("empty")}</p> : book.students.length === 0 ? <p className="text-pencil">{t("noStudents")}</p> : (
             <div className="overflow-x-auto rounded-[var(--radius-sheet)] border border-ruling bg-surface" tabIndex={0} role="region" aria-label={t("title")}>

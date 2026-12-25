@@ -63,7 +63,7 @@ export function KeepOffline() {
 /** Signing out also removes the lessons saved on this device. */
 export function SignOutForm({ action, label }: { action: () => Promise<void>; label: string }) {
   return (
-    <form action={action} onSubmit={() => { if ("caches" in window) void caches.delete("lessons-v1"); }}>
+    <form action={action} onSubmit={() => { if ("caches" in window) void caches.delete("lessons-v2"); }}>
       <button className="min-h-11 text-margin underline underline-offset-4">{label}</button>
     </form>
   );

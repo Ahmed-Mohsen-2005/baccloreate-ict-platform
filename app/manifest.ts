@@ -1,16 +1,16 @@
 import type { MetadataRoute } from "next";
 import { platformName } from "@/lib/brand";
 import { getSiteSettings } from "@/lib/curriculum";
-import messages from "@/messages/ar.json";
+import messages from "@/messages/en.json";
 
 export const dynamic = "force-dynamic"; // the name comes from Settings
 
 /** Lets a phone install the platform. It opens on the sign-in page, which sends a signed-in person to their own home. */
 export default async function manifest(): Promise<MetadataRoute.Manifest> {
-  const name = platformName(await getSiteSettings(), "ar", messages.meta.title);
+  const name = platformName(await getSiteSettings(), "en", messages.meta.title);
   return {
     id: "/", name, short_name: name, description: messages.meta.description,
-    lang: "ar", dir: "rtl", start_url: "/login", scope: "/", display: "standalone",
+    lang: "en", dir: "ltr", start_url: "/login", scope: "/", display: "standalone",
     background_color: "#edf1f8", theme_color: "#0a1245",
     icons: [
       { src: "/icons/icon-192.png", sizes: "192x192", type: "image/png" },

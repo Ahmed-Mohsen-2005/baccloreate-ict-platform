@@ -1744,5 +1744,9 @@
     "closedNoAnswer": "The question closed before you answered. The right answer is shown.",
     "correct": "That's right!",
     "wrong": "Not this one. The right answer is shown; if it isn't clear, ask your teacher."
+  },
+  "install": {
+    "button": "Install on this device",
+    "ios": "To put the platform on your iPhone: tap Share in Safari, then “Add to Home Screen”."
   }
 }

@@ -1,5 +1,6 @@
 import { notFound } from "next/navigation";
 import { getTranslations, setRequestLocale } from "next-intl/server";
+import { KeepOffline } from "@/components/app/install";
 import { SharedAnswers } from "@/components/app/questions";
 import { LessonHeader } from "@/components/lesson-header";
 import { Link } from "@/i18n/navigation";
@@ -46,6 +47,7 @@ export default async function LessonPage({ params }: { params: Promise<{ locale:
 
   return (
     <div className={domainClass(domain)}>
+      <KeepOffline />
       <Link href="/s/map" className="inline-flex min-h-11 items-center text-sm text-pencil underline underline-offset-4">
         {t("back")}
       </Link>

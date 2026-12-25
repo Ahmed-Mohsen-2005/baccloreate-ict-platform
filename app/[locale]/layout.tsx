@@ -4,6 +4,7 @@ import { cookies } from "next/headers";
 import { notFound } from "next/navigation";
 import { NextIntlClientProvider, hasLocale } from "next-intl";
 import { getTranslations, setRequestLocale } from "next-intl/server";
+import { AppWorker } from "@/components/app/install";
 import { routing } from "@/i18n/routing";
 import "../globals.css";
 
@@ -52,6 +53,7 @@ export default async function LocaleLayout({ children, params }: { children: Rea
         <a href="#main" className="sr-only focus:not-sr-only focus:absolute focus:start-2 focus:top-2 focus:z-50 focus:bg-surface focus:p-2">
           {t("skipToContent")}
         </a>
+        <AppWorker />
         <NextIntlClientProvider>{children}</NextIntlClientProvider>
       </body>
     </html>

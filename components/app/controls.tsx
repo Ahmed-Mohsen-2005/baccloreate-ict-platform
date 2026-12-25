@@ -2,6 +2,7 @@ import { cookies } from "next/headers";
 import { getTranslations } from "next-intl/server";
 import { signOut } from "@/app/actions/auth";
 import { setTheme } from "@/app/actions/preferences";
+import { InstallApp, SignOutForm } from "@/components/app/install";
 import { LanguageSwitch } from "@/components/language-switch";
 
 /** Theme, language and sign out: the contents of the account sheet. */
@@ -23,12 +24,11 @@ export async function AccountControls({ theme, signedIn = true }: { theme: "syst
           </button>
         ))}
       </form>
+      <InstallApp />
       <div className="flex min-h-11 items-center justify-between font-semibold">
         <LanguageSwitch />
         {signedIn && (
-          <form action={signOut}>
-            <button className="min-h-11 text-margin underline underline-offset-4">{t("signOut")}</button>
-          </form>
+          <SignOutForm action={signOut} label={t("signOut")} />
         )}
       </div>
     </div>

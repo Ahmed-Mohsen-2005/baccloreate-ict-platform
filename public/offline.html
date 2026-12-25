@@ -1,0 +1,59 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>مفيش نت | No connection</title>
+<style>
+  :root { color-scheme: light dark; --paper: #edf1f8; --ink: #14213a; --line: #14213a33; --accent: #5b3dbf; }
+  @media (prefers-color-scheme: dark) { :root { --paper: #080f1a; --ink: #e8eefb; --line: #e8eefb33; --accent: #b7a4ff; } }
+  body { margin: 0; min-height: 100dvh; background: var(--paper); color: var(--ink); font: 1.125rem/1.7 system-ui, sans-serif; }
+  main { max-width: 36rem; margin: 0 auto; padding: 3rem 1.25rem; }
+  h1 { font-size: 1.875rem; line-height: 1.3; margin: 0; }
+  h2 { font-size: 1.25rem; margin: 2rem 0 0; }
+  p { margin: .5rem 0 0; }
+  ul { list-style: none; margin: .5rem 0 0; padding: 0; }
+  li { border-bottom: 1px solid var(--line); }
+  a { display: flex; align-items: center; min-height: 3rem; padding: .5rem 0; color: inherit; font-weight: 600; text-underline-offset: 4px; }
+  button { margin-top: 1.5rem; min-height: 3.5rem; padding: 0 1.75rem; border: 0; border-radius: 1.125rem; background: var(--accent); color: var(--paper); font: inherit; font-weight: 700; cursor: pointer; }
+  :focus-visible { outline: 3px solid var(--accent); outline-offset: 3px; }
+</style>
+</head>
+<body>
+<main>
+  <h1 data-en="You are offline">مفيش نت دلوقتي</h1>
+  <p data-en="This page needs a connection. Check your Wi-Fi or mobile data, then try again.">الصفحة دي محتاجة نت. اتأكد من الواي فاي أو الباقة وجرّب تاني.</p>
+  <button type="button" data-en="Try again">جرّب تاني</button>
+  <section hidden>
+    <h2 data-en="Lessons saved on this phone">دروس محفوظة على موبايلك</h2>
+    <ul></ul>
+  </section>
+</main>
+<script>
+  // The worker shows this page under the address that failed, so the address tells the language.
+  if (/^\/en(\/|$)/.test(location.pathname)) {
+    document.documentElement.lang = "en";
+    document.documentElement.dir = "ltr";
+    document.querySelectorAll("[data-en]").forEach(function (el) { el.textContent = el.dataset.en; });
+  }
+  document.querySelector("button").onclick = function () { location.reload(); };
+  addEventListener("online", function () { location.reload(); });
+  (async function () {
+    if (!("caches" in window)) return;
+    const cache = await caches.open("lessons-v1");
+    const list = document.querySelector("ul");
+    for (const request of (await cache.keys()).reverse()) {
+      const saved = await cache.match(request);
+      const title = new DOMParser().parseFromString(await saved.text(), "text/html").querySelector("h1");
+      if (!title) continue;
+      const link = document.createElement("a");
+      link.href = new URL(request.url).pathname;
+      link.dir = "auto";
+      link.textContent = title.textContent;
+      list.appendChild(document.createElement("li")).appendChild(link);
+      document.querySelector("section").hidden = false;
+    }
+  })();
+</script>
+</body>
+</html>

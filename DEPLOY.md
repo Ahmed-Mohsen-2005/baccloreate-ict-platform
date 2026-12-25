@@ -26,6 +26,8 @@ Commands below are for PowerShell on Windows. Use Node.js 24.x (`.nvmrc` records
      9. `supabase/migrations/20261224000009_hide_checkin_code.sql` (students can no longer read the live check-in code through the API)
      10. `supabase/migrations/20261225000010_practice.sql` (question bank, quizzes, practice, mistakes notebook, term cards, results)
      11. `supabase/migrations/20261226000011_interactive_lessons.sql` (which interactive lessons are published, and who finished them)
+     12. `supabase/migrations/20261227000012_access_fixes.sql` (access fixes, sending a family's codes in one step, clearer check-in answers). Run it when no class is on, and publish the matching app version right after: the older app cannot read the new check-in answers
+     13. `supabase/migrations/20261227000013_close_the_loop.sql` (weekly reports, questions to the teacher, live class questions, absence notices)
      11. `supabase/seed.sql` (the curriculum; run it once only, and only on a fresh project)
 
      Upgrading an existing project? Run only the new migration files you haven't run yet, in order. Never re-run `seed.sql`.
@@ -78,9 +80,11 @@ npm run dev
 4. Open **Settings**, write your title (e.g. «مستر أحمد»), name and bio.
 5. Create your **groups**, then **Students → Upload student file**, then **Send codes**.
 
+**Changing `CODE_PEPPER` later** ends every access code and every weekly report link already sent.
+
 ## Partner teachers
 
-Any number of teachers can run the platform; each has full access to everything. To add one: sign in as a teacher → **Settings → Google emails allowed to sign in as teacher** → add their Gmail. They then sign in from **Sign in → Teacher → Sign in with Google** and land on the same dashboard. Emails listed in the `TEACHER_EMAILS` variable on Vercel are always allowed and cannot be removed from the app, so put every partner's Gmail there too (comma-separated) and redeploy; that way no partner can lock the other out by mistake. Everything is shared: both teachers see and edit the same students, groups and content. The audit log records which teacher issued access codes, edited or deleted a student, or changed the allowed-teachers list; other edits are not attributed yet.
+Any number of teachers can run the platform; each has full access to everything. To add one: sign in as a teacher → **Settings → Google emails allowed to sign in as teacher** → add their Gmail. They then sign in from **Sign in → Teacher → Sign in with Google** and land on the same dashboard. Emails listed in the `TEACHER_EMAILS` variable on Vercel are always allowed and cannot be removed from the app, so put every partner's Gmail there too (comma-separated) and redeploy; that way no partner can lock the other out by mistake. Everything is shared: both teachers see and edit the same students, groups and content. The audit log records which teacher issued access codes, edited or deleted a student, or changed the allowed-teachers list; other edits are not attributed yet. Removing an email stops new sign-ins; someone who is already signed in stays signed in until they sign out or their session is ended in Supabase (Authentication → Users).
 
 ## 5. Put it online (Vercel)
 

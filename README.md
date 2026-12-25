@@ -30,4 +30,4 @@ npm run check
 
 ## Status
 
-Live: auth (teacher Google, student/parent codes, Google match), RLS, curriculum seed and editor, groups, bulk import with preview, send codes via WhatsApp, self-registration, attendance and class mode, study guides, announcements, feedback to parents. Built, waiting for migration 10: question bank, quizzes and homework, practice, mistakes notebook, term cards, grade book. See `docs/HANDOFF.md`.
+Live: auth (teacher Google, student/parent codes, Google match), RLS, curriculum seed and editor, groups, bulk import with preview, send codes via WhatsApp, self-registration, attendance and class mode, study guides, announcements, feedback to parents. Also live: question bank, quizzes and homework, practice, mistakes notebook, term cards, grade book, interactive lessons for the cybersecurity unit. Built, waiting for migrations 12 and 13: weekly parent reports by link, questions to the teacher, live class questions, absence notices, install on the phone and offline lessons. See `docs/HANDOFF.md`.

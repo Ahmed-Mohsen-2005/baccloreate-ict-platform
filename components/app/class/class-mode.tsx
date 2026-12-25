@@ -110,7 +110,7 @@ export function ClassMode({ data, actions }: { data: ClassData; actions?: ClassA
 
       <div role="group" aria-label={t("parts")} className="sticky top-2 z-10 mt-5 grid grid-cols-4 gap-1 rounded-2xl border border-ink/10 bg-surface p-1 lg:hidden">
         {TABS.map((k) => (
-          <button key={k} type="button" aria-pressed={tab === k} onClick={() => setTab(k)} className="min-h-11 rounded-xl px-1 font-semibold aria-pressed:bg-accent aria-pressed:text-paper">
+          <button key={k} type="button" aria-pressed={tab === k} onClick={() => setTab(k)} className="min-h-11 rounded-xl px-1 max-[359px]:text-sm font-semibold aria-pressed:bg-accent aria-pressed:text-paper">
             {t(`tabs.${k}`)}
           </button>
         ))}

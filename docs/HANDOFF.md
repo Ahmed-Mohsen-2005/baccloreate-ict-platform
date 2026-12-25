@@ -2,6 +2,8 @@
 
 Written 2026-11-27 for whoever continues the build (Codex or a human). Read this first, then `docs/CODEX_PROMPT.md` (the work order), then `docs/M0-PLAN.md` (original architecture, data model, design plan and the owners' decisions) and `CLAUDE.md` (conventions and non-negotiables).
 
+**Newer than this file:** `docs/V5-BUILD-PROMPT.md` (25 December 2026) says what the last review found and what comes next. Its release A is built on `v5-complete`; releases B to D are not.
+
 ---
 
 ## 1. What this project is

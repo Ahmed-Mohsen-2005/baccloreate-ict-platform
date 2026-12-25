@@ -27,6 +27,11 @@ Teachers (the platform's partners, each with full admin access), students, paren
 | Practice schedule: which questions and terms are due, how often answered wrongly | `practice_cards`, `term_cards` | Bringing mistakes back after 1, 3 and 7 days |
 | Interactive lessons finished: how many times, best result in the quick questions, first and last date | `lesson_runs` | The student sees what is done, the teacher sees who finished. Not a grade |
 | Number of practice questions answered per day | `practice_days` | The student's and family's weekly view. No ranking or comparison between students |
+| Weekly report: numbers, the teacher's words, when sent, opened and read, the parent's reply | `weekly_reports` | The parent's weekly summary. Opens from a private link for 14 days without a sign-in, showing the first name only. The link's key is never stored, only its SHA-256 hash. The page is not indexed and its preview names nobody |
+| Questions to the teachers and their answers | `student_questions` | Help between classes. Seen by the student and the teachers, not by parents or classmates |
+| Questions published to a grade | `shared_answers` | Written by the teacher from a student's question, without the name |
+| Answers during a class (understanding, multiple choice, exit question) | `live_rounds`, `live_answers` | The teacher sees who is lost. Names are never on the shared screen. Not a grade |
+| Absence notice and optional reason | `absence_notices` | The parent tells the teachers beforehand. The student does not see it |
 | Audit trail | `audit_log` | Code issuing, student edits/deletions, allow-list changes. Code hashes are stripped |
 
 **Never stored:** national ID, address, full birth date, payment data (the platform has no payments). Unknown Google accounts that match no student or parent are deleted immediately at sign-in.
@@ -40,12 +45,16 @@ Teachers (the platform's partners, each with full admin access), students, paren
 
 Cross-border transfer (Egypt → EU/US) is disclosed in the consent text and the `/privacy` page.
 
+## On the student's own device
+
+Lesson pages a student opens (at most 40) are saved in the browser for reading offline (`public/sw.js`). Marks, attendance, and teacher and parent pages are never saved. The copies are removed at sign-out and whenever the sign-in page is shown.
+
 ## Data minimisation in code
 
 - Import validation rejects nothing it doesn't need; unknown spreadsheet columns are ignored and never stored.
 - Uploaded spreadsheets are parsed in memory and discarded.
 - No third-party analytics, fonts loaded from our own domain (`next/font` self-hosting).
-- The service-role key is used only in `lib/auth/code-login.ts`, `lib/auth/google.ts` and the public join-request action.
+- The service-role key is used only in `lib/auth/code-login.ts`, `lib/auth/google.ts`, the public join-request action and the weekly report page (`app/[locale]/r/[key]`), which can call only `open_report` and `mark_report`.
 
 ## Rights and deletion
 

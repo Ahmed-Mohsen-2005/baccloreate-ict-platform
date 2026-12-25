@@ -300,10 +300,18 @@
       },
       {
         "h": "What we store",
-        "p": "The student's name, grade, group, book edition, online or in-person attendance, gender (so Arabic messages address them correctly), and a mobile number and email if given. For parents: mobile number and email if given. Over time: attendance, marks and progress per lesson. Teachers' feedback about the student is stored too, with when the parent read it and their reply if they send one. Quiz and practice answers and scores are stored so teachers can follow up and mistakes can come back to the student. Parents see scores and how much was practised, not the answers, and students are never ranked or compared."
+        "p": "The student's name, grade, group, book edition, online or in-person attendance, gender (so Arabic messages address them correctly), and a mobile number and email if given. For parents: mobile number and email if given. Over time: attendance, marks and progress per lesson. Teachers' feedback about the student is stored too, with when the parent read it and their reply if they send one. Quiz and practice answers and scores are stored so teachers can follow up and mistakes can come back to the student. Parents see scores and how much was practised, not the answers, and students are never ranked or compared. We also store the student's questions to the teacher, their answers to questions asked in class, and absence notices from parents. If a teacher publishes a question to the grade, it carries no name."
       },
       {
-        "h": "What we never store",
+        "h": "The weekly report on WhatsApp",
+   "p": "The report reaches the parent as a private link that opens without a code for 14 days. It holds the first name only, the week's numbers and the teacher's words. Anyone who has the link can open it, so please do not forward it. We store when it was opened and the parent's reply, if there is one."
+  },
+  {
+   "h": "Lessons without a connection",
+   "p": "Lessons a student opens are also saved on their own phone, so they can be read offline. The copies are removed when the student signs out."
+  },
+  {
+   "h": "What we never store",
         "p": "No national ID, address, full birth date or payment details. The platform has no payments at all."
       },
       {
@@ -312,7 +320,7 @@
       },
       {
         "h": "Artificial intelligence",
-        "p": "Some features use an AI service (Anthropic Claude), always through our own server. We leave out students' names whenever they aren't needed, and the data is never used to train any model. The teacher reviews anything the AI writes before it is used, except “Ask the teacher”, which is clearly labelled as AI."
+        "p": "Some features use an AI service (Anthropic Claude), always through our own server. We leave out students' names whenever they aren't needed, and the data is never used to train any model. The teacher reviews anything the AI writes before it is used. “Ask the teacher” does not use AI: questions go to the teachers, and they write the answers."
       },
       {
         "h": "Where the data is kept",

@@ -27,3 +27,24 @@ export async function acknowledgeFeedback(form: FormData): Promise<{ ok: boolean
   if (error) console.error("[feedback] acknowledge failed:", error.message);
   return { ok: !error };
 }
+
+const absence = z.object({ student_id: z.uuid(), starts_at: z.iso.datetime({ offset: true }), reason: z.string().max(300) });
+const readAbsence = (form: FormData) => absence.safeParse({ student_id: form.get("student_id"), starts_at: form.get("starts_at"), reason: String(form.get("reason") ?? "") });
+
+/** Tells the teachers before the class that the child will be away. */
+export async function notifyAbsence(form: FormData): Promise<ActionResult> {
+  await requireRole("parent", await getLocale());
+  const input = readAbsence(form);
+  if (!input.success) return { ok: false };
+  const supabase = await createClient();
+  const { error } = await supabase.rpc("notify_absence", { p_student: input.data.student_id, p_starts_at: input.data.starts_at, p_reason: input.data.reason });
+  return result(error, "absence");
+}
+export async function withdrawAbsence(form: FormData): Promise<ActionResult> {
+  await requireRole("parent", await getLocale());
+  const input = readAbsence(form);
+  if (!input.success) return { ok: false };
+  const supabase = await createClient();
+  const { error } = await supabase.rpc("withdraw_absence", { p_student: input.data.student_id, p_starts_at: input.data.starts_at });
+  return result(error, "absence");
+}

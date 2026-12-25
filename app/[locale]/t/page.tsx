@@ -20,7 +20,7 @@ export default async function DashboardPage({ params }: { params: Promise<{ loca
 
   const now = new Date();
 
-  const [students, noGroup, pending, parents, codeMessages, settings, groups, notes, replies] = await Promise.all([
+  const [students, noGroup, pending, parents, codeMessages, settings, groups, notes, replies, waiting, reportReplies] = await Promise.all([
     supabase.from("students").select("id, display_name, group_id").eq("status", "active").is("deleted_at", null),
     supabase.from("students").select("id", { count: "exact", head: true }).is("deleted_at", null).is("group_id", null),
     supabase.from("join_requests").select("id", { count: "exact", head: true }).eq("status", "pending"),
@@ -30,6 +30,8 @@ export default async function DashboardPage({ params }: { params: Promise<{ loca
     supabase.from("groups").select("id, name").is("archived_at", null).order("name"),
     supabase.from("feedback").select("id, student_id, audience, created_at").order("created_at", { ascending: false }).limit(1000),
     supabase.from("feedback_receipts").select("id, feedback_id, reply, updated_at").not("reply", "is", null).order("updated_at", { ascending: false }).limit(5),
+    supabase.from("student_questions").select("id", { count: "exact", head: true }).is("answered_at", null),
+    supabase.from("weekly_reports").select("id, student_id, reply, seen_at").not("reply", "is", null).order("seen_at", { ascending: false }).limit(5),
   ]);
   if (students.error) throw new Error(`Could not load students: ${students.error.message}`);
 
@@ -38,6 +40,7 @@ export default async function DashboardPage({ params }: { params: Promise<{ loca
   const unsentFamilies = (parents.data ?? []).filter((p) => !sentTo.has(p.id)).length;
 
   const items = [
+    { show: (waiting.count ?? 0) > 0, text: t("questionsWaiting", { count: waiting.count ?? 0 }), href: "/t/inbox" },
     { show: (noGroup.count ?? 0) > 0, text: t("noGroup", { count: noGroup.count ?? 0 }), href: "/t/students?filter=nogroup" },
     { show: (pending.count ?? 0) > 0, text: t("pendingRequests", { count: pending.count ?? 0 }), href: "/t/join-requests" },
     { show: unsentFamilies > 0, text: t("codesNotSent", { count: unsentFamilies }), href: "/t/codes" },
@@ -66,10 +69,13 @@ export default async function DashboardPage({ params }: { params: Promise<{ loca
       name: g.name,
       rate: attendanceRate(students.data.filter((s) => s.group_id === g.id).flatMap((s) => marks.get(s.id) ?? [])),
     })),
-    replies: (replies.data ?? []).flatMap((r) => {
-      const student = studentById.get(noteById.get(r.feedback_id)?.student_id ?? "");
-      return student && r.reply ? [{ id: r.id, studentId: student.id, student: student.display_name, text: r.reply, at: r.updated_at }] : [];
-    }),
+    replies: [
+      ...(replies.data ?? []).map((r) => ({ id: r.id, studentId: noteById.get(r.feedback_id)?.student_id ?? "", text: r.reply, at: r.updated_at })),
+      ...(reportReplies.data ?? []).map((r) => ({ id: r.id, studentId: r.student_id, text: r.reply, at: r.seen_at ?? "" })),
+    ].flatMap((r) => {
+      const student = studentById.get(r.studentId);
+      return student && r.text ? [{ ...r, text: r.text, student: student.display_name }] : [];
+    }).sort((a, b) => Date.parse(b.at) - Date.parse(a.at)).slice(0, 5),
     todo: items,
   };
 

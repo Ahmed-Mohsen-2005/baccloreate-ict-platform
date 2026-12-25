@@ -42,6 +42,7 @@ export function Roster({ students, onMark, onRest, onNote }: {
               <span className={`block text-xs ${s.noted ? "font-semibold text-accent" : "text-pencil"}`}>
                 {s.noted ? t("noted") : s.method === "code" || s.method === "qr" ? t("selfMarked") : t("addNote")}
               </span>
+              {s.excused !== undefined && <span className="mt-0.5 block text-sm font-semibold text-margin">{s.excused ? t("excusedReason", { reason: s.excused }) : t("excused")}</span>}
             </button>
             <span role="group" aria-label={s.name} className="flex gap-1">
               {OPTIONS.map((o) => (

@@ -18,6 +18,8 @@ export type StudentHomeData = {
   lesson: { id: string; code: string; title: string; domain: Domain } | null;
   feedback: FeedbackItem | null;
   task?: StudentTask | null;
+  /** Answers from the teacher that the student has not read yet. */
+  answers?: number;
 };
 
 /** What do I do now? The class first, then the latest lesson, then how I am doing. */
@@ -33,6 +35,9 @@ export function StudentHome({ data, children }: { data: StudentHomeData; childre
           <p className="mt-1 text-lg text-pencil">{data.group}</p>
         </header>
 
+        {(data.answers ?? 0) > 0 && (
+          <Link href="/s/ask" className="flex min-h-14 items-center rounded-3xl border-2 border-accent px-5 py-3 text-lg font-semibold no-underline hover:bg-accent/8">{t("answered", { count: data.answers ?? 0 })}</Link>
+        )}
         {data.task && <NextTask task={data.task} />}
 
         <section className="v2-glass p-6" aria-labelledby="next-title">
@@ -60,7 +65,10 @@ export function StudentHome({ data, children }: { data: StudentHomeData; childre
             </div>
           </section>
         )}
-        <Link href="/s/map" className="v2-cta v2-ghost">{t("openMap")}</Link>
+        <div className="grid gap-3 sm:grid-cols-2">
+          <Link href="/s/ask" className="v2-cta v2-ghost">{t("ask")}</Link>
+          <Link href="/s/map" className="v2-cta v2-ghost">{t("openMap")}</Link>
+        </div>
         {children}
       </div>
 

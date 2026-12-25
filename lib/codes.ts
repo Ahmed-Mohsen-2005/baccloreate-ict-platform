@@ -1,4 +1,4 @@
-import { createHmac, randomInt } from "node:crypto";
+import { createHash, createHmac, randomInt } from "node:crypto";
 import { toWesternDigits } from "./digits";
 
 /** No 0/O, 1/I/L: they are confused on phone screens and when read aloud. */
@@ -24,5 +24,16 @@ export function hmacCode(code: string, pepper: string): string {
   if (pepper.length < 32) throw new Error("CODE_PEPPER must be at least 32 characters");
   return createHmac("sha256", pepper).update(code).digest("hex");
 }
+
+/**
+ * The key inside a weekly report's link. It is derived, so the server can rebuild the same link without storing it;
+ * the database keeps only `keyHash`. Changing the pepper ends every open link.
+ */
+export function reportKey(studentId: string, week: string, pepper: string): string {
+  if (pepper.length < 32) throw new Error("CODE_PEPPER must be at least 32 characters");
+  return createHmac("sha256", pepper).update(`weekly-report:${studentId}:${week}`).digest("base64url");
+}
+export const isReportKey = (key: string) => /^[\w-]{43}$/.test(key);
+export const keyHash = (key: string) => createHash("sha256").update(key).digest("hex");
 
 export { formatCode } from "./code-format";

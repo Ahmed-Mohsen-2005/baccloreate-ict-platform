@@ -28,7 +28,7 @@ export default async function StudentPage({ params }: { params: Promise<{ locale
 
   // A class is "live" from 30 minutes before it starts to 30 minutes after it ends (matches check_in()).
   const half = 30 * 60_000;
-  const [{ data: group }, curriculum, marks, notes, { data: live }, lessonId, quizzes, due, progress] = await Promise.all([
+  const [{ data: group }, curriculum, marks, notes, { data: live }, lessonId, quizzes, due, progress, answers] = await Promise.all([
     student.group_id ? supabase.from("groups").select("*").eq("id", student.group_id).maybeSingle() : Promise.resolve({ data: null }),
     getCurriculum(),
     loadMarks(supabase, now, student.id),
@@ -46,6 +46,7 @@ export default async function StudentPage({ params }: { params: Promise<{ locale
     loadQuizzes(supabase, student.id),
     countDue(supabase, now),
     loadProgress(supabase, student.id),
+    supabase.from("student_questions").select("id", { count: "exact", head: true }).not("answered_at", "is", null).is("seen_at", null),
   ]);
   const next = group ? nextSession(parseSchedule(group.schedule), now, group.timezone) : null;
   const unit = curriculum.flatMap((g) => g.units).find((u) => u.lessons.some((l) => l.id === lessonId));
@@ -64,6 +65,7 @@ export default async function StudentPage({ params }: { params: Promise<{ locale
         checkinOpen: (live ?? []).length > 0,
         lesson: unit && lesson ? { id: lesson.id, code: lesson.code, title: localTitle(lesson, titleLocale).text, domain: lesson.domain ?? unit.domain } : null,
         task: studentTask({ quizzes, due, play: lesson && interactive && !interactive.run ? { id: lesson.id, minutes: interactive.content.minutes } : null, lesson: lesson && progress.has(lesson.id) ? { id: lesson.id, left: progress.get(lesson.id)!.total - progress.get(lesson.id)!.known } : null, now }),
+        answers: answers.count ?? 0,
         feedback: notes[0] ? toFeedbackItem(notes[0]) : null,
       }}
     >

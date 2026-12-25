@@ -24,8 +24,8 @@ export function ActionForm({ action, done, resetOnDone = false, children, ...pro
         const form = e.currentTarget;
         const data = new FormData(form, (e.nativeEvent as SubmitEvent).submitter);
         start(async () => {
-          const { ok } = await action(data).catch(() => ({ ok: false }));
-          toast(ok ? { text: done ?? t("saved") } : { text: t("notSaved"), tone: "error" });
+          const { ok, notice }: ActionResult = await action(data).catch(() => ({ ok: false }));
+          toast(ok ? { text: notice ?? done ?? t("saved") } : { text: notice ?? t("notSaved"), tone: "error" });
           if (ok && resetOnDone) form.reset();
         });
       }}

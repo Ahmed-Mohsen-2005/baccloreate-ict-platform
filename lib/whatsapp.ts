@@ -60,6 +60,19 @@ export function codesMessage(input: {
   ].join("\n");
 }
 
+/** Carries the link to the weekly report. The report itself is not repeated here, so the parent always reads the latest wording. */
+export function reportMessage(input: { studentName: string; gender: "m" | "f" | null; platformName: string; url: string }): string {
+  const f = input.gender === "f";
+  return [
+    `السلام عليكم، ده ملخص أسبوع ${isolate(input.studentName)} في البرمجة والذكاء الاصطناعي: ${f ? "حضورها ودرجاتها" : "حضوره ودرجاته"}، وحاجة واحدة نركّز عليها الأسبوع الجاي.`,
+    "",
+    input.url,
+    "",
+    "اللينك بيفتح على طول من غير كود، وشغال 14 يوم. وتقدر ترد علينا من نفس الصفحة.",
+    ...(input.platformName ? ["", `فريق ${isolate(input.platformName)}`] : []),
+  ].join("\n");
+}
+
 /** The Arabic feedback message to a parent. Empty parts are left out. The teacher presses send. */
 export function feedbackMessage(input: { studentName: string; strength: string | null; improve: string | null; homeAction: string | null; url: string }): string {
   const part = (title: string, body: string | null) => (body?.trim() ? [`*${title}:* ${body.trim()}`] : []);

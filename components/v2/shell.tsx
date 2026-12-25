@@ -17,7 +17,7 @@ export function Shell({ controls, children }: { controls: React.ReactNode; child
   const t = useTranslations("v2");
   const ta = useTranslations("app");
   const path = usePathname();
-  const role = path.startsWith("/demo/teacher") ? "teacher" : path.startsWith("/demo/parent") ? "parent" : "student";
+  const role = path.startsWith("/demo/teacher") || path === "/demo/report" ? "teacher" : path.startsWith("/demo/parent") ? "parent" : "student";
 
   // A lesson takes the whole screen: nothing to tap by accident.
   if (path.endsWith("/lesson")) {
@@ -44,6 +44,7 @@ export function Shell({ controls, children }: { controls: React.ReactNode; child
       { href: "/demo/teacher/class", label: ta("nav.class"), icon: "attendance" },
       { href: "/demo/teacher/quizzes", label: ta("nav.quizzes"), icon: "quiz" },
       { href: "/demo/teacher/student", label: ta("nav.feedback"), icon: "feedback" },
+      { href: "/demo/report", label: ta("nav.report"), icon: "report" },
     ],
     parent: [{ href: "/demo/parent", label: ta("nav.home"), icon: "home" }],
   };

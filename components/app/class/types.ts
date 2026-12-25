@@ -3,7 +3,7 @@ import type { ActionResult } from "@/lib/action-result";
 import type { AttendanceMethod, AttendanceStatus, MaterialKind } from "@/lib/db/types";
 
 export type Mark = { status: AttendanceStatus | null; method: AttendanceMethod | null };
-export type RosterStudent = Mark & { id: string; name: string; noted: boolean };
+export type RosterStudent = Mark & { id: string; name: string; noted: boolean; /** The parent said beforehand that the student will be away; the text is the reason, if any. */ excused?: string | null };
 
 export type ClassData = {
   id: string;

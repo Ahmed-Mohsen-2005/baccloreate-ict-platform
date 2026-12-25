@@ -1,5 +1,6 @@
 import { notFound } from "next/navigation";
 import { getTranslations, setRequestLocale } from "next-intl/server";
+import { SharedAnswers } from "@/components/app/questions";
 import { LessonHeader } from "@/components/lesson-header";
 import { Link } from "@/i18n/navigation";
 import { requireRole } from "@/lib/auth/viewer";
@@ -30,11 +31,13 @@ export default async function LessonPage({ params }: { params: Promise<{ locale:
 
   const tp = await getTranslations("practice");
   const tl = await getTranslations("play");
-  const [{ data: materials }, { count: terms }, progress, interactive] = await Promise.all([
+  const ta = await getTranslations("ask");
+  const [{ data: materials }, { count: terms }, progress, interactive, { data: shared }] = await Promise.all([
     supabase.from("materials").select("id, title, kind, body").eq("lesson_id", lesson.id).order("created_at"),
     supabase.from("terms").select("id", { count: "exact", head: true }).eq("lesson_id", lesson.id),
     loadProgress(supabase, viewer.subjectId ?? ""),
     publishedLesson(supabase, grade.code, lesson),
+    supabase.from("shared_answers").select("id, question, answer").eq("lesson_id", lesson.id).order("created_at"),
   ]);
   const mine = progress.get(lesson.id);
   const titleLocale = student.edition === "ar" ? "ar" : "en";
@@ -90,6 +93,12 @@ export default async function LessonPage({ params }: { params: Promise<{ locale:
             ))}
           </ul>
         )}
+      </section>
+
+      <section aria-labelledby="ask-title" className="mt-8">
+        <h2 id="ask-title" className="text-xl font-extrabold">{ta("onLesson")}</h2>
+        <SharedAnswers items={shared ?? []} />
+        <Link href={{ pathname: "/s/ask", query: { lesson: lesson.id } }} className="v2-cta v2-ghost mt-4 max-sm:w-full">{ta("askHere")}</Link>
       </section>
     </div>
   );

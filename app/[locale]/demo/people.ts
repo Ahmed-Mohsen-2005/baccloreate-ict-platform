@@ -54,7 +54,7 @@ export function getDemoClass(locale: string): ClassData {
       { id: "m1", title: tr("ملخص الدرس (وهمي)", "Lesson summary (sample)"), kind: "note", lessonId: "a", body: tr("نص تجريبي بيظهر من غير ما تسيب الحصة.", "Sample text that opens without leaving the class.") },
       { id: "m2", title: tr("كلمات الدرس (وهمي)", "Key terms (sample)"), kind: "note", lessonId: "a", body: tr("نص تجريبي.", "Sample text.") },
     ],
-    students: CLASSMATES[lang].map((name, i) => ({ id: String(i), name: `${name} ${tr("(وهمي)", "(sample)")}`, status: null, method: null, noted: false })),
+    students: CLASSMATES[lang].map((name, i) => ({ id: String(i), name: `${name} ${tr("(وهمي)", "(sample)")}`, status: null, method: null, noted: false, ...(i === 3 ? { excused: tr("امتحان في المدرسة (مثال)", "School exam (sample)") } : {}) })),
   };
 }
 
@@ -105,6 +105,6 @@ export function getDemoPeople(locale: string) {
       : [quiz("q1", "Encryption quiz (sample)", {}), quiz("q2", "Passwords homework (sample)", { kind: "homework", state: "open", closes_at: at(2, 18), score: null })],
     week: [6, 0, 10, 4, 0, 12, 7].map((answered, i) => ({ day: ago(6 - i).toISOString().slice(0, 10), answered })),
   };
-  const child: ChildData = { practice, id: first.id, name: first.name, group: first.groupName, marks: first.marks, next: { startsAt: at(1, 14), timeZone: "Africa/Cairo" }, feedback };
+  const child: ChildData = { practice, absence: { timeZone: "Africa/Cairo", upcoming: [at(1, 14), at(4, 14), at(8, 14)], notices: [] }, id: first.id, name: first.name, group: first.groupName, marks: first.marks, next: { startsAt: at(1, 14), timeZone: "Africa/Cairo" }, feedback };
   return { dashboard, profile, child };
 }

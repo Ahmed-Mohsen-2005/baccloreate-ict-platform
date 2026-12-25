@@ -89,6 +89,16 @@ export function sessionsOn(slots: ScheduleSlot[], date: Date, timeZone = "Africa
     });
 }
 
+/** The next `count` classes that have not started yet, within three weeks. */
+export function upcomingSessions(slots: ScheduleSlot[], now: Date, count: number, timeZone = "Africa/Cairo"): Date[] {
+  if (slots.length === 0) return [];
+  const starts: Date[] = [];
+  for (let day = 0; day < 21 && starts.length < count; day++) {
+    starts.push(...sessionsOn(slots, new Date(now.getTime() + day * 24 * 3600_000), timeZone).map((s) => s.startsAt).filter((d) => d > now).sort((a, b) => a.getTime() - b.getTime()));
+  }
+  return [...new Map(starts.map((d) => [d.getTime(), d])).values()].slice(0, count);
+}
+
 /** Show "Join Meet" from 15 minutes before the start until the end. */
 export function canJoinNow(session: NextSession | null): boolean {
   return Boolean(session && (session.inProgress || session.minutesUntil <= 15));

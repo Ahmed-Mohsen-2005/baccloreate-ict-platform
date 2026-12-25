@@ -34,7 +34,11 @@ export default async function ClassPage({ params }: { params: Promise<{ locale: 
   const failure = students.error ?? marks.error;
   if (failure) throw new Error(`Could not load the class: ${failure.message}`);
   const roster = students.data ?? [];
-  const { data: notes } = await supabase.from("feedback").select("student_id").in("student_id", roster.map((s) => s.id)).gte("created_at", session.starts_at);
+  const [{ data: notes }, { data: notices }] = await Promise.all([
+    supabase.from("feedback").select("student_id").in("student_id", roster.map((s) => s.id)).gte("created_at", session.starts_at),
+    supabase.from("absence_notices").select("student_id, reason").eq("starts_at", session.starts_at),
+  ]);
+  const excused = new Map((notices ?? []).map((n) => [n.student_id, n.reason]));
 
   const noted = new Set((notes ?? []).map((n) => n.student_id));
   const markBy = new Map((marks.data ?? []).map((m) => [m.student_id, m]));
@@ -64,7 +68,7 @@ export default async function ClassPage({ params }: { params: Promise<{ locale: 
             ? [{ id: m.id, title: m.title, kind: m.kind, lessonId: m.lesson_id, body: m.body }]
             : [],
         ),
-        students: roster.map((s) => ({ id: s.id, name: s.display_name, status: markBy.get(s.id)?.status ?? null, method: markBy.get(s.id)?.method ?? null, noted: noted.has(s.id) })),
+        students: roster.map((s) => ({ id: s.id, name: s.display_name, status: markBy.get(s.id)?.status ?? null, method: markBy.get(s.id)?.method ?? null, noted: noted.has(s.id), excused: excused.get(s.id) })),
       }}
     />
   );

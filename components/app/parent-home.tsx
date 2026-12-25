@@ -1,6 +1,7 @@
 import { useFormatter, useTranslations } from "next-intl";
 import type { AttendanceStatus } from "@/lib/db/types";
 import { SIGNAL_LENGTH } from "@/lib/follow-up";
+import { AbsenceNotice, type AbsenceActions, type AbsenceData } from "./absence-notice";
 import { Acknowledge, type AcknowledgeFeedback } from "./acknowledge";
 import { FeedbackBody, type FeedbackItem } from "./feedback-card";
 import { ChildPractice, type ChildPracticeData } from "@/components/practice/child-practice";
@@ -15,10 +16,11 @@ export type ChildData = {
   feedback: FeedbackItem[];
   consent?: React.ReactNode;
   practice?: ChildPracticeData;
+  absence?: AbsenceData;
 };
 
 /** Written for someone who has never used a web app: one child, one sentence, one thing to do. */
-export function ParentHome({ kids, contactHref, acknowledge, children }: { kids: ChildData[]; contactHref: string | null; acknowledge?: AcknowledgeFeedback; children?: React.ReactNode }) {
+export function ParentHome({ kids, contactHref, acknowledge, absenceActions, children }: { kids: ChildData[]; contactHref: string | null; acknowledge?: AcknowledgeFeedback; absenceActions?: AbsenceActions; children?: React.ReactNode }) {
   const t = useTranslations("follow.parent");
   const tf = useTranslations("follow");
   const format = useFormatter();
@@ -58,6 +60,7 @@ export function ParentHome({ kids, contactHref, acknowledge, children }: { kids:
                     <span className="font-semibold">{format.dateTime(new Date(kid.next.startsAt), { weekday: "long", hour: "numeric", minute: "2-digit", timeZone: kid.next.timeZone })}</span>
                   </p>
                 )}
+                {kid.absence && <AbsenceNotice studentId={kid.id} name={kid.name} data={kid.absence} actions={absenceActions} />}
               </div>
             </div>
 

@@ -8,9 +8,9 @@ import { getSiteSettings } from "@/lib/curriculum";
 import { parseSchedule } from "@/lib/db/domain";
 import { loadFeedback, loadMarks, toFeedbackItem } from "@/lib/follow-up-data";
 import { loadQuizzes, loadWeeks } from "@/lib/practice-data";
-import { nextSession } from "@/lib/schedule";
+import { nextSession, upcomingSessions } from "@/lib/schedule";
 import { createClient } from "@/lib/supabase/server";
-import { acknowledgeFeedback, confirmConsent } from "./actions";
+import { acknowledgeFeedback, confirmConsent, notifyAbsence, withdrawAbsence } from "./actions";
 import { pageTitle } from "@/lib/page-title";
 
 export const generateMetadata = pageTitle("parent");
@@ -31,13 +31,14 @@ export default async function ParentPage({ params }: { params: Promise<{ locale:
   ]);
   if (children.error) throw new Error(`Could not load children: ${children.error.message}`);
   const groupIds = children.data.map((c) => c.group_id).filter((g): g is string => Boolean(g));
-  const [{ data: groups }, notes, weeks, quizzes] = await Promise.all([
+  const [{ data: groups }, notes, weeks, quizzes, { data: notices }] = await Promise.all([
     groupIds.length
       ? supabase.from("groups").select("id, name, schedule, timezone").in("id", groupIds)
       : Promise.resolve({ data: [] as { id: string; name: string; schedule: unknown; timezone: string }[] }),
     loadFeedback(supabase, children.data.map((c) => c.id)),
     loadWeeks(supabase, children.data.map((c) => c.id), now),
     Promise.all(children.data.map(async (c) => [c.id, await loadQuizzes(supabase, c.id)] as const)).then((rows) => new Map(rows)),
+    supabase.from("absence_notices").select("student_id, starts_at, reason").gt("starts_at", now.toISOString()).order("starts_at"),
   ]);
   const confirmed = new Set((consents ?? []).filter((c) => c.parent_id === viewer.subjectId).map((c) => c.student_id));
 
@@ -51,6 +52,11 @@ export default async function ParentPage({ params }: { params: Promise<{ locale:
       marks: marks.get(child.id) ?? [],
       next: next && group ? { startsAt: next.startsAt.toISOString(), timeZone: group.timezone } : null,
       feedback: notes.filter((n) => n.row.student_id === child.id).map((n) => toFeedbackItem(n)),
+      absence: group ? {
+        timeZone: group.timezone,
+        upcoming: upcomingSessions(parseSchedule(group.schedule), now, 4, group.timezone).map((d) => d.toISOString()),
+        notices: (notices ?? []).filter((n) => n.student_id === child.id).map((n) => ({ startsAt: new Date(n.starts_at).toISOString(), reason: n.reason })),
+      } : undefined,
       practice: { quizzes: quizzes.get(child.id) ?? [], week: weeks.get(child.id) ?? [] },
       consent: confirmed.has(child.id) ? undefined : (
         <ActionForm action={confirmConsent} done={t("consentDone")} className="rounded-3xl border-2 border-accent p-5">
@@ -64,7 +70,7 @@ export default async function ParentPage({ params }: { params: Promise<{ locale:
   });
 
   return (
-    <ParentHome kids={kids} acknowledge={acknowledgeFeedback} contactHref={settings?.whatsapp_e164 ? `https://wa.me/${settings.whatsapp_e164.replace(/\D/g, "")}` : null}>
+    <ParentHome kids={kids} acknowledge={acknowledgeFeedback} absenceActions={{ notify: notifyAbsence, withdraw: withdrawAbsence }} contactHref={settings?.whatsapp_e164 ? `https://wa.me/${settings.whatsapp_e164.replace(/\D/g, "")}` : null}>
       <AnnouncementFeed />
     </ParentHome>
   );

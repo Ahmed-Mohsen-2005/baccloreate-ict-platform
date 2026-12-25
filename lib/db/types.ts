@@ -269,6 +269,17 @@ export type FeedbackRow = Stamps & {
 };
 export type FeedbackReceiptRow = Stamps & { id: string; feedback_id: string; parent_id: string; reply: string | null; seen_at: string };
 
+export type WeeklyReportRow = Stamps & {
+  id: string; student_id: string; week_start: string; facts: Json; strength: string | null; improve: string | null; home_action: string | null; edited: boolean;
+  key_hash: string | null; key_expires_at: string | null; sent_at: string | null; opened_at: string | null; seen_at: string | null; reply: string | null;
+};
+export type SharedAnswerRow = Stamps & { id: string; grade_level_id: string; lesson_id: string | null; question: string; answer: string };
+export type StudentQuestionRow = Stamps & { id: string; student_id: string; lesson_id: string | null; body: string; answer: string | null; answered_at: string | null; seen_at: string | null; shared_id: string | null };
+export type LiveKind = "pulse" | "question" | "exit";
+export type LiveRoundRow = Stamps & { id: string; session_id: string; kind: LiveKind; prompt: string | null; options: Json; answer: number | null; closed_at: string | null };
+export type LiveAnswerRow = Stamps & { round_id: string; student_id: string; choice: number | null; text: string | null };
+export type AbsenceNoticeRow = Stamps & { id: string; student_id: string; starts_at: string; reason: string | null };
+
 export type Database = {
   public: {
     Tables: {
@@ -319,6 +330,13 @@ export type Database = {
       interactive_lessons: { Row: InteractiveLessonRow; Insert: Pick<InteractiveLessonRow, "lesson_id" | "version"> & Partial<InteractiveLessonRow>; Update: Partial<InteractiveLessonRow>; Relationships: [] };
       lesson_runs: { Row: LessonRunRow; Insert: LessonRunRow; Update: Partial<LessonRunRow>; Relationships: [] };
       practice_days: { Row: PracticeDayRow; Insert: PracticeDayRow; Update: Partial<PracticeDayRow>; Relationships: [] };
+      weekly_reports: Table<WeeklyReportRow, "id" | "strength" | "improve" | "home_action" | "edited" | "key_hash" | "key_expires_at" | "sent_at" | "opened_at" | "seen_at" | "reply">;
+      shared_answers: Table<SharedAnswerRow, "id" | "lesson_id">;
+      // Students write these through functions; teachers answer with an update.
+      student_questions: Table<StudentQuestionRow, never>;
+      live_rounds: Table<LiveRoundRow, "id" | "prompt" | "options" | "answer" | "closed_at">;
+      live_answers: Table<LiveAnswerRow, never>;
+      absence_notices: Table<AbsenceNoticeRow, never>;
       material_groups: {
         Row: { material_id: string; group_id: string };
         Insert: { material_id: string; group_id: string };
@@ -352,6 +370,15 @@ export type Database = {
       release_quiz: { Args: { p_quiz: string }; Returns: boolean };
       check_in: { Args: { p_code: string }; Returns: "present" | "late" | "absent" | "invalid" | "limited" };
       issue_access_codes: { Args: { p_codes: Json }; Returns: undefined };
+      open_report: { Args: { p_hash: string }; Returns: Json };
+      mark_report: { Args: { p_hash: string; p_seen: boolean; p_reply: string }; Returns: boolean };
+      ask_question: { Args: { p_body: string; p_lesson: string | null }; Returns: "ok" | "limited" };
+      see_answers: { Args: Record<string, never>; Returns: undefined };
+      share_answer: { Args: { p_id: string; p_question: string; p_answer: string }; Returns: undefined };
+      my_live: { Args: Record<string, never>; Returns: Json };
+      answer_live: { Args: { p_round: string; p_choice: number | null; p_text: string | null }; Returns: boolean };
+      notify_absence: { Args: { p_student: string; p_starts_at: string; p_reason: string }; Returns: undefined };
+      withdraw_absence: { Args: { p_student: string; p_starts_at: string }; Returns: undefined };
       link_parent: { Args: { p_student: string; p_phone: string; p_email: string }; Returns: undefined };
       unlink_parent: { Args: { p_student: string; p_parent: string }; Returns: undefined };
     };

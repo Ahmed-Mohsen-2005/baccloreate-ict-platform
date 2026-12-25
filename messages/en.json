@@ -340,7 +340,9 @@
       "quizzes": "Quizzes",
       "questions": "Question bank",
       "grades": "Grades",
-      "lessons": "Interactive lessons"
+      "lessons": "Interactive lessons",
+      "reports": "Weekly reports",
+      "inbox": "Student questions"
     },
     "dashboard": {
       "title": "Welcome back",
@@ -352,7 +354,8 @@
       "emptyBody": "Upload your student file (Excel or CSV) and the platform creates a sign-in code for every student and parent.",
       "importCta": "Upload student file",
       "setupSettings": "Add the platform name, the teachers' names and a short bio so they show on the home page.",
-      "setupSettingsCta": "Open settings"
+      "setupSettingsCta": "Open settings",
+      "questionsWaiting": "{count, plural, one {A student question is waiting} other {# student questions are waiting}}"
     },
     "curriculum": {
       "title": "Curriculum",
@@ -671,7 +674,9 @@
       "markedCount": "{count, plural, one {# student marked} other {# students marked}}",
       "notMarked": "Attendance not taken",
       "noteWritten": "written",
-      "toGroups": "Set the group times"
+      "toGroups": "Set the group times",
+      "excused": "The parent said they will be away",
+      "excusedReason": "Away, says the parent: {reason}"
     },
     "joinRequests": {
       "title": "Join requests",
@@ -951,6 +956,61 @@
       "hideTitle": "Hide lesson {code}?",
       "hideBody": "Students will no longer see it. Finished runs stay recorded.",
       "hidden": "Lesson hidden"
+    },
+    "reports": {
+      "intro": "Each student's week, for their parent. The numbers come from attendance, quizzes and practice; the words are a draft, so read and change them before you send. Drafts are in Arabic, for the parents.",
+      "thisWeek": "This week",
+      "lastWeek": "Last week",
+      "prepare": "Prepare this week's reports",
+      "refresh": "Update the numbers",
+      "prepared": "The reports are ready. Read each one and send it.",
+      "none": "No reports for this week yet. One tap writes a draft for every student from the platform's data. Nothing is sent until you send it.",
+      "count": "{sent} of {total} sent, {opened} opened",
+      "classes": "Attended {present} of {total}",
+      "noClasses": "No classes",
+      "practiceDays": "{days, plural, =0 {no practice} one {practised one day} other {practised # days}}",
+      "edit": "Edit",
+      "empty": "Empty",
+      "strengthHint": "The numbers do not show a strength. Write one yourself.",
+      "save": "Save changes",
+      "saveFirst": "Save your changes first, then send.",
+      "send": "Send to the parent",
+      "sendTo": "Send to {phone}",
+      "sendAgain": "Send again",
+      "preview": "See it as the parent",
+      "status": {
+        "draft": "Not sent yet",
+        "sent": "Sent {date}, not opened yet",
+        "opened": "Opened, not confirmed as read",
+        "seen": "The parent read it"
+      },
+      "reply": "Parent's reply",
+      "noParent": "This student has no parent number.",
+      "addParent": "Add a number"
+    },
+    "inbox": {
+      "intro": "Oldest first. Your answer appears on the student's page.",
+      "waiting": "{count, plural, =0 {No questions waiting} one {One question waiting} other {# questions waiting}}",
+      "empty": "No questions are waiting. When a student asks, you will find it here and on the Today page.",
+      "answer": "Your answer",
+      "send": "Send answer",
+      "sent": "The student has your answer",
+      "answered": "Answered",
+      "general": "General question",
+      "edit": "Edit answer",
+      "saved": "Answer changed",
+      "share": "Publish to all",
+      "shareTitle": "Publish the question and answer to the whole grade",
+      "shareHint": "The student's name is not shown. If the question gives away who wrote it, take that part out.",
+      "question": "Question",
+      "shareConfirm": "Publish without the name",
+      "shared": "Published on the lesson page",
+      "isShared": "Published to all",
+      "unshare": "Stop publishing",
+      "unshareTitle": "Stop publishing this question?",
+      "unshareBody": "Students will no longer see it. The student who asked keeps the answer.",
+      "unshared": "No longer published",
+      "notSeen": "The student has not read it yet"
     }
   },
   "student": {
@@ -1103,7 +1163,8 @@
       "search": "Quick search",
       "class": "Class",
       "practice": "Practice",
-      "quizzes": "Quizzes"
+      "quizzes": "Quizzes",
+      "report": "Report"
     },
     "demoRoles": {
       "label": "See the platform as",
@@ -1239,7 +1300,9 @@
       "signal": "Your attendance signal",
       "openMap": "Open the curriculum map",
       "lastLesson": "Latest lesson taught",
-      "openLesson": "Open the lesson"
+      "openLesson": "Open the lesson",
+      "ask": "Ask the teacher",
+      "answered": "{count, plural, one {Your teacher answered your question. Read it} other {Your teacher answered # of your questions. Read them}}"
     },
     "page": {
       "title": "Parent follow-up",
@@ -1260,6 +1323,36 @@
       "practice": "Practice",
       "weekSummary": "Answered {count, plural, one {# question} other {# questions}} on {days, plural, one {# day} other {# days}} in the last week.",
       "weekEmpty": "No practice recorded in the last week."
+    },
+    "absence": {
+      "open": "Missing a class? Tell the teacher",
+      "title": "{name}: missing a coming class",
+      "which": "Which class?",
+      "reason": "Reason (optional)",
+      "send": "Tell the teacher",
+      "sent": "The teacher knows. Thank you for saying early.",
+      "notice": "You said they will miss {date}",
+      "withdraw": "Changed: they will come",
+      "withdrawn": "Notice withdrawn. See them in class.",
+      "failed": "The notice was not sent. Try again."
+    },
+    "report": {
+      "headline": {
+        "all": "{gender, select, other {{name} attended every class this week}}",
+        "some": "{gender, select, other {{name} attended {present} of {total} classes}}",
+        "none": "{gender, select, other {{name} did not attend this week}}",
+        "quiet": "{name}'s week"
+      },
+      "range": "{from} to {to}",
+      "last8": "Recent classes",
+      "practice": "Practice at home",
+      "results": "This week's marks",
+      "missed": "Not handed in",
+      "quiet": "No classes or marks recorded this week.",
+      "expiredTitle": "This link has expired",
+      "expiredBody": "A report link works for 14 days only, to keep the student's details safe. Ask the teacher for a new link, or sign in with the parent code to see everything.",
+      "login": "Sign in with the parent code",
+      "more": "Want to see all marks and attendance?"
     }
   },
   "site": {
@@ -1325,7 +1418,9 @@
       "quizzes": "Quizzes",
       "quiz": "Quiz",
       "grades": "Grade book",
-      "lessons": "Interactive lessons"
+      "lessons": "Interactive lessons",
+      "reports": "Weekly reports",
+      "inbox": "Student questions"
     },
     "student": {
       "home": "My page",
@@ -1336,9 +1431,11 @@
       "mistakes": "My mistakes",
       "terms": "Term cards",
       "quizzes": "Quizzes",
-      "quiz": "Quiz"
+      "quiz": "Quiz",
+      "ask": "Ask the teacher"
     },
-    "parent": "My children"
+    "parent": "My children",
+    "report": "The week in a few lines"
   },
   "practice": {
     "title": "Practice",
@@ -1570,5 +1667,23 @@
       "impact": "Impact grows upwards",
       "likelihood": "Likelihood grows this way"
     }
+  },
+  "ask": {
+    "title": "Ask the teacher",
+    "intro": "Only the teachers see your question. Your classmates and parents do not.",
+    "label": "What is not clear?",
+    "placeholder": "Example: why can't hashing be reversed?",
+    "lesson": "About a lesson (optional)",
+    "noLesson": "General question",
+    "send": "Send question",
+    "sent": "Your question arrived. Your page will tell you when we answer.",
+    "limited": "You sent 15 questions in one day. Carry on tomorrow, or ask us in class.",
+    "mine": "Your questions",
+    "none": "You have not asked yet. No question is too small.",
+    "waiting": "Waiting for an answer",
+    "answer": "Teacher's answer",
+    "onLesson": "Questions on this lesson",
+    "askHere": "Ask about this lesson",
+    "sharedEmpty": "No published questions on this lesson yet."
   }
 }

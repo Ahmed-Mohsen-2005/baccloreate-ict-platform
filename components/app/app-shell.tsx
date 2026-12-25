@@ -2,9 +2,9 @@
 
 import * as Dialog from "@radix-ui/react-dialog";
 import { MotionConfig, motion } from "motion/react";
-import { useTranslations } from "next-intl";
+import { useLocale, useTranslations } from "next-intl";
 import { useEffect, useState } from "react";
-import { BrandMark } from "@/components/brand-mark";
+import { BrandLogo } from "@/components/brand-logo";
 import { Link, usePathname } from "@/i18n/navigation";
 import { ICONS, type IconName } from "./icons";
 import { ToastProvider } from "./toast";
@@ -28,6 +28,7 @@ function Icon({ name, className = "size-6" }: { name: IconName; className?: stri
  */
 export function AppShell({ brand, items, controls, finder, banner, children }: { brand: string; items: ShellItem[]; controls: React.ReactNode; finder?: React.ReactNode; banner?: React.ReactNode; children: React.ReactNode }) {
   const t = useTranslations("app.nav");
+  const locale = useLocale();
   const path = usePathname();
   const [sheet, setSheet] = useState<"more" | "account" | "search" | null>(null);
   const root = items[0]?.href;
@@ -65,9 +66,9 @@ export function AppShell({ brand, items, controls, finder, banner, children }: {
 
         {hasNav && (
           <aside className="v2-side">
-            <Link href="/" className="flex min-h-14 items-center justify-center gap-3 px-2 font-display text-lg font-extrabold leading-tight no-underline lg:justify-start">
-              <BrandMark className="size-7 shrink-0" />
-              <span className="hidden lg:inline">{brand}</span>
+            <Link href="/" aria-label={brand} className="flex min-h-14 items-center justify-center rounded-xl px-2 lg:justify-start">
+              <BrandLogo locale={locale} variant="mark" className="h-13 lg:hidden" />
+              <BrandLogo locale={locale} className="h-16 max-lg:hidden" />
             </Link>
             {finder && (
               <button type="button" onClick={() => setSheet("search")} className="v2-side-link mt-2 w-full bg-ink/6">
@@ -94,9 +95,8 @@ export function AppShell({ brand, items, controls, finder, banner, children }: {
         )}
 
         <header className={`flex items-center justify-between gap-3 px-5 pt-3 ${hasNav ? "md:hidden" : "mx-auto max-w-5xl"}`}>
-          <Link href="/" className="flex min-h-11 items-center gap-2.5 font-display text-lg font-extrabold leading-tight no-underline">
-            <BrandMark className="size-6 shrink-0" />
-            {brand}
+          <Link href="/" aria-label={brand} className="flex min-h-11 items-center rounded-xl">
+            <BrandLogo locale={locale} className="h-12" />
           </Link>
           <span className="flex shrink-0 gap-2">
             {finder && (

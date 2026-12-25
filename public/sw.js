@@ -3,13 +3,14 @@
 const LESSONS = "lessons-v1"; // also named in components/app/install.tsx and offline.html
 const FILES = "files-v1";
 const OFFLINE = "/offline.html";
+const ALWAYS = [OFFLINE, "/brand/logo-ar.svg", "/brand/logo-en.svg"];
 const MAX_LESSONS = 40;
 const MAX_FILES = 300;
 const isLesson = (path) => /^(\/en)?\/s\/lessons\/[^/]+$/.test(path);
 const isLogin = (path) => /^(\/en)?\/login$/.test(path);
 
 self.addEventListener("install", (event) => {
-  event.waitUntil(caches.open(FILES).then((c) => c.add(new Request(OFFLINE, { cache: "reload" }))).then(() => self.skipWaiting()));
+  event.waitUntil(caches.open(FILES).then((c) => c.addAll(ALWAYS.map((path) => new Request(path, { cache: "reload" })))).then(() => self.skipWaiting()));
 });
 self.addEventListener("activate", (event) => {
   event.waitUntil((async () => {
@@ -20,7 +21,7 @@ self.addEventListener("activate", (event) => {
 
 async function trim(name, max) {
   const cache = await caches.open(name);
-  const keys = (await cache.keys()).filter((r) => new URL(r.url).pathname !== OFFLINE);
+  const keys = (await cache.keys()).filter((r) => !ALWAYS.includes(new URL(r.url).pathname));
   await Promise.all(keys.slice(0, Math.max(0, keys.length - max)).map((k) => cache.delete(k)));
 }
 
@@ -65,6 +66,9 @@ self.addEventListener("fetch", (event) => {
   const url = new URL(event.request.url);
   if (url.origin !== self.location.origin) return;
   if (event.request.mode === "navigate") return event.respondWith(openPage(event, url));
+  // The logo can change, so the saved copy is only for when there is no connection.
+  if (ALWAYS.includes(url.pathname))
+    return event.respondWith(fetch(event.request).catch(async () => (await caches.match(url.pathname)) ?? Response.error()));
   // These files never change under the same name.
   if (url.pathname.startsWith("/_next/static/"))
     event.respondWith(caches.match(event.request).then((hit) => hit ?? fetch(event.request)));

@@ -5,10 +5,11 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>مفيش نت | No connection</title>
 <style>
-  :root { color-scheme: light dark; --paper: #edf1f8; --ink: #14213a; --line: #14213a33; --accent: #5b3dbf; }
-  @media (prefers-color-scheme: dark) { :root { --paper: #080f1a; --ink: #e8eefb; --line: #e8eefb33; --accent: #b7a4ff; } }
+  :root { color-scheme: light dark; --paper: #edf1f8; --ink: #14213a; --line: #14213a33; --accent: #5b3dbf; --logo-ink: #0a1245; --logo-on: #ffffff; --logo-on-teal: #00c9b5; --logo-in: #ffffff; --logo-ring: #00b8a6; --logo-teal: #00897b; --logo-gold: #fbb000; }
+  @media (prefers-color-scheme: dark) { :root { --paper: #080f1a; --ink: #e8eefb; --line: #e8eefb33; --accent: #b7a4ff; --logo-ink: #f3f6fd; --logo-on: #0a1245; --logo-on-teal: #00877a; --logo-in: transparent; --logo-ring: #1fd0bd; --logo-teal: #22cdb9; --logo-gold: #ffc02e; } }
   body { margin: 0; min-height: 100dvh; background: var(--paper); color: var(--ink); font: 1.125rem/1.7 system-ui, sans-serif; }
   main { max-width: 36rem; margin: 0 auto; padding: 3rem 1.25rem; }
+  svg { display: block; height: 4rem; margin-bottom: 2rem; }
   h1 { font-size: 1.875rem; line-height: 1.3; margin: 0; }
   h2 { font-size: 1.25rem; margin: 2rem 0 0; }
   p { margin: .5rem 0 0; }
@@ -21,6 +22,7 @@
 </head>
 <body>
 <main>
+  <svg viewBox="50 60 1665 810" aria-hidden="true"><use href="/brand/logo-ar.svg#ar-mark"/><use href="/brand/logo-ar.svg#ar-word"/></svg>
   <h1 data-en="You are offline">مفيش نت دلوقتي</h1>
   <p data-en="This page needs a connection. Check your Wi-Fi or mobile data, then try again.">الصفحة دي محتاجة نت. اتأكد من الواي فاي أو الباقة وجرّب تاني.</p>
   <button type="button" data-en="Try again">جرّب تاني</button>
@@ -34,6 +36,8 @@
   if (/^\/en(\/|$)/.test(location.pathname)) {
     document.documentElement.lang = "en";
     document.documentElement.dir = "ltr";
+    document.querySelector("svg").setAttribute("viewBox", "40 55 1700 640");
+    document.querySelectorAll("use").forEach(function (el, i) { el.setAttribute("href", "/brand/logo-en.svg#en-" + ["mark", "word"][i]); });
     document.querySelectorAll("[data-en]").forEach(function (el) { el.textContent = el.dataset.en; });
   }
   document.querySelector("button").onclick = function () { location.reload(); };

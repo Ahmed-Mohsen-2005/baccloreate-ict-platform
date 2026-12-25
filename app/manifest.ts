@@ -11,7 +11,7 @@ export default async function manifest(): Promise<MetadataRoute.Manifest> {
   return {
     id: "/", name, short_name: name, description: messages.meta.description,
     lang: "ar", dir: "rtl", start_url: "/login", scope: "/", display: "standalone",
-    background_color: "#edf1f8", theme_color: "#5b3dbf",
+    background_color: "#edf1f8", theme_color: "#0a1245",
     icons: [
       { src: "/icons/icon-192.png", sizes: "192x192", type: "image/png" },
       { src: "/icons/icon-512.png", sizes: "512x512", type: "image/png" },

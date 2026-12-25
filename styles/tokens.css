@@ -26,6 +26,14 @@
   --d-signal: #8a5300;
   --d-neuron: #8a2b86;
   --d-programming: #0f1b2b;
+
+  --logo-ink: #0a1245;     /* the logo: its navy, and what sits on it */
+  --logo-on: #ffffff;
+  --logo-on-teal: #00c9b5;
+  --logo-in: #ffffff;
+  --logo-ring: #00b8a6;
+  --logo-teal: #00897b;
+  --logo-gold: #fbb000;
 }
 
 @media (prefers-color-scheme: dark) {
@@ -48,6 +56,14 @@
     --d-signal: #edbf5e;
     --d-neuron: #e59ddf;
     --d-programming: #edf3fb;
+
+    --logo-ink: #f3f6fd;
+    --logo-on: #0a1245;
+    --logo-on-teal: #00877a;
+    --logo-in: transparent;
+    --logo-ring: #1fd0bd;
+    --logo-teal: #22cdb9;
+    --logo-gold: #ffc02e;
   }
 }
 
@@ -70,6 +86,14 @@
   --d-signal: #edbf5e;
   --d-neuron: #e59ddf;
   --d-programming: #edf3fb;
+
+  --logo-ink: #f3f6fd;
+  --logo-on: #0a1245;
+  --logo-on-teal: #00877a;
+  --logo-in: transparent;
+  --logo-ring: #1fd0bd;
+  --logo-teal: #22cdb9;
+  --logo-gold: #ffc02e;
 }
 
 /* Setting a domain class scopes --accent to that unit world. */
